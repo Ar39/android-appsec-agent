@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "policy": "Only these reviewed hook_method templates may be used. No LLM-generated Frida source is executed.",
+  "templates": {
+    "webview_load_url": {"tool": "hook_method", "allowed_method": "android.webkit.WebView.loadUrl(java.lang.String)", "log_args": true, "log_retval": false, "log_backtrace": true},
+    "webview_setJavaScriptEnabled": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setJavaScriptEnabled(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_setAllowUniversalAccessFromFileURLs": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_setAllowFileAccessFromFileURLs": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowFileAccessFromFileURLs(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_setAllowFileAccess": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowFileAccess(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_setMixedContentMode": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setMixedContentMode(int)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_client": {"tool": "hook_method", "allowed_method": "android.webkit.WebView.setWebViewClient(android.webkit.WebViewClient)", "log_args": true, "log_retval": false, "log_backtrace": false},
+    "webview_ssl_callback": {"tool": "hook_method", "method_from_static_evidence": "onReceivedSslError", "log_args": true, "log_retval": false, "log_backtrace": true},
+    "webview_ssl_proceed": {"tool": "hook_method", "allowed_method": "android.webkit.SslErrorHandler.proceed()", "log_args": true, "log_retval": false, "log_backtrace": true}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "asc-mcp": {
+      "type": "stdio",
+      "command": "asc-mcp",
+      "env": {
+        "ASC_MCP_ALLOWED_ROOTS": "${PWD}"
+      },
+      "enabled": true,
+      "exposure": "codemode",
+      "timeout": 120
+    }
+  }
+}

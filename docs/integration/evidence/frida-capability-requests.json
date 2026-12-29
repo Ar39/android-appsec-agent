@@ -1,0 +1,6 @@
+[
+  {"tool":"get_status","args":{"response_format":"json"}},
+  {"tool":"list_devices","args":{"response_format":"json"}},
+  {"tool":"list_processes","args":{"device":"9B071FFBA005TL","response_format":"json"}},
+  {"tool":"list_applications","args":{"device":"9B071FFBA005TL","response_format":"json"}}
+]

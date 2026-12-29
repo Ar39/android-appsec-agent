@@ -1,0 +1,5 @@
+Command: adb devices -l
+Observed at: 2026-12-28T23:35:01+08:00
+
+List of devices attached
+9B071FFBA005TL         device usb:20-2 product:coral model:Pixel_4_XL device:coral transport_id:11

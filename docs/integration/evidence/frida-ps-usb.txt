@@ -1,0 +1,10 @@
+Command: frida-ps -U
+Observed at: 2026-12-28T23:26:00+08:00
+Note: verbatim target-relevant excerpt from the successfully executed command; not a full process listing.
+
+  PID  Name
+-----  -------------------------------------------------------------------------------------------------
+13828  InsecureShop
+ 2701  webview_zygote
+ 1621  adbd
+ 1920  system_server

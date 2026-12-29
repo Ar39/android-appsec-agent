@@ -1,0 +1,71 @@
+# Artifact 与 Finding 契约
+
+## Run 标识
+
+- `run_id`：`run_<UTC 时间>_<随机后缀>`，每次执行新建，绝不覆盖历史 run。
+- `session_id`：由 Session/Trigger 在成功取得设备锁后生成。
+- `probe_id`：由 Planner 按静态证据顺序生成 `probe_001...`。
+- 同一 run 使用排他 `.run.lock`；锁已存在时拒绝第二个 Planner。V1 不自动续跑中断 run，manifest 中最后的 `running` 阶段就是中断点，新测试创建新 run。
+
+## 通用工件规则
+
+每个 JSON 工件至少包含 `created_at`（UTC ISO8601）和 `source_tool`。原始 MCP 返回完整落盘，Pi 只接收摘要和相对路径。`manifest.json` 额外包含 run/target/device/tools/status/created_at/phases/updated_at。所有证据路径均相对于 `runs/<run_id>/`，probe 运行工件包含 run 对应的 `probe_id` 与 `session_id`。
+
+```text
+runs/<run_id>/
+├── manifest.json
+├── .run.lock                 # 仅运行期间存在
+├── static/asc/raw/           # ASC 原始返回
+├── static/asc/{manifest_analysis,webview_classes,webview_methods,call_graph,static_findings}.json
+├── plans/{attack_surface,probe_plan}.json
+├── runtime/sessions/         # LeaseStore 写入
+├── runtime/probes/           # 每个 probe 的真实执行结果
+├── runtime/frida/            # Frida 原始返回和 evidence bundle
+├── evidence/                 # 规范化静态/动态证据索引
+├── findings/findings.json
+├── report/report.md
+└── logs/planner.jsonl
+```
+
+`call_graph.json` 的条目可以是 `UNAVAILABLE`，必须带真实错误引用。`hook_hits=[]` 只表示本次未采集到消息，不表示不存在调用或漏洞。
+
+## manifest.json
+
+```json
+{
+  "run_id": "run_xxx",
+  "target": {"package": "com.example.app", "apk_path": "/absolute/path.apk", "apk_sha256": "sha256"},
+  "device": {"serial": "device_serial"},
+  "tools": {"asc": {}, "frida": {}, "session_trigger": {"version": "0.1.0"}},
+  "status": "running",
+  "created_at": "timestamp",
+  "updated_at": "timestamp",
+  "phases": {
+    "S0": {"status": "pending"}, "S1": {"status": "pending"},
+    "S2": {"status": "pending"}, "S3": {"status": "pending"},
+    "S4": {"status": "pending"}, "REPORT": {"status": "pending"}
+  }
+}
+```
+
+## Probe 结果
+
+必要字段：`probe_id,session_id,pid_before,pid_after,hook_status,hook_hits,trigger_status,process_changed,artifact_paths,limitations`。`pid_before/pid_after` 是进程身份对象数组，不只是数字；身份包含 `pid,boot_id,start_ticks,cmdline`。可选 `frida_session_id,hook_installations,trigger_result,process_change,retry_count,error`。
+
+## Finding Contract
+
+每个 finding 必须包含：
+
+- `finding_id,vulnerability_type,title,severity,confidence,affected_component`
+- `description,static_evidence,dynamic_evidence,verification_steps,limitations,status`
+- `status` 只能是 `VULNERABLE | NOT_VULNERABLE | INCONCLUSIVE | BLOCKED | NOT_REACHED`
+
+证据项使用 `{kind,summary,artifact_path,pointer,probe_id?}`。动态证据必须来自真实 Frida 返回；不得由 Planner 构造一条“命中”来代替。置信度为 `HIGH | MEDIUM | LOW`。
+
+状态约束：
+
+1. `VULNERABLE`：静态和/或动态证据足以成立，并说明可达上下文。
+2. `NOT_VULNERABLE`：相关分支已覆盖且有充分反证；无 Hook 命中永远不足以单独得出此状态。
+3. `INCONCLUSIVE`：有风险信号但缺少利用条件、来源/配置/覆盖等关键证据。
+4. `BLOCKED`：设备、权限、工具或环境阻止验证。
+5. `NOT_REACHED`：Hook/触发已执行但目标业务路径未成功到达。

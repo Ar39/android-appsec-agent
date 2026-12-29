@@ -1,0 +1,70 @@
+export class McpCallError extends Error {
+  constructor(tool, raw) {
+    const text = raw?.content?.map((item) => item.text || "").join("\n") || "MCP tool failed";
+    super(`${tool}: ${text}`);
+    this.tool = tool;
+    this.raw = raw;
+  }
+}
+
+export function structuredResult(raw) {
+  if (raw?.structuredContent !== undefined) return raw.structuredContent;
+  if (raw?.details?.structuredContent !== undefined) return raw.details.structuredContent;
+  if (raw?.details && Object.keys(raw.details).length) return raw.details;
+  const text = raw?.content?.find((item) => item.type === "text")?.text;
+  if (text) {
+    try { return JSON.parse(text); } catch { return { text }; }
+  }
+  return {};
+}
+
+export class McpBridge {
+  constructor(ctx, store, parentSignal) {
+    this.ctx = ctx;
+    this.store = store;
+    this.parentSignal = parentSignal;
+    this.counter = 0;
+  }
+
+  toolName(server, tool) {
+    const prefix = server === "asc" ? "mcp__asc_mcp__" : "mcp__frida_mobile_mcp__";
+    return prefix + tool;
+  }
+
+  async call(server, tool, args, artifactPath, options = {}) {
+    const name = this.toolName(server, tool);
+    const timeoutMs = options.timeoutMs || 60_000;
+    const controller = new AbortController();
+    const abort = () => controller.abort(this.parentSignal?.reason);
+    if (this.parentSignal?.aborted) abort();
+    this.parentSignal?.addEventListener("abort", abort, { once: true });
+    const timer = setTimeout(() => controller.abort(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs);
+    const callId = `${String(++this.counter).padStart(3, "0")}_${server}_${tool}`;
+    this.store.log("mcp_call_start", { call_id: callId, tool: name, args });
+    try {
+      const raw = await this.ctx.executeTool(name, args, { signal: controller.signal });
+      const outputPath = artifactPath || `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}.json`;
+      this.store.writeJson(outputPath, {
+        call_id: callId,
+        tool: name,
+        args,
+        is_error: Boolean(raw?.isError),
+        raw_result: raw,
+      }, name);
+      this.store.log("mcp_call_end", { call_id: callId, tool: name, is_error: Boolean(raw?.isError), artifact_path: outputPath });
+      if (raw?.isError && !options.allowError) throw new McpCallError(name, raw);
+      return { raw, data: structuredResult(raw), artifact_path: outputPath, is_error: Boolean(raw?.isError) };
+    } catch (error) {
+      this.store.log("mcp_call_exception", { call_id: callId, tool: name, error: String(error) });
+      const exceptionPath = `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}_exception.json`;
+      this.store.writeJson(exceptionPath, {
+        call_id: callId, tool: name, args, error: String(error),
+      }, name);
+      if (options.allowError) return { raw: error.raw || {}, data: {}, artifact_path: exceptionPath, is_error: true, error: String(error) };
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      this.parentSignal?.removeEventListener("abort", abort);
+    }
+  }
+}

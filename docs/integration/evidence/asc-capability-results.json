@@ -1,0 +1,878 @@
+[
+  {
+    "request": {
+      "tool": "load_artifact",
+      "args": {
+        "path": "/Users/leefz/Downloads/android-appsec-agent/InsecureShop.apk"
+      }
+    },
+    "started_at": "2026-12-28T15:28:18.526Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"analysis_id\":\"Nvi3_ccV95a3jGfQzjqWsmke\",\"name\":\"InsecureShop.apk\",\"artifact_type\":\"apk\",\"capabilities\":[\"dex\",\"manifest\",\"signing\",\"archive\"],\"size_bytes\":4754534,\"sha256\":\"a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd\",\"entry_count\":1122,\"dex_count\":1}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "analysis_id": "Nvi3_ccV95a3jGfQzjqWsmke",
+        "name": "InsecureShop.apk",
+        "artifact_type": "apk",
+        "capabilities": [
+          "dex",
+          "manifest",
+          "signing",
+          "archive"
+        ],
+        "size_bytes": 4754534,
+        "sha256": "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd",
+        "entry_count": 1122,
+        "dex_count": 1
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_get_summary",
+      "args": {
+        "analysis_id": "${analysis_id}"
+      }
+    },
+    "started_at": "2026-12-28T15:28:18.566Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"analysis_id\":\"Nvi3_ccV95a3jGfQzjqWsmke\",\"name\":\"InsecureShop.apk\",\"artifact_type\":\"apk\",\"capabilities\":[\"dex\",\"manifest\",\"signing\",\"archive\"],\"size_bytes\":4754534,\"sha256\":\"a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd\",\"entry_count\":1122,\"dex_files\":[\"classes.dex\"],\"native_abis\":[],\"package_name\":\"com.insecureshop\",\"version_name\":\"1.0\",\"version_code\":\"1\",\"min_sdk\":\"16\",\"target_sdk\":\"29\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "analysis_id": "Nvi3_ccV95a3jGfQzjqWsmke",
+        "name": "InsecureShop.apk",
+        "artifact_type": "apk",
+        "capabilities": [
+          "dex",
+          "manifest",
+          "signing",
+          "archive"
+        ],
+        "size_bytes": 4754534,
+        "sha256": "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd",
+        "entry_count": 1122,
+        "dex_files": [
+          "classes.dex"
+        ],
+        "native_abis": [],
+        "package_name": "com.insecureshop",
+        "version_name": "1.0",
+        "version_code": "1",
+        "min_sdk": "16",
+        "target_sdk": "29"
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_get_manifest",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "include_xml": true
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.118Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"package_name\":\"com.insecureshop\",\"version_name\":\"1.0\",\"version_code\":\"1\",\"min_sdk\":\"16\",\"target_sdk\":\"29\",\"application_name\":\"com.insecureshop.InsecureShopApp\",\"application_permission\":null,\"debuggable\":true,\"permissions\":[\"android.permission.INTERNET\",\"android.permission.READ_CONTACTS\",\"android.permission.READ_EXTERNAL_STORAGE\",\"android.permission.WAKE_LOCK\",\"android.permission.WRITE_EXTERNAL_STORAGE\"],\"components\":[{\"kind\":\"activity\",\"name\":\"com.insecureshop.ChooserActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[\"android.intent.action.VIEW\",\"android.intent.action.SEND\"]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.AboutUsActivity\",\"exported\":true,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.CartListActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.ProductListActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[\"android.intent.action.MAIN\"]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.LoginActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.WebViewActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[\"android.intent.action.VIEW\"]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.WebView2Activity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[\"com.insecureshop.action.WEBVIEW\"]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.PrivateActivity\",\"exported\":false,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.SendingDataViaActionActivity\",\"exported\":null,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"activity\",\"name\":\"com.insecureshop.ResultActivity\",\"exported\":true,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"service\",\"name\":\"net.gotev.uploadservice.UploadService\",\"exported\":true,\"enabled\":true,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"provider\",\"name\":\"com.insecureshop.contentProvider.InsecureShopProvider\",\"exported\":true,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":\"com.insecureshop.permission.READ\",\"write_permission\":null,\"effective_read_permission\":\"com.insecureshop.permission.READ\",\"effective_write_permission\":null,\"intent_actions\":[]},{\"kind\":\"provider\",\"name\":\"androidx.core.content.FileProvider\",\"exported\":false,\"enabled\":null,\"permission\":null,\"effective_permission\":null,\"read_permission\":null,\"write_permission\":null,\"effective_read_permission\":null,\"effective_write_permission\":null,\"intent_actions\":[]}],\"xml\":\"<manifest xmlns:android=\\\"http://schemas.android.com/apk/res/android\\\" android:versionCode=\\\"1\\\" android:versionName=\\\"1.0\\\" android:compileSdkVersion=\\\"29\\\" android:compileSdkVersionCodename=\\\"10\\\" package=\\\"com.insecureshop\\\" platformBuildVersionCode=\\\"29\\\" platformBuildVersionName=\\\"10\\\">\\n  <uses-sdk android:minSdkVersion=\\\"16\\\" android:targetSdkVersion=\\\"29\\\"/>\\n  <uses-permission android:name=\\\"android.permission.INTERNET\\\"/>\\n  <uses-permission android:name=\\\"android.permission.READ_EXTERNAL_STORAGE\\\"/>\\n  <uses-permission android:name=\\\"android.permission.WRITE_EXTERNAL_STORAGE\\\"/>\\n  <uses-permission android:name=\\\"android.permission.READ_CONTACTS\\\"/>\\n  <permission android:name=\\\"com.insecureshop.permission.READ\\\"/>\\n  <uses-permission android:name=\\\"android.permission.WAKE_LOCK\\\"/>\\n  <application android:theme=\\\"@7F110008\\\" android:label=\\\"@7F10001C\\\" android:icon=\\\"@7F0E0000\\\" android:name=\\\"com.insecureshop.InsecureShopApp\\\" android:debuggable=\\\"true\\\" android:allowBackup=\\\"true\\\" android:supportsRtl=\\\"true\\\" android:usesCleartextTraffic=\\\"true\\\" android:roundIcon=\\\"@7F0E0001\\\" android:appComponentFactory=\\\"androidx.core.app.CoreComponentFactory\\\">\\n    <activity android:name=\\\"com.insecureshop.ChooserActivity\\\" android:excludeFromRecents=\\\"true\\\">\\n      <intent-filter>\\n        <action android:name=\\\"android.intent.action.VIEW\\\"/>\\n        <category android:name=\\\"android.intent.category.DEFAULT\\\"/>\\n      </intent-filter>\\n      <intent-filter>\\n        <action android:name=\\\"android.intent.action.SEND\\\"/>\\n        <category android:name=\\\"android.intent.category.DEFAULT\\\"/>\\n        <data android:mimeType=\\\"application/*\\\"/>\\n        <data android:mimeType=\\\"audio/*\\\"/>\\n        <data android:mimeType=\\\"image/*\\\"/>\\n        <data android:mimeType=\\\"text/*\\\"/>\\n        <data android:mimeType=\\\"video/*\\\"/>\\n      </intent-filter>\\n      <meta-data android:name=\\\"android.service.chooser.chooser_target_service\\\" android:value=\\\".ConversationChooserTargetService\\\"/>\\n    </activity>\\n    <activity android:name=\\\"com.insecureshop.AboutUsActivity\\\" android:exported=\\\"true\\\"/>\\n    <activity android:name=\\\"com.insecureshop.CartListActivity\\\"/>\\n    <activity android:name=\\\"com.insecureshop.ProductListActivity\\\">\\n      <intent-filter>\\n        <action android:name=\\\"android.intent.action.MAIN\\\"/>\\n        <category android:name=\\\"android.intent.category.LAUNCHER\\\"/>\\n      </intent-filter>\\n    </activity>\\n    <activity android:name=\\\"com.insecureshop.LoginActivity\\\"/>\\n    <activity android:name=\\\"com.insecureshop.WebViewActivity\\\">\\n      <intent-filter>\\n        <action android:name=\\\"android.intent.action.VIEW\\\"/>\\n        <category android:name=\\\"android.intent.category.DEFAULT\\\"/>\\n        <category android:name=\\\"android.intent.category.BROWSABLE\\\"/>\\n        <data android:scheme=\\\"insecureshop\\\" android:host=\\\"com.insecureshop\\\"/>\\n      </intent-filter>\\n    </activity>\\n    <activity android:name=\\\"com.insecureshop.WebView2Activity\\\">\\n      <intent-filter>\\n        <action android:name=\\\"com.insecureshop.action.WEBVIEW\\\"/>\\n        <category android:name=\\\"android.intent.category.DEFAULT\\\"/>\\n        <category android:name=\\\"android.intent.category.BROWSABLE\\\"/>\\n      </intent-filter>\\n    </activity>\\n    <activity android:name=\\\"com.insecureshop.PrivateActivity\\\" android:exported=\\\"false\\\"/>\\n    <activity android:name=\\\"com.insecureshop.SendingDataViaActionActivity\\\"/>\\n    <activity android:name=\\\"com.insecureshop.ResultActivity\\\" android:exported=\\\"true\\\"/>\\n    <provider android:name=\\\"com.insecureshop.contentProvider.InsecureShopProvider\\\" android:readPermission=\\\"com.insecureshop.permission.READ\\\" android:exported=\\\"true\\\" android:authorities=\\\"com.insecureshop.provider\\\"/>\\n    <provider android:name=\\\"androidx.core.content.FileProvider\\\" android:exported=\\\"false\\\" android:authorities=\\\"com.insecureshop.file_provider\\\" android:grantUriPermissions=\\\"true\\\">\\n      <meta-data android:name=\\\"android.support.FILE_PROVIDER_PATHS\\\" android:resource=\\\"@7F130000\\\"/>\\n    </provider>\\n    <service android:name=\\\"net.gotev.uploadservice.UploadService\\\" android:enabled=\\\"true\\\" android:exported=\\\"true\\\"/>\\n  </application>\\n</manifest>\\n\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "package_name": "com.insecureshop",
+        "version_name": "1.0",
+        "version_code": "1",
+        "min_sdk": "16",
+        "target_sdk": "29",
+        "application_name": "com.insecureshop.InsecureShopApp",
+        "application_permission": null,
+        "debuggable": true,
+        "permissions": [
+          "android.permission.INTERNET",
+          "android.permission.READ_CONTACTS",
+          "android.permission.READ_EXTERNAL_STORAGE",
+          "android.permission.WAKE_LOCK",
+          "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "components": [
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.ChooserActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": [
+              "android.intent.action.VIEW",
+              "android.intent.action.SEND"
+            ]
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.AboutUsActivity",
+            "exported": true,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.CartListActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.ProductListActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": [
+              "android.intent.action.MAIN"
+            ]
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.LoginActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.WebViewActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": [
+              "android.intent.action.VIEW"
+            ]
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.WebView2Activity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": [
+              "com.insecureshop.action.WEBVIEW"
+            ]
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.PrivateActivity",
+            "exported": false,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.SendingDataViaActionActivity",
+            "exported": null,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "activity",
+            "name": "com.insecureshop.ResultActivity",
+            "exported": true,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "service",
+            "name": "net.gotev.uploadservice.UploadService",
+            "exported": true,
+            "enabled": true,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "provider",
+            "name": "com.insecureshop.contentProvider.InsecureShopProvider",
+            "exported": true,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": "com.insecureshop.permission.READ",
+            "write_permission": null,
+            "effective_read_permission": "com.insecureshop.permission.READ",
+            "effective_write_permission": null,
+            "intent_actions": []
+          },
+          {
+            "kind": "provider",
+            "name": "androidx.core.content.FileProvider",
+            "exported": false,
+            "enabled": null,
+            "permission": null,
+            "effective_permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "effective_read_permission": null,
+            "effective_write_permission": null,
+            "intent_actions": []
+          }
+        ],
+        "xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" android:versionCode=\"1\" android:versionName=\"1.0\" android:compileSdkVersion=\"29\" android:compileSdkVersionCodename=\"10\" package=\"com.insecureshop\" platformBuildVersionCode=\"29\" platformBuildVersionName=\"10\">\n  <uses-sdk android:minSdkVersion=\"16\" android:targetSdkVersion=\"29\"/>\n  <uses-permission android:name=\"android.permission.INTERNET\"/>\n  <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>\n  <uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>\n  <uses-permission android:name=\"android.permission.READ_CONTACTS\"/>\n  <permission android:name=\"com.insecureshop.permission.READ\"/>\n  <uses-permission android:name=\"android.permission.WAKE_LOCK\"/>\n  <application android:theme=\"@7F110008\" android:label=\"@7F10001C\" android:icon=\"@7F0E0000\" android:name=\"com.insecureshop.InsecureShopApp\" android:debuggable=\"true\" android:allowBackup=\"true\" android:supportsRtl=\"true\" android:usesCleartextTraffic=\"true\" android:roundIcon=\"@7F0E0001\" android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\">\n    <activity android:name=\"com.insecureshop.ChooserActivity\" android:excludeFromRecents=\"true\">\n      <intent-filter>\n        <action android:name=\"android.intent.action.VIEW\"/>\n        <category android:name=\"android.intent.category.DEFAULT\"/>\n      </intent-filter>\n      <intent-filter>\n        <action android:name=\"android.intent.action.SEND\"/>\n        <category android:name=\"android.intent.category.DEFAULT\"/>\n        <data android:mimeType=\"application/*\"/>\n        <data android:mimeType=\"audio/*\"/>\n        <data android:mimeType=\"image/*\"/>\n        <data android:mimeType=\"text/*\"/>\n        <data android:mimeType=\"video/*\"/>\n      </intent-filter>\n      <meta-data android:name=\"android.service.chooser.chooser_target_service\" android:value=\".ConversationChooserTargetService\"/>\n    </activity>\n    <activity android:name=\"com.insecureshop.AboutUsActivity\" android:exported=\"true\"/>\n    <activity android:name=\"com.insecureshop.CartListActivity\"/>\n    <activity android:name=\"com.insecureshop.ProductListActivity\">\n      <intent-filter>\n        <action android:name=\"android.intent.action.MAIN\"/>\n        <category android:name=\"android.intent.category.LAUNCHER\"/>\n      </intent-filter>\n    </activity>\n    <activity android:name=\"com.insecureshop.LoginActivity\"/>\n    <activity android:name=\"com.insecureshop.WebViewActivity\">\n      <intent-filter>\n        <action android:name=\"android.intent.action.VIEW\"/>\n        <category android:name=\"android.intent.category.DEFAULT\"/>\n        <category android:name=\"android.intent.category.BROWSABLE\"/>\n        <data android:scheme=\"insecureshop\" android:host=\"com.insecureshop\"/>\n      </intent-filter>\n    </activity>\n    <activity android:name=\"com.insecureshop.WebView2Activity\">\n      <intent-filter>\n        <action android:name=\"com.insecureshop.action.WEBVIEW\"/>\n        <category android:name=\"android.intent.category.DEFAULT\"/>\n        <category android:name=\"android.intent.category.BROWSABLE\"/>\n      </intent-filter>\n    </activity>\n    <activity android:name=\"com.insecureshop.PrivateActivity\" android:exported=\"false\"/>\n    <activity android:name=\"com.insecureshop.SendingDataViaActionActivity\"/>\n    <activity android:name=\"com.insecureshop.ResultActivity\" android:exported=\"true\"/>\n    <provider android:name=\"com.insecureshop.contentProvider.InsecureShopProvider\" android:readPermission=\"com.insecureshop.permission.READ\" android:exported=\"true\" android:authorities=\"com.insecureshop.provider\"/>\n    <provider android:name=\"androidx.core.content.FileProvider\" android:exported=\"false\" android:authorities=\"com.insecureshop.file_provider\" android:grantUriPermissions=\"true\">\n      <meta-data android:name=\"android.support.FILE_PROVIDER_PATHS\" android:resource=\"@7F130000\"/>\n    </provider>\n    <service android:name=\"net.gotev.uploadservice.UploadService\" android:enabled=\"true\" android:exported=\"true\"/>\n  </application>\n</manifest>\n"
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_list_classes",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "query": "webview",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.132Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"classes\":[\"Lcom/insecureshop/util/CustomWebViewClient;\",\"Lcom/insecureshop/databinding/ActivityWebviewBinding;\",\"Lcom/insecureshop/databinding/ActivityWebviewBindingImpl;\",\"Lcom/insecureshop/WebView2Activity;\",\"Lcom/insecureshop/WebViewActivity;\"],\"total\":5,\"next_cursor\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "classes": [
+          "Lcom/insecureshop/util/CustomWebViewClient;",
+          "Lcom/insecureshop/databinding/ActivityWebviewBinding;",
+          "Lcom/insecureshop/databinding/ActivityWebviewBindingImpl;",
+          "Lcom/insecureshop/WebView2Activity;",
+          "Lcom/insecureshop/WebViewActivity;"
+        ],
+        "total": 5,
+        "next_cursor": null
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebView",
+        "method_name": "loadUrl",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.205Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/PrivateActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebView;->loadUrl\"],\"evidence\":[{\"offset\":230,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebView;\",\"target_name\":\"loadUrl\",\"target_descriptor\":\"(Ljava/lang/String;)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebView2Activity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebView;->loadUrl\"],\"evidence\":[{\"offset\":326,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebView;\",\"target_name\":\"loadUrl\",\"target_descriptor\":\"(Ljava/lang/String;)V\",\"target_value\":null},{\"offset\":446,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebView;\",\"target_name\":\"loadUrl\",\"target_descriptor\":\"(Ljava/lang/String;)V\",\"target_value\":null},{\"offset\":554,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebView;\",\"target_name\":\"loadUrl\",\"target_descriptor\":\"(Ljava/lang/String;)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebViewActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebView;->loadUrl\"],\"evidence\":[{\"offset\":482,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebView;\",\"target_name\":\"loadUrl\",\"target_descriptor\":\"(Ljava/lang/String;)V\",\"target_value\":null}]}],\"total\":3,\"next_cursor\":null,\"hint\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/PrivateActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebView;->loadUrl"
+            ],
+            "evidence": [
+              {
+                "offset": 230,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebView;",
+                "target_name": "loadUrl",
+                "target_descriptor": "(Ljava/lang/String;)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebView2Activity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebView;->loadUrl"
+            ],
+            "evidence": [
+              {
+                "offset": 326,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebView;",
+                "target_name": "loadUrl",
+                "target_descriptor": "(Ljava/lang/String;)V",
+                "target_value": null
+              },
+              {
+                "offset": 446,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebView;",
+                "target_name": "loadUrl",
+                "target_descriptor": "(Ljava/lang/String;)V",
+                "target_value": null
+              },
+              {
+                "offset": 554,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebView;",
+                "target_name": "loadUrl",
+                "target_descriptor": "(Ljava/lang/String;)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebViewActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebView;->loadUrl"
+            ],
+            "evidence": [
+              {
+                "offset": 482,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebView;",
+                "target_name": "loadUrl",
+                "target_descriptor": "(Ljava/lang/String;)V",
+                "target_value": null
+              }
+            ]
+          }
+        ],
+        "total": 3,
+        "next_cursor": null,
+        "hint": null
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebView",
+        "method_name": "addJavascriptInterface",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.485Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[],\"total\":0,\"next_cursor\":null,\"hint\":\"No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included.\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [],
+        "total": 0,
+        "next_cursor": null,
+        "hint": "No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included."
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebSettings",
+        "method_name": "setJavaScriptEnabled",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.638Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/PrivateActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setJavaScriptEnabled\"],\"evidence\":[{\"offset\":112,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setJavaScriptEnabled\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebView2Activity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setJavaScriptEnabled\"],\"evidence\":[{\"offset\":154,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setJavaScriptEnabled\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebViewActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setJavaScriptEnabled\"],\"evidence\":[{\"offset\":112,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setJavaScriptEnabled\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]}],\"total\":3,\"next_cursor\":null,\"hint\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/PrivateActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setJavaScriptEnabled"
+            ],
+            "evidence": [
+              {
+                "offset": 112,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setJavaScriptEnabled",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebView2Activity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setJavaScriptEnabled"
+            ],
+            "evidence": [
+              {
+                "offset": 154,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setJavaScriptEnabled",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebViewActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setJavaScriptEnabled"
+            ],
+            "evidence": [
+              {
+                "offset": 112,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setJavaScriptEnabled",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          }
+        ],
+        "total": 3,
+        "next_cursor": null,
+        "hint": null
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebSettings",
+        "method_name": "setAllowFileAccess",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:21.883Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[],\"total\":0,\"next_cursor\":null,\"hint\":\"No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included.\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [],
+        "total": 0,
+        "next_cursor": null,
+        "hint": "No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included."
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebSettings",
+        "method_name": "setAllowFileAccessFromFileURLs",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:22.037Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[],\"total\":0,\"next_cursor\":null,\"hint\":\"No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included.\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [],
+        "total": 0,
+        "next_cursor": null,
+        "hint": "No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included."
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebSettings",
+        "method_name": "setAllowUniversalAccessFromFileURLs",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:22.190Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/PrivateActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs\"],\"evidence\":[{\"offset\":196,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setAllowUniversalAccessFromFileURLs\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebView2Activity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs\"],\"evidence\":[{\"offset\":214,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setAllowUniversalAccessFromFileURLs\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]},{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/WebViewActivity;\",\"method_name\":\"onCreate\",\"method_descriptor\":\"(Landroid/os/Bundle;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs\"],\"evidence\":[{\"offset\":172,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/WebSettings;\",\"target_name\":\"setAllowUniversalAccessFromFileURLs\",\"target_descriptor\":\"(Z)V\",\"target_value\":null}]}],\"total\":3,\"next_cursor\":null,\"hint\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/PrivateActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs"
+            ],
+            "evidence": [
+              {
+                "offset": 196,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setAllowUniversalAccessFromFileURLs",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebView2Activity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs"
+            ],
+            "evidence": [
+              {
+                "offset": 214,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setAllowUniversalAccessFromFileURLs",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          },
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/WebViewActivity;",
+            "method_name": "onCreate",
+            "method_descriptor": "(Landroid/os/Bundle;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/WebSettings;->setAllowUniversalAccessFromFileURLs"
+            ],
+            "evidence": [
+              {
+                "offset": 172,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/WebSettings;",
+                "target_name": "setAllowUniversalAccessFromFileURLs",
+                "target_descriptor": "(Z)V",
+                "target_value": null
+              }
+            ]
+          }
+        ],
+        "total": 3,
+        "next_cursor": null,
+        "hint": null
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.WebSettings",
+        "method_name": "setMixedContentMode",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:22.457Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[],\"total\":0,\"next_cursor\":null,\"hint\":\"No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included.\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [],
+        "total": 0,
+        "next_cursor": null,
+        "hint": "No direct method call sites matched. Use apk_get_class_outline to check whether the declaration exists; reflection and calls from other artifacts are not included."
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_find_method_references",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "class_name": "android.webkit.SslErrorHandler",
+        "method_name": "proceed",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:22.612Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"hits\":[{\"dex_name\":\"classes.dex\",\"method_class\":\"Lcom/insecureshop/util/CustomWebViewClient;\",\"method_name\":\"onReceivedSslError\",\"method_descriptor\":\"(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V\",\"match_type\":\"method\",\"matches\":[\"Landroid/webkit/SslErrorHandler;->proceed\"],\"evidence\":[{\"offset\":4,\"opcode\":\"invoke-virtual\",\"access\":\"invoke\",\"target_class\":\"Landroid/webkit/SslErrorHandler;\",\"target_name\":\"proceed\",\"target_descriptor\":\"()V\",\"target_value\":null}]}],\"total\":1,\"next_cursor\":null,\"hint\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "hits": [
+          {
+            "dex_name": "classes.dex",
+            "method_class": "Lcom/insecureshop/util/CustomWebViewClient;",
+            "method_name": "onReceivedSslError",
+            "method_descriptor": "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V",
+            "match_type": "method",
+            "matches": [
+              "Landroid/webkit/SslErrorHandler;->proceed"
+            ],
+            "evidence": [
+              {
+                "offset": 4,
+                "opcode": "invoke-virtual",
+                "access": "invoke",
+                "target_class": "Landroid/webkit/SslErrorHandler;",
+                "target_name": "proceed",
+                "target_descriptor": "()V",
+                "target_value": null
+              }
+            ]
+          }
+        ],
+        "total": 1,
+        "next_cursor": null,
+        "hint": null
+      }
+    }
+  },
+  {
+    "request": {
+      "tool": "apk_list_classes",
+      "args": {
+        "analysis_id": "${analysis_id}",
+        "query": "insecureshop",
+        "limit": 200
+      }
+    },
+    "started_at": "2026-12-28T15:28:22.855Z",
+    "result": {
+      "content": [
+        {
+          "text": "{\"classes\":[\"Lcom/insecureshop/BR;\",\"Lcom/insecureshop/BuildConfig;\",\"Lcom/insecureshop/Cart;\",\"Lcom/insecureshop/CustomReceiver;\",\"Lcom/insecureshop/DataBinderMapperImpl$InnerBrLookup;\",\"Lcom/insecureshop/DataBinderMapperImpl$InnerLayoutIdLookup;\",\"Lcom/insecureshop/DataBindingInfo;\",\"Lcom/insecureshop/InsecureShopApp;\",\"Lcom/insecureshop/ProductAdapter$onBindViewHolder$1;\",\"Lcom/insecureshop/ProductAdapter$onBindViewHolder$2;\",\"Lcom/insecureshop/ProductAdapter$onBindViewHolder$3;\",\"Lcom/insecureshop/ProductDetail;\",\"Lcom/insecureshop/R$anim;\",\"Lcom/insecureshop/R$animator;\",\"Lcom/insecureshop/R$attr;\",\"Lcom/insecureshop/R$bool;\",\"Lcom/insecureshop/R$color;\",\"Lcom/insecureshop/R$dimen;\",\"Lcom/insecureshop/R$drawable;\",\"Lcom/insecureshop/R$font;\",\"Lcom/insecureshop/R$id;\",\"Lcom/insecureshop/R$integer;\",\"Lcom/insecureshop/R$interpolator;\",\"Lcom/insecureshop/R$layout;\",\"Lcom/insecureshop/R$menu;\",\"Lcom/insecureshop/R$mipmap;\",\"Lcom/insecureshop/R$plurals;\",\"Lcom/insecureshop/R$string;\",\"Lcom/insecureshop/R$style;\",\"Lcom/insecureshop/R$styleable;\",\"Lcom/insecureshop/R$xml;\",\"Lcom/insecureshop/R;\",\"Lcom/insecureshop/broadcast/ProductDetailBroadCast;\",\"Lcom/insecureshop/contentProvider/InsecureShopProvider$Companion;\",\"Lcom/insecureshop/contentProvider/InsecureShopProvider;\",\"Lcom/insecureshop/contentProvider/InsecureshopFileProvider$Companion;\",\"Lcom/insecureshop/contentProvider/InsecureshopFileProvider;\",\"Lcom/insecureshop/util/CustomWebViewClient;\",\"Lcom/insecureshop/util/Prefs;\",\"Lcom/insecureshop/util/Util;\",\"Lcom/insecureshop/CartAdapter$CartViewHolder;\",\"Lcom/insecureshop/CartAdapter;\",\"Lcom/insecureshop/DataBinderMapperImpl;\",\"Lcom/insecureshop/ProductAdapter$ProductViewHolder;\",\"Lcom/insecureshop/ProductAdapter;\",\"Lcom/insecureshop/util/Util$getProductsPrefs$1;\",\"Lcom/insecureshop/databinding/ActivityImplicitIntentForNonExportedBinding;\",\"Lcom/insecureshop/databinding/ActivityLoginBinding;\",\"Lcom/insecureshop/databinding/ActivityMainBinding;\",\"Lcom/insecureshop/databinding/ActivityPrivateBinding;\",\"Lcom/insecureshop/databinding/ActivityWebviewBinding;\",\"Lcom/insecureshop/databinding/AppLoadingDialogBinding;\",\"Lcom/insecureshop/databinding/BaseMainBinding;\",\"Lcom/insecureshop/databinding/CartItemBinding;\",\"Lcom/insecureshop/databinding/FragmentHomeBinding;\",\"Lcom/insecureshop/databinding/ProductItemBinding;\",\"Lcom/insecureshop/databinding/ToolbarBinding;\",\"Lcom/insecureshop/databinding/UploadSuccessDialogBinding;\",\"Lcom/insecureshop/databinding/ActivityImplicitIntentForNonExportedBindingImpl;\",\"Lcom/insecureshop/databinding/ActivityLoginBindingImpl;\",\"Lcom/insecureshop/databinding/ActivityMainBindingImpl;\",\"Lcom/insecureshop/databinding/ActivityPrivateBindingImpl;\",\"Lcom/insecureshop/databinding/ActivityWebviewBindingImpl;\",\"Lcom/insecureshop/databinding/AppLoadingDialogBindingImpl;\",\"Lcom/insecureshop/databinding/BaseMainBindingImpl;\",\"Lcom/insecureshop/databinding/CartItemBindingImpl;\",\"Lcom/insecureshop/databinding/FragmentHomeBindingImpl;\",\"Lcom/insecureshop/databinding/ProductItemBindingImpl;\",\"Lcom/insecureshop/databinding/ToolbarBindingImpl;\",\"Lcom/insecureshop/databinding/UploadSuccessDialogBindingImpl;\",\"Lcom/insecureshop/AboutUsActivity;\",\"Lcom/insecureshop/CartListActivity;\",\"Lcom/insecureshop/ChooserActivity;\",\"Lcom/insecureshop/LoginActivity;\",\"Lcom/insecureshop/PrivateActivity;\",\"Lcom/insecureshop/ProductListActivity;\",\"Lcom/insecureshop/ResultActivity;\",\"Lcom/insecureshop/SendingDataViaActionActivity;\",\"Lcom/insecureshop/WebView2Activity;\",\"Lcom/insecureshop/WebViewActivity;\"],\"total\":80,\"next_cursor\":null}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "classes": [
+          "Lcom/insecureshop/BR;",
+          "Lcom/insecureshop/BuildConfig;",
+          "Lcom/insecureshop/Cart;",
+          "Lcom/insecureshop/CustomReceiver;",
+          "Lcom/insecureshop/DataBinderMapperImpl$InnerBrLookup;",
+          "Lcom/insecureshop/DataBinderMapperImpl$InnerLayoutIdLookup;",
+          "Lcom/insecureshop/DataBindingInfo;",
+          "Lcom/insecureshop/InsecureShopApp;",
+          "Lcom/insecureshop/ProductAdapter$onBindViewHolder$1;",
+          "Lcom/insecureshop/ProductAdapter$onBindViewHolder$2;",
+          "Lcom/insecureshop/ProductAdapter$onBindViewHolder$3;",
+          "Lcom/insecureshop/ProductDetail;",
+          "Lcom/insecureshop/R$anim;",
+          "Lcom/insecureshop/R$animator;",
+          "Lcom/insecureshop/R$attr;",
+          "Lcom/insecureshop/R$bool;",
+          "Lcom/insecureshop/R$color;",
+          "Lcom/insecureshop/R$dimen;",
+          "Lcom/insecureshop/R$drawable;",
+          "Lcom/insecureshop/R$font;",
+          "Lcom/insecureshop/R$id;",
+          "Lcom/insecureshop/R$integer;",
+          "Lcom/insecureshop/R$interpolator;",
+          "Lcom/insecureshop/R$layout;",
+          "Lcom/insecureshop/R$menu;",
+          "Lcom/insecureshop/R$mipmap;",
+          "Lcom/insecureshop/R$plurals;",
+          "Lcom/insecureshop/R$string;",
+          "Lcom/insecureshop/R$style;",
+          "Lcom/insecureshop/R$styleable;",
+          "Lcom/insecureshop/R$xml;",
+          "Lcom/insecureshop/R;",
+          "Lcom/insecureshop/broadcast/ProductDetailBroadCast;",
+          "Lcom/insecureshop/contentProvider/InsecureShopProvider$Companion;",
+          "Lcom/insecureshop/contentProvider/InsecureShopProvider;",
+          "Lcom/insecureshop/contentProvider/InsecureshopFileProvider$Companion;",
+          "Lcom/insecureshop/contentProvider/InsecureshopFileProvider;",
+          "Lcom/insecureshop/util/CustomWebViewClient;",
+          "Lcom/insecureshop/util/Prefs;",
+          "Lcom/insecureshop/util/Util;",
+          "Lcom/insecureshop/CartAdapter$CartViewHolder;",
+          "Lcom/insecureshop/CartAdapter;",
+          "Lcom/insecureshop/DataBinderMapperImpl;",
+          "Lcom/insecureshop/ProductAdapter$ProductViewHolder;",
+          "Lcom/insecureshop/ProductAdapter;",
+          "Lcom/insecureshop/util/Util$getProductsPrefs$1;",
+          "Lcom/insecureshop/databinding/ActivityImplicitIntentForNonExportedBinding;",
+          "Lcom/insecureshop/databinding/ActivityLoginBinding;",
+          "Lcom/insecureshop/databinding/ActivityMainBinding;",
+          "Lcom/insecureshop/databinding/ActivityPrivateBinding;",
+          "Lcom/insecureshop/databinding/ActivityWebviewBinding;",
+          "Lcom/insecureshop/databinding/AppLoadingDialogBinding;",
+          "Lcom/insecureshop/databinding/BaseMainBinding;",
+          "Lcom/insecureshop/databinding/CartItemBinding;",
+          "Lcom/insecureshop/databinding/FragmentHomeBinding;",
+          "Lcom/insecureshop/databinding/ProductItemBinding;",
+          "Lcom/insecureshop/databinding/ToolbarBinding;",
+          "Lcom/insecureshop/databinding/UploadSuccessDialogBinding;",
+          "Lcom/insecureshop/databinding/ActivityImplicitIntentForNonExportedBindingImpl;",
+          "Lcom/insecureshop/databinding/ActivityLoginBindingImpl;",
+          "Lcom/insecureshop/databinding/ActivityMainBindingImpl;",
+          "Lcom/insecureshop/databinding/ActivityPrivateBindingImpl;",
+          "Lcom/insecureshop/databinding/ActivityWebviewBindingImpl;",
+          "Lcom/insecureshop/databinding/AppLoadingDialogBindingImpl;",
+          "Lcom/insecureshop/databinding/BaseMainBindingImpl;",
+          "Lcom/insecureshop/databinding/CartItemBindingImpl;",
+          "Lcom/insecureshop/databinding/FragmentHomeBindingImpl;",
+          "Lcom/insecureshop/databinding/ProductItemBindingImpl;",
+          "Lcom/insecureshop/databinding/ToolbarBindingImpl;",
+          "Lcom/insecureshop/databinding/UploadSuccessDialogBindingImpl;",
+          "Lcom/insecureshop/AboutUsActivity;",
+          "Lcom/insecureshop/CartListActivity;",
+          "Lcom/insecureshop/ChooserActivity;",
+          "Lcom/insecureshop/LoginActivity;",
+          "Lcom/insecureshop/PrivateActivity;",
+          "Lcom/insecureshop/ProductListActivity;",
+          "Lcom/insecureshop/ResultActivity;",
+          "Lcom/insecureshop/SendingDataViaActionActivity;",
+          "Lcom/insecureshop/WebView2Activity;",
+          "Lcom/insecureshop/WebViewActivity;"
+        ],
+        "total": 80,
+        "next_cursor": null
+      }
+    }
+  }
+]

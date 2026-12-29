@@ -1,0 +1,11 @@
+{
+  "name": "pi-android-appsec-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bash scripts/run-pi.sh",
+    "check": "node --check extensions/android-appsec/*.js && python3 -m py_compile src/android_appsec/*.py",
+    "test": "node --test tests/*.test.js && PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py' -v"
+  }
+}
