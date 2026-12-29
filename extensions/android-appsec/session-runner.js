@@ -57,7 +57,7 @@ export class SessionRunner {
       "--run-id", this.store.runId,
       "--device-serial", lease.device_serial,
       "--session-id", lease.session_id,
-      "--lease-token", lease.lease_token,
+      `--lease-token=${lease.lease_token}`,
       "--fencing-token", String(lease.fencing_token),
     ];
   }

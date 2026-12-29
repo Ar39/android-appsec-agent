@@ -54,24 +54,30 @@ function sanitizeFindings(modelOutput, plan, validation) {
       const externalUrlObservation = candidate.external_attack_claimed && ["H03_URL_LOAD", "H04_URL_SOURCE", "H07_FILE_ACCESS", "H08_JAVASCRIPT_EXECUTION"].includes(planProbe?.template_id);
       return { required: planProbe?.canary_required || externalUrlObservation, canary: probe.canary };
     }).filter((item) => item.required);
-    const externalUrlCandidate = candidate.external_attack_claimed && /url/i.test(candidate.vulnerability_type);
-    if (status === "VULNERABLE" && (canaryValidations.length || externalUrlCandidate)) {
+    const urlCandidate = /url/i.test(candidate.vulnerability_type);
+    if (status === "VULNERABLE" && urlCandidate) {
       const matchedIds = canaryValidations.flatMap((item) => item.canary.matched_hit_ids || []);
-      if (!matchedIds.length || !dynamicEvidence.some((evidence) => matchedIds.includes(evidence.evidence_id))) {
+      const sourceToLoadConfirmed = related.some((probe) => (probe.facts?.url_evidence_states || []).includes("URL_SOURCE_TO_LOAD_CONFIRMED"));
+      if (!sourceToLoadConfirmed || !matchedIds.length || !dynamicEvidence.some((evidence) => matchedIds.includes(evidence.evidence_id))) {
         status = "INCONCLUSIVE";
-        downgrades.push("External URL conclusion lacks a cited strict unique Canary match");
+        downgrades.push("URL conclusion requires untrusted source evidence, source-to-load association and a cited strict unique Canary match");
       }
     }
-    if (status === "VULNERABLE" && candidate.external_attack_claimed && ["NOT_EXPORTED", "NOT_COMPONENT"].includes(candidate.manifest_reachability)) {
+    if (status === "VULNERABLE" && candidate.external_attack_claimed && ["NOT_EXPORTED", "NOT_COMPONENT", "UNKNOWN"].includes(candidate.manifest_reachability)) {
       status = "INCONCLUSIVE";
-      downgrades.push("External attack path contradicts Manifest reachability");
+      downgrades.push("External attack path contradicts or lacks Manifest reachability evidence");
+    }
+    if (status === "VULNERABLE" && candidate.external_attack_claimed && candidate.manifest_reachability === "PERMISSION_PROTECTED" && !candidate.preconditions.some((item) => /permission|权限/i.test(item))) {
+      status = "INCONCLUSIVE";
+      downgrades.push("Permission-protected external path lacks a permission precondition");
     }
     if (status === "VULNERABLE" && /ssl/i.test(candidate.vulnerability_type)) {
       const proceedEvidence = staticEvidence.some((evidence) => evidence.method_level_proceed_verified);
+      const unconditionalProceed = staticEvidence.some((evidence) => evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED");
       const registrationEvidence = [...staticEvidence, ...dynamicEvidence].some((evidence) => /setWebViewClient/i.test(evidence.summary));
-      if (!proceedEvidence || !registrationEvidence) {
+      if (!proceedEvidence || !unconditionalProceed || !registrationEvidence) {
         status = "INCONCLUSIVE";
-        downgrades.push("SSL conclusion requires exact method-level proceed evidence and client registration evidence");
+        downgrades.push("SSL conclusion requires unconditional method-level proceed control flow and client registration evidence");
       }
     }
     if (status === "NOT_VULNERABLE" && (!counterEvidence.length || !finding.coverage_conditions.length || !validation.coverage_complete)) {

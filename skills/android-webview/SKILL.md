@@ -24,7 +24,7 @@ description: Analyze Android WebView security with an LLM-driven Source-to-Sink 
 - **Bridge**：`addJavascriptInterface` 注册对象、名称、暴露方法、调用方、输入校验和 Android 版本前提。
 - **URL/导航**：`loadUrl`、`postUrl`、`loadDataWithBaseURL`、`shouldOverrideUrlLoading`；分析 scheme/host 校验及绕过。
 - **输入**：Intent action/data/extras、DeepLink scheme/host/path/query、Uri 方法、文件资源和其他不可信来源。
-- **SSL**：定位准确 `onReceivedSslError` descriptor；在方法级源码/反汇编中分析 proceed/cancel 的控制流，再查 client 注册关系。
+- **SSL**：定位准确 `onReceivedSslError` descriptor；使用 ASC 指令级 `ssl_control_flow` 区分 UNCONDITIONAL_PROCEED、CONDITIONAL_PROCEED、CONDITIONAL_CANCEL、CANCEL_ONLY、MIXED_HANDLING、CONTROL_FLOW_UNKNOWN、CALLBACK_NOT_FOUND，再查 client 注册关系。没有 `.cancel()` 字符串不等于无条件 proceed，条件 proceed 和 UNKNOWN 必须继续分析。
 - **Client**：WebViewClient/WebChromeClient 注册、回调及导航/资源处理。
 - **JavaScript 执行**：`evaluateJavascript` 和 `javascript:` URL 的输入来源及执行上下文。
 - **文件资源**：file://、content://、资源加载、文件 origin 和访问约束。

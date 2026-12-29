@@ -9,12 +9,18 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from android_appsec.adb import Adb, AdbError, process_change  # noqa: E402
+from android_appsec.adb import Adb, AdbError, normalize_component, process_change  # noqa: E402
 from android_appsec.leases import (  # noqa: E402
     LeaseError,
     LeaseStore,
     utc_now,
 )
+
+
+def trigger_output_succeeded(result) -> bool:
+    """Only a real, successful am start result counts as a component trigger."""
+    output = f"{result.stdout}\n{result.stderr}"
+    return result.code == 0 and "Status: ok" in result.stdout and "Error" not in output and "Exception" not in output
 
 
 def _json_output(value: dict) -> None:
@@ -166,13 +172,17 @@ def execute(args: argparse.Namespace) -> dict:
         else:
             raise ValueError("trigger type must be activity, deeplink, or intent")
         store.validate(candidate)
-        output = f"{result.stdout}\n{result.stderr}".strip()
-        if "Error" in output or "Exception" in output:
+        if not trigger_output_succeeded(result):
             raise AdbError("trigger", result.code or 1, result.stdout, result.stderr)
+        component = normalize_component(args.package, spec["activity"]) if spec.get("activity") else args.package
         return {
             "status": "success",
             "session_id": args.session_id,
+            "component": component,
+            "test_triggerable": True,
+            "triggered": True,
             "trigger_status": "success",
+            "trigger_evidence": {"stdout": result.stdout, "stderr": result.stderr},
             "adb_exit_code": result.code,
             "stdout": result.stdout,
             "stderr": result.stderr,
@@ -193,7 +203,15 @@ def main(argv: list[str] | None = None) -> int:
         return 4
     except (AdbError, ValueError, KeyError, json.JSONDecodeError) as error:
         code = getattr(error, "code", "invalid_request")
-        _json_output({"status": "failed", "error_code": code, "error": str(error)})
+        payload = {"status": "failed", "error_code": code, "error": str(error), "triggered": False, "test_triggerable": False}
+        if args.command == "trigger":
+            try:
+                spec = json.loads(args.spec_json)
+                payload["component"] = spec.get("activity")
+                payload["trigger_evidence"] = {"stdout": getattr(error, "stdout", ""), "stderr": getattr(error, "stderr", "")}
+            except Exception:
+                payload["trigger_evidence"] = {"parse_error": "invalid trigger specification"}
+        _json_output(payload)
         return 3
     except Exception as error:
         _json_output({"status": "failed", "error_code": "internal_error", "error": f"{type(error).__name__}: {error}"})

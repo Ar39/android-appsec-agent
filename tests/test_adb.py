@@ -30,3 +30,12 @@ class ProcessIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TriggerEvidenceTests(unittest.TestCase):
+    def test_only_real_am_success_is_triggered(self):
+        from android_appsec.adb import AdbResult
+        from android_appsec.cli import trigger_output_succeeded
+        self.assertTrue(trigger_output_succeeded(AdbResult(0, "Starting: Intent {}\nStatus: ok\nActivity: com.example/.Main", "")))
+        self.assertFalse(trigger_output_succeeded(AdbResult(0, "Status: ok\nError: permission denied", "")))
+        self.assertFalse(trigger_output_succeeded(AdbResult(0, "", "")))
+        self.assertFalse(trigger_output_succeeded(AdbResult(1, "Status: ok", "")))

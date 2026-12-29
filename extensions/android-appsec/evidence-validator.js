@@ -31,6 +31,20 @@ export function strictCanaryValidation(probe, result) {
   };
 }
 
+export function urlEvidenceStates(candidate, probe, facts, canary) {
+  const states = [];
+  if (facts.valid_invocation_count > 0) states.push("URL_LOAD_OBSERVED");
+  const source = (candidate?.source || "").trim().toLowerCase();
+  const sourceUnknown = !source || ["unknown", "unclear", "n/a", "unknown source", "无法确定", "未知"].includes(source);
+  const sourceIdentified = !sourceUnknown && candidate?.external_attack_claimed === true && (candidate.static_evidence_refs || []).length > 0;
+  if (sourceIdentified) states.push("UNTRUSTED_URL_SOURCE_IDENTIFIED");
+  if (canary.status === "MATCHED") states.push("CANARY_MATCHED");
+  const sourceToLoad = sourceIdentified && canary.status === "MATCHED" && facts.valid_invocation_count > 0 && facts.run_match && facts.target_process_match;
+  if (sourceToLoad) states.push("URL_SOURCE_TO_LOAD_CONFIRMED");
+  else states.push("ATTACK_PATH_UNCONFIRMED");
+  return states;
+}
+
 function staticEvidenceCatalog(staticResult) {
   const catalog = {};
   for (const method of staticResult.methods) {
@@ -46,6 +60,7 @@ function staticEvidenceCatalog(staticResult) {
       artifact_path: typeof method.source_artifact === "string" ? method.source_artifact : method.artifact_path,
       pointer: `${method.class_name}.${method.method_name}${method.descriptor}`,
       method_level_proceed_verified: methodLevelProceed,
+      ssl_control_flow: method.ssl_control_flow || { state: "CONTROL_FLOW_UNKNOWN", limitations: ["No method-level SSL control-flow analysis"] },
       disassembly_artifact: method.disassembly_artifact,
       validated: Boolean(method.artifact_path),
     };
@@ -143,11 +158,17 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       target_path_reached: validHits.length > 0,
       valid_invocation_count: validHits.length,
       manifest_reachability: probe.manifest_reachability,
+      externally_reachable: probe.externally_reachable,
+      test_triggerable: probe.test_triggerable,
+      triggered: result.trigger_status === "success",
+      reachability_evidence: probe.reachability?.reachability_evidence || [],
+      trigger_evidence: [{ artifact_path: result.artifact_path, pointer: "trigger_status", planned: probe.test_triggerable }],
       adb_trigger_is_not_external_reachability: true,
       canary_status: canary.status,
       execution_blocked: result.status === "BLOCKED" || result.trigger_status === "blocked",
       coverage_complete: false,
     };
+    facts.url_evidence_states = urlEvidenceStates(plan.candidates.find((candidate) => candidate.finding_candidate_id === probe.finding_candidate_id), probe, facts, canary);
     probes.push({
       probe_id: probe.probe_id,
       finding_candidate_id: probe.finding_candidate_id,

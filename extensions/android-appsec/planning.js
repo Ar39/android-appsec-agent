@@ -15,16 +15,92 @@ export function componentFor(manifest, className) {
   return (manifest.components || []).find((component) => component.kind === "activity" && component.name === className);
 }
 
-export function manifestReachability(manifest, className) {
+export function analyzeManifestReachability(manifest, className) {
   const component = componentFor(manifest, className);
-  if (!component) return "NOT_COMPONENT";
-  if (component.exported === false) return "NOT_EXPORTED";
-  const targetSdk = Number.parseInt(manifest.target_sdk || "31", 10);
-  const exported = component.exported === true || ((component.intent_actions || []).length > 0 && targetSdk <= 30);
-  if (!exported) return "NOT_EXPORTED";
-  return component.effective_permission || component.permission ? "PERMISSION_PROTECTED" : "PUBLIC";
+  const result = {
+    component: className,
+    status: "UNKNOWN",
+    externally_reachable: null,
+    test_triggerable: null,
+    triggered: null,
+    reachability_evidence: [],
+    trigger_evidence: [],
+    limitations: [],
+  };
+  if (!component) {
+    result.status = "NOT_COMPONENT";
+    result.externally_reachable = false;
+    result.test_triggerable = false;
+    result.limitations.push("Component is not declared as an Activity in the target Manifest");
+    return result;
+  }
+  if (component.kind !== "activity") {
+    result.externally_reachable = false;
+    result.limitations.push("V1 reachability analysis only supports Activity components");
+    return result;
+  }
+  if (component.enabled === false || manifest.application_enabled === false) {
+    result.status = "NOT_EXPORTED";
+    result.externally_reachable = false;
+    result.test_triggerable = false;
+    result.reachability_evidence.push("Component or application is disabled");
+    return result;
+  }
+  const permission = component.effective_permission || component.permission || manifest.application_permission;
+  if (component.exported === false) {
+    result.status = "NOT_EXPORTED";
+    result.externally_reachable = false;
+    result.reachability_evidence.push("android:exported=false; Intent filters do not override this");
+    return result;
+  }
+  if (component.exported === true) {
+    result.reachability_evidence.push("android:exported=true");
+  } else {
+    const targetSdk = Number.parseInt(manifest.target_sdk, 10);
+    if (!Number.isFinite(targetSdk)) {
+      result.limitations.push("targetSdkVersion is missing or invalid; exported default is UNKNOWN");
+      return result;
+    }
+    if (!Array.isArray(component.intent_actions)) {
+      result.limitations.push("Intent filter information is incomplete; exported default is UNKNOWN");
+      return result;
+    }
+    if (targetSdk >= 31) {
+      result.limitations.push("targetSdkVersion>=31 requires explicit android:exported; no reachability assumption is made");
+      return result;
+    }
+    if (!component.intent_actions.length) {
+      result.status = "NOT_EXPORTED";
+      result.externally_reachable = false;
+      result.reachability_evidence.push(`targetSdkVersion=${targetSdk} legacy default with no Intent filter`);
+      return result;
+    }
+    result.reachability_evidence.push(`targetSdkVersion=${targetSdk} legacy exported default plus an Activity Intent filter`);
+  }
+  if (permission) {
+    result.status = "PERMISSION_PROTECTED";
+    result.externally_reachable = null;
+    result.reachability_evidence.push(`External access requires permission ${permission}`);
+    result.limitations.push("Only external principals holding the required permission can access the component");
+  } else {
+    result.status = "PUBLIC";
+    result.externally_reachable = true;
+    result.reachability_evidence.push("No component/application permission restriction was reported by ASC");
+  }
+  return result;
 }
 
+export function manifestReachability(manifest, className) {
+  return analyzeManifestReachability(manifest, className).status;
+}
+
+function assessTestTriggerability(reachability) {
+  return {
+    test_triggerable: reachability.test_triggerable === false ? false : true,
+    trigger_evidence: ["Static trigger plan has a declared component and a validated action/scheme"],
+    limitations: ["Planned ADB trigger capability only; runtime permission, app state and device policy remain unverified"],
+  };
+}
 function newCanary(runId, probeId, profile) {
   if (profile === "NONE") return { canary_url: null, canary_nonce: null };
   const nonce = randomBytes(12).toString("hex");
@@ -120,11 +196,12 @@ export function materializeProbePlan(modelOutput, context) {
     for (const ref of candidate.static_evidence_refs) {
       if (!staticMethods.has(ref)) throw new Error(`Unknown static evidence ref ${ref}`);
     }
-    const actual = manifestReachability(staticResult.manifest, candidate.entry_component);
+    const reachability = analyzeManifestReachability(staticResult.manifest, candidate.entry_component);
+    const actual = reachability.status;
     if (candidate.manifest_reachability !== actual) {
       warnings.push(`${candidate.finding_candidate_id}: model reachability ${candidate.manifest_reachability} replaced by Manifest fact ${actual}`);
     }
-    return { ...candidate, model_manifest_reachability: candidate.manifest_reachability, manifest_reachability: actual };
+    return { ...candidate, model_manifest_reachability: candidate.manifest_reachability, manifest_reachability: actual, reachability };
   });
   const candidateMap = new Map(candidates.map((candidate) => [candidate.finding_candidate_id, candidate]));
   const probes = modelOutput.probes.map((probe, index) => {
@@ -140,6 +217,8 @@ export function materializeProbePlan(modelOutput, context) {
     const canary = newCanary(runId, probeId, probe.canary_profile);
     const trigger = materializeTrigger(probe.trigger, canary.canary_url, staticResult.manifest, packageName);
     const targetClass = trigger.activity || candidate.entry_component;
+    const reachability = analyzeManifestReachability(staticResult.manifest, targetClass);
+    const triggerability = reachability.test_triggerable === false ? { test_triggerable: false, trigger_evidence: [], limitations: reachability.limitations } : assessTestTriggerability(reachability);
     return {
       ...probe,
       probe_id: probeId,
@@ -148,7 +227,13 @@ export function materializeProbePlan(modelOutput, context) {
       vulnerability_type: candidate.vulnerability_type,
       target_class: targetClass,
       target_method: probe.sink,
-      manifest_reachability: manifestReachability(staticResult.manifest, targetClass),
+      manifest_reachability: reachability.status,
+      externally_reachable: reachability.externally_reachable,
+      reachability,
+      test_triggerable: triggerability.test_triggerable,
+      trigger_evidence: triggerability.trigger_evidence,
+      trigger_limitations: triggerability.limitations,
+      triggered: null,
       trigger,
       ...canary,
       canary_required: probe.canary_profile !== "NONE" && ["H03_URL_LOAD", "H04_URL_SOURCE", "H07_FILE_ACCESS", "H08_JAVASCRIPT_EXECUTION"].includes(probe.template_id),

@@ -54,7 +54,7 @@ export async function runDynamicProbes({ bridge, sessionRunner, store, serial, p
         const renewed = await sessionRunner.renew(lease);
         lease = renewed.session;
       } catch (error) {
-        const blockedResult = blockedProbe(probe, lease, `Lease renewal failed: ${error}`);
+        const blockedResult = blockedProbe(store, probe, lease, `Lease renewal failed: ${error}`);
         const artifactPath = `runtime/probes/${probe.probe_id}_blocked.json`;
         store.writeJson(artifactPath, blockedResult);
         blockedResult.artifact_path = artifactPath;
@@ -73,7 +73,7 @@ export async function runDynamicProbes({ bridge, sessionRunner, store, serial, p
     }
   } catch (error) {
     for (const probe of probes.slice(results.length)) {
-      const blockedResult = blockedProbe(probe, lease, String(error));
+      const blockedResult = blockedProbe(store, probe, lease, String(error));
       const artifactPath = `runtime/probes/${probe.probe_id}_blocked.json`;
       store.writeJson(artifactPath, blockedResult);
       blockedResult.artifact_path = artifactPath;
@@ -89,7 +89,7 @@ export async function runDynamicProbes({ bridge, sessionRunner, store, serial, p
   return { lease, results };
 }
 
-function blockedProbe(probe, lease, error) {
+function blockedProbe(store, probe, lease, error) {
   const result = {
     probe_id: probe.probe_id,
     run_id: store.runId,

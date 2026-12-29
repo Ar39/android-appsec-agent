@@ -1,3 +1,4 @@
+import { classifySslControlFlow } from "./ssl-control-flow.js";
 const API_TARGETS = [
   { key: "loadUrl", className: "android.webkit.WebView", method: "loadUrl" },
   { key: "postUrl", className: "android.webkit.WebView", method: "postUrl" },
@@ -90,6 +91,21 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
     note: "Direct DEX references only; empty results do not exclude reflection or dynamic loading.",
   }, "asc-mcp");
 
+  const callbackControlFlows = [];
+  const sslOwners = new Set(methods.filter((method) => ["sslProceed", "sslCancel"].includes(method.reference_key)).map((method) => method.class_name));
+  for (const className of [...classNames].filter((name) => name.endsWith("WebViewClient") && !sslOwners.has(name))) {
+    const descriptor = "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V";
+    const result = await bridge.call("asc", "apk_disassemble_method", {
+      analysis_id: analysisId, class_name: className, method_name: "onReceivedSslError", descriptor,
+    }, `static/asc/raw/ssl_callback_${className.replaceAll(".", "_")}.json`, { allowError: true });
+    const error = result.is_error ? result.error || textOf(result.raw) : null;
+    const notFound = /not found|no such method|does not exist|method.*missing/i.test(error || "");
+    const analysis = result.is_error
+      ? classifySslControlFlow({ callbackFound: !notFound, error })
+      : classifySslControlFlow({ instructions: result.data.instructions });
+    callbackControlFlows.push({ class_name: className, descriptor, artifact_path: result.artifact_path, ...analysis });
+  }
+
   const callGraphEntries = [];
   const loadMethods = methods.filter((method) => method.reference_key === "loadUrl").slice(0, 6);
   const disassemblyMethods = methods.filter((method) => ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript"].includes(method.reference_key)).slice(0, 12);
@@ -105,6 +121,10 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
       method.disassembly_error = disassembly.error || textOf(disassembly.raw);
     } else if (["sslProceed", "sslCancel"].includes(method.reference_key)) {
       method.disassembly_excerpt = JSON.stringify(disassembly.data).slice(0, 12000);
+      method.ssl_control_flow = classifySslControlFlow({ instructions: disassembly.data.instructions });
+    }
+    if (disassembly.is_error && ["sslProceed", "sslCancel"].includes(method.reference_key)) {
+      method.ssl_control_flow = classifySslControlFlow({ error: disassembly.error || textOf(disassembly.raw) });
     }
   }
   // Persist the added disassembly references without embedding instructions.
@@ -169,6 +189,10 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
   store.writeJson("static/asc/static_findings.json", {
     analysis_id: analysisId,
     observations,
+    ssl_control_flow: [
+      ...callbackControlFlows,
+      ...methods.filter((method) => method.ssl_control_flow).map((method) => ({ method_id: method.method_id, class_name: method.class_name, descriptor: method.descriptor, ...method.ssl_control_flow })),
+    ],
     source_artifacts: sourceArtifacts,
     limitations: [
       "These are neutral observations, not vulnerability conclusions; the LLM Planner must analyze source, constraints and reachability.",
@@ -185,5 +209,9 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
     observations,
     references,
     callGraphEntries,
+    sslControlFlows: [
+      ...callbackControlFlows,
+      ...methods.filter((method) => method.ssl_control_flow).map((method) => ({ method_id: method.method_id, ...method.ssl_control_flow })),
+    ],
   };
 }

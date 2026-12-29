@@ -18,21 +18,98 @@ export function structuredResult(raw) {
   return {};
 }
 
-export function canonicalMcpToolName(server, tool) {
-  const serverName = server === "asc" ? "asc-mcp" : "frida-mobile-mcp";
-  const normalize = (value) => value.replace(/[^A-Za-z0-9_]/g, "_");
+const SERVER_ALIASES = {
+  asc: ["asc-mcp", "asc"],
+  frida: ["frida-mobile-mcp", "frida"],
+};
+
+const REQUIRED_TOOLS = {
+  asc: ["load_artifact", "close_artifact", "apk_get_summary", "apk_get_manifest", "apk_list_classes", "apk_find_method_references", "apk_get_class_source", "apk_disassemble_method", "apk_get_call_graph"],
+  frida: ["list_devices", "list_processes", "attach_process", "spawn_process", "resume_process", "hook_method", "get_messages", "get_status", "export_evidence_bundle", "detach_session"],
+};
+
+const normalize = (value) => value.replace(/[^A-Za-z0-9_]/g, "_");
+const toolNames = (availableTools) => (availableTools || []).map((toolInfo) => typeof toolInfo === "string" ? toolInfo : toolInfo.name).filter(Boolean);
+
+export function canonicalMcpToolName(server, tool, alias) {
+  const serverName = alias || SERVER_ALIASES[server][0];
   return `mcp__${normalize(serverName)}__${normalize(tool)}`;
 }
 
 export function resolveMcpToolName(server, tool, availableTools) {
-  const names = (availableTools || []).map((toolInfo) => typeof toolInfo === "string" ? toolInfo : toolInfo.name).filter(Boolean);
-  const canonical = canonicalMcpToolName(server, tool);
-  if (!names.length || names.includes(canonical)) return canonical;
+  const names = toolNames(availableTools);
+  const aliases = SERVER_ALIASES[server] || [];
+  for (const alias of aliases) {
+    const candidate = canonicalMcpToolName(server, tool, alias);
+    if (names.includes(candidate)) return candidate;
+  }
+  const suffixMatches = names.filter((name) => name.endsWith(`__${tool}`));
   const serverHint = server === "asc" ? "asc" : "frida";
-  const matches = names.filter((name) => name.endsWith(`__${tool}`) && name.includes(serverHint));
+  const matches = suffixMatches.filter((name) => name.includes(serverHint));
   if (matches.length === 1) return matches[0];
   if (matches.length > 1) throw new Error(`Ambiguous MCP registration for ${server}.${tool}: ${matches.join(",")}`);
-  throw new Error(`MCP tool is not registered in this Pi session: ${canonical}`);
+  throw new Error(`MCP tool is not registered in this Pi session: ${server}.${tool}; candidates=${aliases.map((alias) => canonicalMcpToolName(server, tool, alias)).join(",")}`);
+}
+
+export function diagnoseMcpCompatibility(availableTools) {
+  const names = toolNames(availableTools);
+  const result = { configured: { asc: true, frida: true }, asc: {}, frida: {}, compatibility: { status: "PASS", missing_tools: [] } };
+  for (const server of ["asc", "frida"]) {
+    const resolved = {};
+    const missing = [];
+    for (const tool of REQUIRED_TOOLS[server]) {
+      try { resolved[tool] = resolveMcpToolName(server, tool, names); }
+      catch { missing.push(tool); }
+    }
+    const hint = server === "asc" ? "asc" : "frida";
+    result[server] = {
+      configured: true,
+      registered: Object.keys(resolved).length > 0,
+      available_tools: names.filter((name) => name.startsWith("mcp__") && name.includes(hint)),
+      resolved_required_tools: resolved,
+      missing_tools: missing,
+    };
+    result.compatibility.missing_tools.push(...missing.map((tool) => `${server}.${tool}`));
+  }
+  if (result.compatibility.missing_tools.length) result.compatibility.status = "BLOCKED";
+  return result;
+}
+
+export async function waitForMcpNamespaces(pi, signal, timeoutMs = 60_000) {
+  const pending = pi.getPendingNamespaces?.() || [];
+  if (!pending.length) return;
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`MCP namespace registration timeout after ${timeoutMs}ms`)), timeoutMs);
+  });
+  const abort = new Promise((_, reject) => {
+    if (signal?.aborted) reject(new Error("MCP namespace wait aborted"));
+    signal?.addEventListener("abort", () => reject(new Error("MCP namespace wait aborted")), { once: true });
+  });
+  try {
+    // Pi exposes ready promises for codemode/deferred MCP namespaces. Wait for
+    // all registrations (including failures), then let the diagnostics report
+    // precisely which tools are missing instead of misreading "connecting".
+    await Promise.race([Promise.allSettled(pending.map((entry) => entry.ready)), timeout, abort]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function assertMcpCompatibility(availableTools) {
+  const diagnostic = diagnoseMcpCompatibility(availableTools);
+  if (diagnostic.compatibility.status === "BLOCKED") {
+    const error = new Error(`MCP compatibility BLOCKED: ${diagnostic.compatibility.missing_tools.join(", ")}`);
+    error.code = "MCP_COMPATIBILITY_BLOCKED";
+    error.details = diagnostic;
+    throw error;
+  }
+  return diagnostic;
+}
+
+const FORBIDDEN_SHORT_TOOLS = new Set(["execute_script", "mobile_action", "drive_coverage", "adb_shell", "write_memory", "inject_library"]);
+export function isForbiddenMcpTool(toolName) {
+  return [...FORBIDDEN_SHORT_TOOLS].some((tool) => toolName.endsWith(`__${tool}`));
 }
 
 export class McpBridge {
@@ -46,6 +123,10 @@ export class McpBridge {
 
   toolName(server, tool) {
     return resolveMcpToolName(server, tool, this.availableTools);
+  }
+
+  compatibility() {
+    return diagnoseMcpCompatibility(this.availableTools);
   }
 
   async call(server, tool, args, artifactPath, options = {}) {

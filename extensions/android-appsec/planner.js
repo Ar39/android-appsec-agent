@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ArtifactStore, sha256File } from "./artifacts.js";
-import { McpBridge } from "./mcp.js";
+import { McpBridge, assertMcpCompatibility, waitForMcpNamespaces } from "./mcp.js";
 import { SessionRunner, SessionError } from "./session-runner.js";
 import { runStaticAnalysis } from "./static-analysis.js";
 import { planWithModel, materializeSupplemental } from "./model-planner.js";
@@ -60,6 +60,9 @@ export async function executeWebviewTest(pi, ctx, params, signal, onUpdate) {
       apk_sha256: null,
     }, { serial: params.device_serial || "auto" });
     store.setPhase("S0", "running");
+    await waitForMcpNamespaces(pi, signal);
+    const compatibility = assertMcpCompatibility([...pi.getAllTools?.() || [], ...(ctx.tools || [])]);
+    store.writeJson("evidence/mcp-compatibility.json", compatibility, "mcp-compatibility");
     progress(`S0: 初始化 ${store.runId}`);
     const apkPath = path.resolve(params.apk_path);
     if (!fs.existsSync(apkPath) || !fs.statSync(apkPath).isFile()) throw new Error(`APK does not exist: ${apkPath}`);

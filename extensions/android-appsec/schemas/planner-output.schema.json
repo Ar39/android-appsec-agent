@@ -84,7 +84,8 @@
               "PERMISSION_PROTECTED",
               "NOT_EXPORTED",
               "AMBIGUOUS",
-              "NOT_COMPONENT"
+              "NOT_COMPONENT",
+              "UNKNOWN"
             ]
           },
           "entry_component": {

@@ -83,3 +83,11 @@ runs/<run_id>/
 Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evidence,coverage_conditions,missing_evidence`。模型响应中的证据先使用 `static_/dynamic_/counter_/execution_` ID，代码解析成原有 `kind,summary,artifact_path,pointer,probe_id`，旧报告读取器可继续使用。
 
 `test_scope=REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM` 明确表示没有运行 LLM 或 Finding Analyzer，不能据此声明漏洞验收通过。
+
+## Global Review 五项修复的增量事实
+
+- 组件 `reachability` 分离 `externally_reachable`、`test_triggerable`、`triggered`，并分别保存 reachability/trigger evidence 与 limitations；三者不可互相赋值。
+- SSL 方法增加 `ssl_control_flow`，状态来自 ASC 指令级分类，而非源码 substring。
+- URL Probe facts 增加 `url_evidence_states`：`URL_LOAD_OBSERVED`、`UNTRUSTED_URL_SOURCE_IDENTIFIED`、`URL_SOURCE_TO_LOAD_CONFIRMED`、`CANARY_MATCHED`、`ATTACK_PATH_UNCONFIRMED`。
+- `evidence/mcp-compatibility.json` 保存真实注册工具、解析后的必需工具和 missing_tools；`runs/pi-production-mcp-compatibility.json` 是 Production 初始化诊断，不是 Harness 结果。
+- Session/Trigger 成功结果增加 `component/test_triggerable/triggered/trigger_evidence`；只有真实 `am start` 的 `Status: ok` 且无错误才设置 triggered=true。

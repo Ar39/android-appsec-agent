@@ -31,3 +31,10 @@ APK/DEX/Manifest/反编译/引用查询全部由 ASC 负责；Attach、Java Hook
 - `.pi/mcp.json` 已恢复 `frida-mobile-mcp`，custom scripts 仍为 0。
 - Planner/Finding 使用 `ctx.modelRegistry.complete`，ASC/Frida 仍走原生 `ctx.executeTool`。
 - 当前 Pi 自然语言与真实模型调用因 `ENOTFOUND gz3.nbotu.com` BLOCKED；真实 Executor fixture 单独通过，不扩大为模型验收。
+
+## Global Review 兼容性修复验收
+
+- `pi.getPendingNamespaces()` 的 ready Promise 用于等待 codemode/deferred MCP 注册，避免把 connecting 误判为 missing。
+- Production 诊断 `runs/pi-production-mcp-compatibility.json`：PASS；ASC 25、Frida 71 个实际工具注册，必需工具缺失为 0，hook_method 解析为 `mcp__frida_mobile_mcp__hook_method`。
+- 单测同时覆盖 `mcp__frida__*`、`mcp__frida_mobile_mcp__*`、ASC 别名、缺工具和危险工具别名绕过。
+- Production 自然语言/实际 MCP 调用仍因 provider DNS 失败 BLOCKED；Harness 的真实 ASC/Frida 调用不替代 Production 调用验收。

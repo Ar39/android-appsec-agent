@@ -114,3 +114,91 @@ test("Frida messages are extracted from the actual nested result shape", () => {
   assert.deepEqual(messagesFrom({ result: { messages: hits } }), hits);
   assert.deepEqual(messagesFrom({ result: { messages: [] } }), []);
 });
+
+test("exported defaults use targetSdk and return UNKNOWN for incomplete static facts", () => {
+  const manifest = staticFixture().manifest;
+  manifest.target_sdk = "31";
+  assert.equal(manifestReachability(manifest, "com.insecureshop.WebViewActivity"), "UNKNOWN");
+  manifest.target_sdk = "30";
+  assert.equal(manifestReachability(manifest, "com.insecureshop.WebViewActivity"), "PUBLIC");
+  manifest.target_sdk = "not-a-number";
+  assert.equal(manifestReachability(manifest, "com.insecureshop.WebViewActivity"), "UNKNOWN");
+  manifest.target_sdk = "29";
+  manifest.components[0].intent_actions = undefined;
+  assert.equal(manifestReachability(manifest, "com.insecureshop.WebViewActivity"), "UNKNOWN");
+  manifest.components[0].intent_actions = [];
+  assert.equal(manifestReachability(manifest, "com.insecureshop.WebViewActivity"), "NOT_EXPORTED");
+});
+
+test("planned triggerability and actual triggered never change external reachability", () => {
+  const plan = planFixture();
+  const probe = plan.probes[0];
+  const hit = invocationFixture(probe, [probe.canary_url]);
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit])], packageName: "com.insecureshop" });
+  const facts = validation.probes[0].facts;
+  assert.equal(facts.externally_reachable, true);
+  assert.equal(facts.test_triggerable, true);
+  assert.equal(facts.triggered, true);
+  assert.equal(facts.adb_trigger_is_not_external_reachability, true);
+  const privatePlan = planFixture();
+  privatePlan.probes[0].externally_reachable = false;
+  privatePlan.probes[0].manifest_reachability = "NOT_EXPORTED";
+  const privateValidation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan: privatePlan, probeResults: [resultFixture(privatePlan.probes[0], [hit])], packageName: "com.insecureshop" });
+  assert.equal(privateValidation.probes[0].facts.externally_reachable, false);
+  assert.equal(privateValidation.probes[0].facts.triggered, true);
+});
+
+test("Intent URL source can be confirmed only with exact Canary and source evidence", () => {
+  const output = plannerOutputFixture();
+  output.candidates[0].affected_component = "com.insecureshop.WebView2Activity";
+  output.candidates[0].entry_component = "com.insecureshop.WebView2Activity";
+  output.candidates[0].source = "Intent url string extra";
+  output.candidates[0].static_evidence_refs = ["sm_002"];
+  output.probes[0].source = "Intent url string extra";
+  output.probes[0].static_evidence_refs = ["sm_002"];
+  output.probes[0].trigger = { type: "intent", activity: "com.insecureshop.WebView2Activity", action: "com.insecureshop.action.WEBVIEW", string_extras: { url: "{{CANARY_URL}}" } };
+  const plan = materializeProbePlan(output, { runId: "run_unit", targetApk: "/tmp", packageName: "com.insecureshop", staticResult: staticFixture() });
+  const probe = plan.probes[0];
+  const hit = invocationFixture(probe, [probe.canary_url]);
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit])], packageName: "com.insecureshop" });
+  assert.ok(validation.probes[0].facts.url_evidence_states.includes("UNTRUSTED_URL_SOURCE_IDENTIFIED"));
+  assert.ok(validation.probes[0].facts.url_evidence_states.includes("URL_SOURCE_TO_LOAD_CONFIRMED"));
+  assert.ok(validation.probes[0].facts.url_evidence_states.includes("CANARY_MATCHED"));
+});
+
+test("Hook invocation without untrusted source evidence remains ATTACK_PATH_UNCONFIRMED", () => {
+  const output = plannerOutputFixture();
+  output.candidates[0].source = "unknown";
+  output.candidates[0].external_attack_claimed = false;
+  output.probes[0].source = "unknown";
+  const plan = materializeProbePlan(output, { runId: "run_unit", targetApk: "/tmp", packageName: "com.insecureshop", staticResult: staticFixture() });
+  const probe = plan.probes[0];
+  const hit = invocationFixture(probe, [probe.canary_url]);
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit])], packageName: "com.insecureshop" });
+  const states = validation.probes[0].facts.url_evidence_states;
+  assert.ok(states.includes("URL_LOAD_OBSERVED"));
+  assert.ok(states.includes("ATTACK_PATH_UNCONFIRMED"));
+  assert.equal(states.includes("URL_SOURCE_TO_LOAD_CONFIRMED"), false);
+});
+
+test("Lease tokens beginning with dash are passed as one argparse value", async () => {
+  const { SessionRunner } = await import("../extensions/android-appsec/session-runner.js");
+  const runner = new SessionRunner({}, { projectRoot: "/tmp", runId: "run_unit" });
+  const args = runner.leaseArgs({ device_serial: "device", session_id: "session", lease_token: "-leading-token", fencing_token: 1 });
+  assert.ok(args.includes("--lease-token=-leading-token"));
+});
+
+test("dynamic acquisition failure preserves the original error without store ReferenceError", async () => {
+  const { runDynamicProbes } = await import("../extensions/android-appsec/dynamic.js");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dynamic-blocked-"));
+  const store = ArtifactStore.create(root);
+  try {
+    store.initializeManifest({ package: "com.example", apk_sha256: "abc" }, { serial: "device" });
+    const sessionRunner = { async acquire() { throw new Error("lease acquisition failed"); } };
+    const probe = { probe_id: "probe_001", run_id: store.runId, hook_targets: [], trigger: { type: "activity", activity: "com.example.Main" } };
+    const dynamic = await runDynamicProbes({ bridge: {}, sessionRunner, store, serial: "device", packageName: "com.example", probes: [probe] });
+    assert.equal(dynamic.results[0].status, "BLOCKED");
+    assert.ok(dynamic.results[0].limitations[0].includes("lease acquisition failed"));
+    assert.equal(dynamic.results[0].limitations[0].includes("store is not defined"), false);
+  } finally { store.close(); fs.rmSync(root, { recursive: true, force: true }); }
+});

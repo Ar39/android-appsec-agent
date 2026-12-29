@@ -65,20 +65,22 @@ export async function runExecutorFixture(pi, ctx) {
     store.writeJson("plans/executor_fixture_plan.json", plan, "executor-fixture");
     store.setPhase("S3", "running");
     const dynamic = await runDynamicProbes({ bridge, sessionRunner, store, serial, packageName, probes: plan.probes, round: 0 });
-    store.setPhase("S3", "completed", { reached: dynamic.results.filter((result) => result.status === "REACHED").length });
+    const reachedCount = dynamic.results.filter((result) => result.status === "REACHED").length;
+    const allBlocked = dynamic.results.length > 0 && dynamic.results.every((result) => result.status === "BLOCKED");
+    store.setPhase("S3", allBlocked ? "blocked" : "completed", { reached: reachedCount, blocked: dynamic.results.filter((result) => result.status === "BLOCKED").length });
     store.setPhase("S4", "running");
     const validation = validateEvidence({ manifest: store.readJson("manifest.json"), staticResult, plan, probeResults: dynamic.results, packageName });
     store.writeJson("evidence/executor_validation.json", validation, "evidence-validator");
     store.writeJson("evidence/evidence_index.json", { run_id: store.runId, evidence_catalog: validation.evidence_catalog }, "evidence-validator");
     store.writeJson("findings/findings.json", { run_id: store.runId, findings: [], note: "No LLM Finding Analyzer was run; this fixture makes no vulnerability verdict." }, "executor-fixture");
     store.setPhase("S4", "completed", { mode: "OBJECTIVE_VALIDATION_ONLY" });
-    store.finish("completed", { test_scope: "REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM" });
+    store.finish(allBlocked ? "blocked" : "completed", { test_scope: "REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM" });
     const validationSummary = validation.probes.map((probe) => ({ probe_id: probe.probe_id, facts: probe.facts, canary: probe.canary.status, conflicts: probe.conflicts }));
     store.writeText("report/report.md", `# Executor Fixture 真实设备测试\n\n本 run 不调用 LLM，不生成漏洞结论。它只验证新模板执行与客观证据。\n\n\`\`\`json\n${JSON.stringify(validationSummary, null, 2)}\n\`\`\`\n`);
     store.setPhase("REPORT", "completed");
     await bridge.call("asc", "close_artifact", { analysis_id: analysisId }, "static/asc/raw/close.json", { allowError: true });
     analysisId = undefined;
-    return { content: [{ type: "text", text: "Executor fixture completed" }], details: { run_id: store.runId, status: "completed", scope: "REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM", summary: validationSummary } };
+    return { ...(allBlocked ? { isError: true } : {}), content: [{ type: "text", text: allBlocked ? "Executor fixture blocked" : "Executor fixture completed" }], details: { run_id: store.runId, status: allBlocked ? "blocked" : "completed", scope: "REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM", summary: validationSummary } };
   } catch (error) {
     store.finish("blocked", { error: String(error), test_scope: "REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM" });
     store.setPhase("REPORT", "completed", { error: String(error) });
