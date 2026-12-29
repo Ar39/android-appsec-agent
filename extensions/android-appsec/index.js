@@ -5,7 +5,7 @@ export default function androidAppSecExtension(pi) {
   pi.registerTool({
     name: "android_webview_test",
     label: "Android WebView Security Test",
-    description: "Run the evidence-driven S0-S4 Android WebView security workflow on an installed APK using Pi-native ASC and Frida MCP calls. Creates a traceable run and report; never treats missing hook hits as proof of safety.",
+    description: "Run the LLM-driven attack-surface, probe-planning and finding-analysis workflow with deterministic S0-S4 execution and evidence validation on an installed APK using Pi-native ASC and Frida MCP calls. Creates a traceable run and report; never treats missing hook hits as proof of safety.",
     promptSnippet: "Test an Android APK's WebView security with static and real runtime evidence",
     promptGuidelines: [
       "Use android_webview_test when the user asks to assess WebView security for an APK on the configured Android device.",

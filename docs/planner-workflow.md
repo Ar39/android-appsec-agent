@@ -1,22 +1,24 @@
-# Pi Planner 工作流
+# LLM Planner 与 Finding Analyzer 工作流
 
-`android_webview_test` 是唯一模型入口，实现在 `extensions/android-appsec/`。Planner 通过 Pi Extension `ctx.executeTool()` 调用原生 MCP，ASC/Frida 原始结果完整落盘，模型只接收 run 摘要。
+## 模型调用
 
-## 状态机
+生产使用 Pi 当前模型：`ctx.modelRegistry.complete(ctx.model, context, options)`。`model-client.js` 设置超时/Abort、检查 stopReason、只接受单个 JSON 文档，并保存模型 ID、输入、输出、usage 和错误。没有模型或输出非法时安全失败，不回退到固定漏洞规则。
 
-- **S0**：建立 run/锁和 manifest；SHA256；ASC load+summary 得到包名；真实设备发现与安装检查。失败则停止 S1–S3，并生成 BLOCKED 报告。
-- **S1**：Manifest、WebView 类、8 组直接方法引用、相关源码、反汇编/调用图可用性。调用图失败只记 UNAVAILABLE，不伪造图。
-- **S2**：按静态调用点、Intent 来源和 Manifest 可达性生成 probe；写 attack surface、hook 目标、触发、预期、成功标准和失败策略。
-- **S3**：获取设备 Lease；校验 Frida serial；每个 probe 执行快照→Attach/Spawn→固定 Hook→受限触发→get_messages→后快照→证据导出→Detach。进程身份变化时 Planner 最多允许一次重试。
-- **S4**：按静态与动态证据生成五态 Finding，写 evidence index。未命中不能反判安全。
-- **REPORT**：从最终 manifest、probe 和 finding 生成 Markdown，保留限制和相对工件路径。
+## S0–S2
 
-每个阶段都有 pending/running/completed/blocked/failed 状态和日志。S0/S1 的失败不会继续伪装成动态执行；S3 受阻后仍执行 S4/REPORT，以明确记录 BLOCKED 和未覆盖范围。
+1. S0/S1 由 Executor 获取 APK hash、包名、Manifest、ASC 引用、相关源码和反汇编。
+2. `model-planner.js` 只发送有预算的按方法摘录、Manifest 片段、method_id 索引和模板摘要。
+3. LLM 按 Skill 输出 `attack_surface,candidates,probes,uncovered_conditions`。
+4. `planning.js` 校验 Schema、候选/证据引用、模板和触发权限；以 Manifest 重算可达性，生成唯一 Canary，展开 Hook。
+5. 工件：`plans/model_planner_round_0.json`、`attack_surface.json`、`probe_plan.json`。
 
-## 超时、重试与并发
+## S3–S4 与补充探测
 
-MCP 默认 60 秒超时，APK load/source 为 90 秒；Session CLI 默认 45 秒。没有通用自动重试，只有进程变化且本次无命中的 probe 可重试一次。每次 run 有唯一 ID 和 `.run.lock`，历史 run 不覆盖。中断后 manifest 最后 running 阶段标识中断点，V1 新建 run 而不是自动续跑。
+1. Executor 执行合法 Probe，保存原始 Frida/ADB/进程证据。
+2. Evidence Validator 写 `evidence/validation_round_N.json` 和 evidence catalog。
+3. LLM Finding Analyzer 读取候选、计划、验证事实和冲突，输出 Finding 和可选 supplemental_probes。
+4. 每个补充 Probe 必须说明 purpose、missing_evidence、success_meaning、failure_meaning；代码重新做同样校验。
+5. 最多一轮补充（初始轮 + 一轮），最终轮禁止继续请求补充。
+6. 最终 Finding 写 `findings/findings.json`，报告保留攻击路径、证据、反证、覆盖和 missing_evidence。
 
-## 上下文控制
-
-完整 MCP 返回、源码和消息位于 `static/asc/raw`、`runtime/frida`、`runtime/probes`。工具最终返回仅含 run_id、报告路径、finding 计数和 probe 覆盖。Pi 的 nested tool calls 保留真实 ASC/Frida 调用记录。
+模型输出未通过 Schema、引用伪造 evidence_id 或与客观事实冲突时，不会成为确定漏洞。模型不可用为 BLOCKED；无效分析为 INCONCLUSIVE/failed-safe。

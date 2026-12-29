@@ -7,6 +7,8 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { executeWebviewTest } from "../extensions/android-appsec/planner.js";
+import { canonicalMcpToolName } from "../extensions/android-appsec/mcp.js";
+import { runExecutorFixture } from "./executor-fixture-live.mjs";
 
 const projectRoot = process.cwd();
 const managedRoot = process.env.PI_MANAGED_INSTALL_ROOT || path.join(os.homedir(), ".pi", "agent", "install");
@@ -27,17 +29,24 @@ function startClient(name) {
 }
 
 const [asc, frida] = await Promise.all([startClient("asc"), startClient("frida")]);
-const clients = { "mcp__asc_mcp__": asc, "mcp__frida_mobile_mcp__": frida };
+const [ascTools, fridaTools] = await Promise.all([asc.listTools(), frida.listTools()]);
+const registry = new Map();
+for (const [server, client, tools] of [["asc", asc, ascTools], ["frida", frida, fridaTools]]) {
+  for (const tool of tools) registry.set(canonicalMcpToolName(server, tool.name), { client, shortName: tool.name });
+}
+const availableTools = [...registry.keys()].map((name) => ({ name }));
 const ctx = {
   cwd: projectRoot,
+  tools: availableTools,
   async executeTool(name, args, options = {}) {
-    const prefix = Object.keys(clients).find((item) => name.startsWith(item));
-    if (!prefix) return { isError: true, content: [{ type: "text", text: `Unknown tool ${name}` }] };
+    const target = registry.get(name);
+    if (!target) return { isError: true, content: [{ type: "text", text: `Unknown tool ${name}` }] };
     if (options.signal?.aborted) return { isError: true, content: [{ type: "text", text: `Aborted ${name}` }] };
-    return clients[prefix].callTool(name.slice(prefix.length), args);
+    return target.client.callTool(target.shortName, args);
   },
 };
 const pi = {
+  getAllTools() { return availableTools; },
   exec(command, args, options = {}) {
     return new Promise((resolve) => {
       const child = execFile(command, args, {
@@ -60,7 +69,7 @@ const pi = {
 const abort = new AbortController();
 const events = [];
 try {
-  const result = await executeWebviewTest(pi, ctx, {
+  const result = process.env.APPSEC_EXECUTOR_FIXTURE === "1" ? await runExecutorFixture(pi, ctx) : await executeWebviewTest(pi, ctx, {
     apk_path: path.join(projectRoot, "InsecureShop.apk"),
     device_serial: "9B071FFBA005TL",
     package_name: "com.insecureshop",

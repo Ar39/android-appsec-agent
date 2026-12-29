@@ -1,6 +1,4 @@
-import fs from "node:fs";
-
-const templates = JSON.parse(fs.readFileSync(new URL("./hook-templates.json", import.meta.url), "utf8")).templates;
+import { fixedTemplateMethods, getHookTemplate } from "./template-registry.js";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function unwrap(data) { return data?.result || data; }
@@ -30,25 +28,21 @@ function valueIsObject(value) { return value && typeof value === "object"; }
 function errorText(raw) { return raw?.content?.map((item) => item.text || "").join("\n") || "Frida tool failed"; }
 
 function verifyTemplate(hook) {
-  const template = templates[hook.template_id];
-  if (!template || template.tool !== "hook_method") throw new Error(`Unapproved hook template: ${hook.template_id}`);
-  if (template.allowed_method && template.allowed_method !== hook.method) {
-    throw new Error(`Hook method does not match reviewed template ${hook.template_id}`);
-  }
-  if (template.method_from_static_evidence && !hook.method.endsWith(`.${template.method_from_static_evidence}`)) {
-    throw new Error(`Hook method is not backed by the approved static-evidence template ${hook.template_id}`);
-  }
-  return template;
+  const template = getHookTemplate(hook.template_id);
+  if (fixedTemplateMethods(template).includes(hook.method)) return template;
+  const staticAllowed = template.methods.some((method) => method.allow_static_method_refs);
+  if (staticAllowed && hook.static_evidence_ref && !hook.method.includes("{{")) return template;
+  throw new Error(`Hook method is not authorized by ${hook.template_id}`);
 }
 
-export async function runDynamicProbes({ bridge, sessionRunner, store, serial, packageName, probes, signal }) {
+export async function runDynamicProbes({ bridge, sessionRunner, store, serial, packageName, probes, signal, round = 0 }) {
   let lease;
   const results = [];
   try {
-    const acquired = await sessionRunner.acquire(serial, packageName);
+    const acquired = await sessionRunner.acquire(serial, packageName, round);
     lease = acquired.session;
     store.updateJson("manifest.json", { session: { session_id: lease.session_id, fencing_token: lease.fencing_token } });
-    const devices = await bridge.call("frida", "list_devices", { response_format: "json" }, "runtime/frida/devices.json");
+    const devices = await bridge.call("frida", "list_devices", { response_format: "json" }, round ? `runtime/frida/devices_round_${round}.json` : "runtime/frida/devices.json");
     const deviceList = unwrap(devices.data).devices || [];
     if (!deviceList.some((device) => device.id === serial)) {
       throw new Error(`Frida device ${serial} is not available; refusing to fall back to another device`);
@@ -88,7 +82,7 @@ export async function runDynamicProbes({ bridge, sessionRunner, store, serial, p
     store.log("dynamic_blocked", { error: String(error) });
   } finally {
     if (lease) {
-      const released = await sessionRunner.release(lease);
+      const released = await sessionRunner.release(lease, round);
       if (released.status !== "success") store.log("lease_release_failed", { result: released });
     }
   }
@@ -98,6 +92,7 @@ export async function runDynamicProbes({ bridge, sessionRunner, store, serial, p
 function blockedProbe(probe, lease, error) {
   const result = {
     probe_id: probe.probe_id,
+    run_id: store.runId,
     session_id: lease?.session_id || null,
     pid_before: [], pid_after: [],
     hook_status: "blocked", hook_hits: [],
@@ -112,7 +107,9 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
   const prefix = `runtime/probes/${probe.probe_id}_attempt_${retryCount}`;
   const artifactPaths = [];
   let fridaSessionId;
+  let fridaPid;
   let spawnedPid;
+  const startedAt = new Date().toISOString();
   let before = { processes: [], limitations: [] };
   let after = { processes: [], limitations: [] };
   let installations = [];
@@ -144,6 +141,7 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
       spawnedPid = recursiveValue(spawned.data, "pid");
       fridaSessionId = recursiveValue(spawned.data, "session_id");
       if (!spawnedPid || !fridaSessionId) throw new Error(`Frida spawn returned no PID/session_id: ${errorText(spawned.raw)}`);
+      fridaPid = spawnedPid;
       // spawn_process already owns an attached Frida session. Attaching the
       // same PID again creates a second session and can crash the target.
     } else {
@@ -152,6 +150,7 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
       }, "attach");
       fridaSessionId = recursiveValue(attached.data, "session_id");
       if (!fridaSessionId) throw new Error(`Frida attach returned no session_id: ${errorText(attached.raw)}`);
+      fridaPid = recursiveValue(attached.data, "pid") || runningProcess.pid;
     }
 
     for (const hook of probe.hook_targets) {
@@ -161,24 +160,27 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
         session_id: fridaSessionId,
         device: serial,
         method: hook.method,
-        log_args: template.log_args,
-        log_retval: template.log_retval,
-        log_backtrace: template.log_backtrace,
+        log_args: template.capture.log_args,
+        log_retval: template.capture.log_retval,
+        log_backtrace: template.capture.log_backtrace,
         spawn: false,
         response_format: "json",
       }, `hook_${hook.template_id}`, { allowError: true });
+      const active = unwrap(installed.data).status === "active";
       const installation = {
         template_id: hook.template_id,
         method: hook.method,
         required: hook.required,
-        status: installed.is_error ? "failed" : "installed",
-        hook_id: recursiveValue(installed.data, "hook_id") || recursiveValue(installed.data, "script_id") || null,
+        status: installed.is_error || !active ? "failed" : "installed",
+        hook_id: recursiveValue(installed.data, "hook_id") || null,
+        script_id: recursiveValue(installed.data, "script_id") || null,
         error: installed.is_error ? installed.error || errorText(installed.raw) : null,
         artifact_path: installed.artifact_path,
       };
       installations.push(installation);
-      if (installed.is_error && hook.required) throw new Error(`Required Hook failed: ${installation.error}`);
-      if (installed.is_error) limitations.push(`Optional Hook ${hook.method} failed: ${installation.error}`);
+      if (installation.status === "failed") installation.error ||= "Frida did not return active Hook status";
+      if (installation.status === "failed" && hook.required) throw new Error(`Required Hook failed: ${installation.error}`);
+      if (installation.status === "failed") limitations.push(`Optional Hook ${hook.method} failed: ${installation.error}`);
     }
 
     const initialMessages = await call("get_messages", { session_id: fridaSessionId, limit: 1, response_format: "json" }, "messages_initial");
@@ -250,8 +252,12 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
     installations.some((item) => item.status === "failed") ? "partial" : "installed";
   const result = {
     probe_id: probe.probe_id,
+    run_id: store.runId,
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
     session_id: lease.session_id,
     frida_session_id: fridaSessionId || null,
+    frida_pid: fridaPid || null,
     pid_before: before.processes || [],
     pid_after: after.processes || [],
     hook_status: hookStatus,

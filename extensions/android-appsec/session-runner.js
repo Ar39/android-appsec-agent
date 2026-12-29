@@ -41,14 +41,14 @@ export class SessionRunner {
     return this.call("check-target", ["--device-serial", serial, "--package", packageName], "runtime/sessions/s0_target.json");
   }
 
-  acquire(serial, packageName) {
+  acquire(serial, packageName, round = 0) {
     return this.call("acquire", [
       "--runs-root", path.join(this.store.projectRoot, "runs"),
       "--run-id", this.store.runId,
       "--device-serial", serial,
       "--package", packageName,
       "--lease-seconds", "120",
-    ], "runtime/sessions/acquire.json");
+    ], round ? `runtime/sessions/acquire_round_${round}.json` : "runtime/sessions/acquire.json");
   }
 
   leaseArgs(lease) {
@@ -66,8 +66,8 @@ export class SessionRunner {
     return this.call("renew", [...this.leaseArgs(lease), "--lease-seconds", "120"]);
   }
 
-  release(lease) {
-    return this.call("release", this.leaseArgs(lease), "runtime/sessions/release.json", { allowFailure: true });
+  release(lease, round = 0) {
+    return this.call("release", this.leaseArgs(lease), round ? `runtime/sessions/release_round_${round}.json` : "runtime/sessions/release.json", { allowFailure: true });
   }
 
   snapshot(lease, packageName, artifactPath) {

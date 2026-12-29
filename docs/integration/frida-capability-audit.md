@@ -58,3 +58,7 @@ Pi 实测注册 71 个工具。V1 只允许 Planner 调用以下实际存在的�
 - `get_status`/进程重启：历史 run PASS，真实记录 `process-crashed`、`recent_detaches` 和一次 Planner 重试。
 
 Pi LLM 自然语言调用仍因 provider 网络不可用未验证；上述 PASS 来自同一 Planner 的 live harness + Pi MCP SDK + 真实服务/设备。
+
+## H01–H08 模板改造复测
+
+当前 Executor fixture `run_20261229T055046Z_c7102453` 使用新 H03/H05 模板和结构化安装信息。probe_001 的严格 Canary MATCHED，probe_002 MISMATCHED，probe_003 SSL 无 invocation。进程、Run、时间和方法关联无冲突；证据 bundle 正常导出。该结果只证明 Executor/Validator，不证明真实 LLM Planner 或 Finding Analyzer。

@@ -1,0 +1,156 @@
+import { requestModelJson } from "./model-client.js";
+import { assertSchema, loadSchemaRegistry } from "./schema.js";
+
+const schemas = loadSchemaRegistry();
+
+function compactValidation(validation) {
+  return {
+    run_id: validation.run_id,
+    target_identity: validation.target_identity,
+    probes: validation.probes,
+    conflicts: validation.conflicts,
+    coverage_complete: validation.coverage_complete,
+    evidence_catalog: validation.evidence_catalog,
+  };
+}
+
+function analysisPrompt(skill, allowSupplemental) {
+  return `${skill}\n\n你是 Finding Analyzer，不是工具执行器。根据输入的候选攻击路径、Probe Plan、客观 Evidence Validator 结果和 evidence_catalog 推理漏洞。必须区分风险配置与可利用漏洞，不能仅凭 API 存在或 Hook 命中判漏洞。普通 loadUrl 不是外部输入漏洞；外部 URL 结论必须有严格唯一 Canary 匹配。ADB 启动成功不代表对外可达。SSL proceed 结论必须引用同 onReceivedSslError 方法的 ASC 证据，分析 proceed/cancel 控制流，并分析 client 注册关系。\n\n只返回符合 finding-analysis.schema.json 的单个 JSON 对象，不要 Markdown。每个 finding 必须对应已有 finding_candidate_id，并引用 catalog 中已有 evidence_id。NOT_VULNERABLE 必须有 counter_evidence 和明确 coverage_conditions。证据冲突时保持 INCONCLUSIVE。缺失什么证据必须写入 missing_evidence。\n\n${allowSupplemental ? "如确有必要，最多提出 3 个 supplemental_probes；每个必须说明 purpose、missing_evidence、success_meaning、failure_meaning，并只能使用已注册模板和合法 trigger。没有充分理由就返回空数组。" : "这是最后一轮，supplemental_probes 必须为空数组。"}\n\n输出 Schema：${JSON.stringify(schemas["finding-analysis.schema.json"])}`;
+}
+
+function fullEvidence(reference, catalog) {
+  const evidence = catalog[reference.evidence_id];
+  if (!evidence || evidence.validated === false) throw new Error(`Unknown or invalid evidence_id ${reference.evidence_id}`);
+  return { ...evidence, summary: evidence.summary };
+}
+
+function candidateProbeValidation(candidateId, validation) {
+  return validation.probes.filter((probe) => probe.finding_candidate_id === candidateId);
+}
+
+function sanitizeFindings(modelOutput, plan, validation) {
+  assertSchema(modelOutput, "finding-analysis.schema.json", schemas, "Finding Analyzer output");
+  const candidateMap = new Map(plan.candidates.map((candidate) => [candidate.finding_candidate_id, candidate]));
+  const findings = modelOutput.findings.map((finding) => {
+    const candidate = candidateMap.get(finding.finding_candidate_id);
+    if (!candidate) throw new Error(`Finding references unknown ${finding.finding_candidate_id}`);
+    const related = candidateProbeValidation(candidate.finding_candidate_id, validation);
+    const relatedConflicts = related.flatMap((probe) => probe.conflicts || []);
+    const staticEvidence = finding.static_evidence.map((item) => fullEvidence(item, validation.evidence_catalog));
+    const dynamicEvidence = finding.dynamic_evidence.map((item) => fullEvidence(item, validation.evidence_catalog));
+    const counterEvidence = finding.counter_evidence.map((item) => fullEvidence(item, validation.evidence_catalog));
+    let status = finding.status;
+    const downgrades = [];
+    if (!validation.target_identity.verified && ["VULNERABLE", "NOT_VULNERABLE"].includes(status)) {
+      status = "INCONCLUSIVE";
+      downgrades.push("APK identity is not verified");
+    }
+    if (relatedConflicts.length && ["VULNERABLE", "NOT_VULNERABLE"].includes(status)) {
+      status = "INCONCLUSIVE";
+      downgrades.push("Evidence associations contain conflicts");
+    }
+    const canaryValidations = related.map((probe) => {
+      const planProbe = plan.probes.find((candidateProbe) => candidateProbe.probe_id === probe.probe_id);
+      const externalUrlObservation = candidate.external_attack_claimed && ["H03_URL_LOAD", "H04_URL_SOURCE", "H07_FILE_ACCESS", "H08_JAVASCRIPT_EXECUTION"].includes(planProbe?.template_id);
+      return { required: planProbe?.canary_required || externalUrlObservation, canary: probe.canary };
+    }).filter((item) => item.required);
+    const externalUrlCandidate = candidate.external_attack_claimed && /url/i.test(candidate.vulnerability_type);
+    if (status === "VULNERABLE" && (canaryValidations.length || externalUrlCandidate)) {
+      const matchedIds = canaryValidations.flatMap((item) => item.canary.matched_hit_ids || []);
+      if (!matchedIds.length || !dynamicEvidence.some((evidence) => matchedIds.includes(evidence.evidence_id))) {
+        status = "INCONCLUSIVE";
+        downgrades.push("External URL conclusion lacks a cited strict unique Canary match");
+      }
+    }
+    if (status === "VULNERABLE" && candidate.external_attack_claimed && ["NOT_EXPORTED", "NOT_COMPONENT"].includes(candidate.manifest_reachability)) {
+      status = "INCONCLUSIVE";
+      downgrades.push("External attack path contradicts Manifest reachability");
+    }
+    if (status === "VULNERABLE" && /ssl/i.test(candidate.vulnerability_type)) {
+      const proceedEvidence = staticEvidence.some((evidence) => evidence.method_level_proceed_verified);
+      const registrationEvidence = [...staticEvidence, ...dynamicEvidence].some((evidence) => /setWebViewClient/i.test(evidence.summary));
+      if (!proceedEvidence || !registrationEvidence) {
+        status = "INCONCLUSIVE";
+        downgrades.push("SSL conclusion requires exact method-level proceed evidence and client registration evidence");
+      }
+    }
+    if (status === "NOT_VULNERABLE" && (!counterEvidence.length || !finding.coverage_conditions.length || !validation.coverage_complete)) {
+      status = "INCONCLUSIVE";
+      downgrades.push("NOT_VULNERABLE requires counter-evidence and complete explicit coverage");
+    }
+    if (["VULNERABLE", "NOT_VULNERABLE"].includes(status) && !staticEvidence.length && !dynamicEvidence.length) {
+      status = "INCONCLUSIVE";
+      downgrades.push("Conclusion has no validated evidence");
+    }
+    return {
+      ...finding,
+      finding_id: "",
+      status,
+      static_evidence: staticEvidence,
+      dynamic_evidence: dynamicEvidence,
+      counter_evidence: counterEvidence,
+      limitations: [...finding.limitations, ...downgrades],
+      attack_path: finding.attack_path || candidate.attack_path,
+    };
+  });
+  for (const candidate of plan.candidates) {
+    if (!findings.some((finding) => finding.finding_candidate_id === candidate.finding_candidate_id)) {
+      findings.push(fallbackFinding(candidate, validation, "INCONCLUSIVE", ["Finding Analyzer omitted this candidate"]));
+    }
+  }
+  return findings.map((finding, index) => ({ ...finding, finding_id: `finding_${String(index + 1).padStart(3, "0")}` }));
+}
+
+function fallbackFinding(candidate, validation, status, limitations) {
+  const related = candidateProbeValidation(candidate.finding_candidate_id, validation);
+  const dynamicIds = related.flatMap((probe) => probe.dynamic_evidence_ids || []);
+  return {
+    finding_id: "",
+    finding_candidate_id: candidate.finding_candidate_id,
+    vulnerability_type: candidate.vulnerability_type,
+    title: `${candidate.vulnerability_type}: ${candidate.affected_component}`,
+    severity: "INFO",
+    confidence: "LOW",
+    affected_component: candidate.affected_component,
+    description: status === "BLOCKED" ? "Finding Analyzer 或执行环境受阻，不能形成漏洞结论。" : "证据或模型分析不足，不能形成确定漏洞结论。",
+    attack_path: candidate.attack_path,
+    status,
+    static_evidence: candidate.static_evidence_refs.map((ref) => validation.evidence_catalog[`static_${ref}`]).filter(Boolean),
+    dynamic_evidence: dynamicIds.map((id) => validation.evidence_catalog[id]).filter(Boolean),
+    counter_evidence: [],
+    coverage_conditions: [],
+    verification_steps: ["查看候选攻击路径、Evidence Validator 和 missing_evidence"],
+    limitations,
+    missing_evidence: ["有效的 Finding Analyzer 结论及未覆盖条件"],
+  };
+}
+
+export function fallbackFindings(plan, validation, status, error) {
+  return plan.candidates.map((candidate, index) => ({
+    ...fallbackFinding(candidate, validation, status, [String(error)]),
+    finding_id: `finding_${String(index + 1).padStart(3, "0")}`,
+  }));
+}
+
+export async function analyzeFindingsWithModel({ ctx, store, signal, skill, plan, validation, round, allowSupplemental }) {
+  const modelOutput = await requestModelJson({
+    ctx, store, signal,
+    purpose: allowSupplemental ? "finding_analysis_with_supplemental_planning" : "final_finding_analysis",
+    systemPrompt: analysisPrompt(skill, allowSupplemental),
+    input: {
+      apk: validation.target_identity,
+      candidates: plan.candidates,
+      attack_surface: plan.attackSurface,
+      probe_plan: plan.probes,
+      evidence_validation: compactValidation(validation),
+      uncovered_conditions: plan.uncovered_conditions,
+    },
+    artifactPath: `findings/model_analysis_round_${round}.json`,
+  });
+  const findings = sanitizeFindings(modelOutput, plan, validation);
+  return {
+    findings,
+    supplementalProbes: allowSupplemental ? modelOutput.supplemental_probes : [],
+    analysisLimitations: modelOutput.analysis_limitations,
+  };
+}

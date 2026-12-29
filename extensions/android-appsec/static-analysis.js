@@ -1,12 +1,20 @@
 const API_TARGETS = [
   { key: "loadUrl", className: "android.webkit.WebView", method: "loadUrl" },
+  { key: "postUrl", className: "android.webkit.WebView", method: "postUrl" },
+  { key: "loadDataWithBaseURL", className: "android.webkit.WebView", method: "loadDataWithBaseURL" },
+  { key: "evaluateJavascript", className: "android.webkit.WebView", method: "evaluateJavascript" },
   { key: "addJavascriptInterface", className: "android.webkit.WebView", method: "addJavascriptInterface" },
+  { key: "setWebViewClient", className: "android.webkit.WebView", method: "setWebViewClient" },
+  { key: "setWebChromeClient", className: "android.webkit.WebView", method: "setWebChromeClient" },
+  { key: "shouldOverrideUrlLoading", className: "android.webkit.WebViewClient", method: "shouldOverrideUrlLoading" },
   { key: "setJavaScriptEnabled", className: "android.webkit.WebSettings", method: "setJavaScriptEnabled" },
   { key: "setAllowFileAccess", className: "android.webkit.WebSettings", method: "setAllowFileAccess" },
+  { key: "setAllowContentAccess", className: "android.webkit.WebSettings", method: "setAllowContentAccess" },
   { key: "setAllowFileAccessFromFileURLs", className: "android.webkit.WebSettings", method: "setAllowFileAccessFromFileURLs" },
   { key: "setAllowUniversalAccessFromFileURLs", className: "android.webkit.WebSettings", method: "setAllowUniversalAccessFromFileURLs" },
   { key: "setMixedContentMode", className: "android.webkit.WebSettings", method: "setMixedContentMode" },
   { key: "sslProceed", className: "android.webkit.SslErrorHandler", method: "proceed" },
+  { key: "sslCancel", className: "android.webkit.SslErrorHandler", method: "cancel" },
 ];
 
 const dotted = (name) => name?.replace(/^L/, "").replace(/;$/, "").replaceAll("/", ".");
@@ -49,7 +57,7 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
 
   const classNames = new Set(methods.map((method) => method.class_name));
   for (const className of (classes.data.classes || []).map(dotted)) {
-    if (/Activity$|WebViewClient$/.test(className)) classNames.add(className);
+    if (/Activity$|WebViewClient$|WebChromeClient$/.test(className)) classNames.add(className);
   }
   const sources = {};
   const sourceArtifacts = {};
@@ -84,7 +92,8 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
 
   const callGraphEntries = [];
   const loadMethods = methods.filter((method) => method.reference_key === "loadUrl").slice(0, 6);
-  for (const method of loadMethods) {
+  const disassemblyMethods = methods.filter((method) => ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript"].includes(method.reference_key)).slice(0, 12);
+  for (const method of disassemblyMethods) {
     const disassembly = await bridge.call("asc", "apk_disassemble_method", {
       analysis_id: analysisId,
       class_name: method.class_name,
@@ -94,6 +103,8 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
     method.disassembly_artifact = disassembly.artifact_path;
     if (disassembly.is_error) {
       method.disassembly_error = disassembly.error || textOf(disassembly.raw);
+    } else if (["sslProceed", "sslCancel"].includes(method.reference_key)) {
+      method.disassembly_excerpt = JSON.stringify(disassembly.data).slice(0, 12000);
     }
   }
   // Persist the added disassembly references without embedding instructions.
@@ -132,51 +143,35 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
       : [],
   }, "asc-mcp");
 
-  const observations = [];
-  for (const method of methods) {
-    if (method.reference_key === "loadUrl") {
-      const source = sources[method.class_name] || "";
-      observations.push({
-        observation_id: `obs_url_${method.method_id}`,
-        type: "webview_url_load",
-        status: "CANDIDATE",
-        method_id: method.method_id,
-        affected_component: method.class_name,
-        untrusted_intent_source: /getQueryParameter|getStringExtra|getDataString|getString\("url"\)/.test(source),
-        source_sets_custom_client: /new\s+[\w.]*CustomWebViewClient|setWebViewClient/.test(source),
-        summary: "WebView.loadUrl call site requires source and runtime validation.",
-      });
-    }
-    if (["setAllowUniversalAccessFromFileURLs", "setAllowFileAccessFromFileURLs", "setMixedContentMode", "setJavaScriptEnabled"].includes(method.reference_key)) {
-      const source = sources[method.class_name] || "";
-      observations.push({
-        observation_id: `obs_config_${method.method_id}`,
-        type: "webview_configuration",
-        status: "CANDIDATE",
-        method_id: method.method_id,
-        affected_component: method.class_name,
-        enabled_literal_seen: source.includes(`${method.api.split(".").pop()}(1)`),
-        summary: `${method.api} exists; presence alone is not a confirmed vulnerability.`,
-      });
-    }
-    if (method.reference_key === "sslProceed") {
-      const source = sources[method.class_name] || "";
-      observations.push({
-        observation_id: `obs_ssl_${method.method_id}`,
-        type: "webview_ssl_error",
-        status: source.includes("onReceivedSslError") && !source.includes(".cancel()") ? "UNSAFE_STATIC_HANDLER" : "CANDIDATE",
-        method_id: method.method_id,
-        affected_component: method.class_name,
-        summary: "SslErrorHandler.proceed call requires onReceivedSslError context and reachability review.",
-      });
-    }
+  const observations = methods.map((method) => {
+    const source = sources[method.class_name] || "";
+    const indicators = ["getQueryParameter", "getStringExtra", "getDataString", "getData()", "onReceivedSslError", "setWebViewClient", "setWebChromeClient", "shouldOverrideUrlLoading", "evaluateJavascript", "javascript:"]
+      .filter((indicator) => source.includes(indicator));
+    return {
+      observation_id: `obs_${method.method_id}`,
+      type: "asc_api_reference",
+      reference_key: method.reference_key,
+      method_id: method.method_id,
+      affected_component: method.class_name,
+      source_indicators: indicators,
+      literal_enable_call_seen: source.includes(`${method.api.split(".").pop()}(1)`),
+      method_descriptor: method.descriptor,
+      summary: "Neutral ASC reference and source indicators; security meaning is delegated to the LLM Planner.",
+    };
+  });
+  for (const observation of observations.filter((item) => item.reference_key === "sslProceed")) {
+    observation.cancel_references = methods.filter((method) =>
+      method.reference_key === "sslCancel" && method.class_name === observation.affected_component,
+    ).map((method) => method.method_id);
+    observation.callback_method_verified = observation.method_descriptor === "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V";
   }
+
   store.writeJson("static/asc/static_findings.json", {
     analysis_id: analysisId,
     observations,
     source_artifacts: sourceArtifacts,
     limitations: [
-      "Candidates are not final findings; runtime reachability and evidence validation occur in S3/S4.",
+      "These are neutral observations, not vulnerability conclusions; the LLM Planner must analyze source, constraints and reachability.",
       "No direct addJavascriptInterface reference is not proof that all bridges are absent.",
     ],
   }, "pi-planner");

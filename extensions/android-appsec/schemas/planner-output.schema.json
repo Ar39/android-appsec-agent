@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attack_surface",
+    "candidates",
+    "probes",
+    "uncovered_conditions"
+  ],
+  "properties": {
+    "attack_surface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_candidate_id",
+          "vulnerability_type",
+          "affected_component",
+          "source",
+          "sink",
+          "attack_path",
+          "preconditions",
+          "static_evidence_refs",
+          "manifest_reachability",
+          "entry_component",
+          "external_attack_claimed"
+        ],
+        "properties": {
+          "finding_candidate_id": {
+            "type": "string",
+            "pattern": "^candidate_[A-Za-z0-9_:-]{1,80}$"
+          },
+          "vulnerability_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "affected_component": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "sink": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "attack_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12
+          },
+          "static_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sm_[0-9]{3}$"
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "manifest_reachability": {
+            "enum": [
+              "PUBLIC",
+              "PERMISSION_PROTECTED",
+              "NOT_EXPORTED",
+              "AMBIGUOUS",
+              "NOT_COMPONENT"
+            ]
+          },
+          "entry_component": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external_attack_claimed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "probes": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/definitions/probe"
+      }
+    },
+    "uncovered_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20
+    }
+  },
+  "definitions": {
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_candidate_id",
+        "attack_surface",
+        "source",
+        "sink",
+        "attack_path",
+        "preconditions",
+        "template_id",
+        "template_parameters",
+        "trigger",
+        "expected_evidence",
+        "success_criteria",
+        "coverage_limitations",
+        "static_evidence_refs",
+        "canary_profile"
+      ],
+      "properties": {
+        "finding_candidate_id": {
+          "type": "string",
+          "pattern": "^candidate_[A-Za-z0-9_:-]{1,80}$"
+        },
+        "attack_surface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sink": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attack_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12
+        },
+        "template_id": {
+          "enum": [
+            "H01_WEBVIEW_CONFIGURATION",
+            "H02_JAVASCRIPT_BRIDGE",
+            "H03_URL_LOAD",
+            "H04_URL_SOURCE",
+            "H05_SSL_ERROR",
+            "H06_WEBVIEW_CLIENT",
+            "H07_FILE_ACCESS",
+            "H08_JAVASCRIPT_EXECUTION"
+          ]
+        },
+        "template_parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8
+            },
+            "static_method_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^sm_[0-9]{3}$"
+              },
+              "maxItems": 4
+            }
+          }
+        },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "activity",
+                "deeplink",
+                "intent"
+              ]
+            },
+            "activity": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "data_uri": {
+              "type": "string"
+            },
+            "string_extras": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "allowed_schemes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "expected_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "success_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "coverage_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12
+        },
+        "static_evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^sm_[0-9]{3}$"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "missing_evidence": {
+          "type": "string"
+        },
+        "success_meaning": {
+          "type": "string"
+        },
+        "failure_meaning": {
+          "type": "string"
+        },
+        "canary_profile": {
+          "enum": [
+            "NONE",
+            "WEB",
+            "SSL_SELF_SIGNED"
+          ]
+        }
+      }
+    }
+  }
+}

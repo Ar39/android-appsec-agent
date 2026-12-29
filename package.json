@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "bash scripts/run-pi.sh",
-    "check": "node --check extensions/android-appsec/*.js && python3 -m py_compile src/android_appsec/*.py",
+    "check": "for file in extensions/android-appsec/*.js scripts/*.mjs; do node --check \"$file\" || exit 1; done && python3 -m py_compile src/android_appsec/*.py scripts/*.py && bash -n scripts/run-pi.sh",
     "test": "node --test tests/*.test.js && PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py' -v"
   }
 }

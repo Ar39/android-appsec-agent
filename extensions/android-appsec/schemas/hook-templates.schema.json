@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "required": ["template_schema_version", "templates"],
+  "properties": {
+    "template_schema_version": {"const": 1},
+    "templates": {
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "version", "category", "target", "methods", "parameters", "capture", "evidence_type", "execution_mode", "safety_constraints", "implementation_status", "device_verification"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^H0[1-8]_"},
+          "version": {"const": 1},
+          "category": {"type": "string"},
+          "target": {"type": "string"},
+          "methods": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["method", "evidence_role", "device_verification"], "properties": {"method": {"type": "string"}, "evidence_role": {"type": "string"}, "device_verification": {"enum": ["DEVICE_INVOCATION_VERIFIED", "DEVICE_INSTALL_VERIFIED", "UNVERIFIED"]}, "allow_static_method_refs": {"const": true}}}},
+          "parameters": {"type": "object"},
+          "capture": {"type": "object", "required": ["log_args", "log_retval", "log_backtrace"], "properties": {"log_args": {"const": true}, "log_retval": {"type": "boolean"}, "log_backtrace": {"type": "boolean"}}},
+          "evidence_type": {"const": "frida_hook_invocation"},
+          "execution_mode": {"const": "frida_mcp_hook_method"},
+          "safety_constraints": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "implementation_status": {"enum": ["IMPLEMENTED", "PARTIAL"]},
+          "device_verification": {"enum": ["DEVICE_INVOCATION_VERIFIED", "DEVICE_INSTALL_VERIFIED", "UNVERIFIED"]}
+        }
+      }
+    }
+  }
+}

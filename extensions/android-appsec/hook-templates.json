@@ -1,15 +1,114 @@
 {
-  "version": 1,
-  "policy": "Only these reviewed hook_method templates may be used. No LLM-generated Frida source is executed.",
-  "templates": {
-    "webview_load_url": {"tool": "hook_method", "allowed_method": "android.webkit.WebView.loadUrl(java.lang.String)", "log_args": true, "log_retval": false, "log_backtrace": true},
-    "webview_setJavaScriptEnabled": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setJavaScriptEnabled(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_setAllowUniversalAccessFromFileURLs": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_setAllowFileAccessFromFileURLs": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowFileAccessFromFileURLs(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_setAllowFileAccess": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setAllowFileAccess(boolean)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_setMixedContentMode": {"tool": "hook_method", "allowed_method": "android.webkit.WebSettings.setMixedContentMode(int)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_client": {"tool": "hook_method", "allowed_method": "android.webkit.WebView.setWebViewClient(android.webkit.WebViewClient)", "log_args": true, "log_retval": false, "log_backtrace": false},
-    "webview_ssl_callback": {"tool": "hook_method", "method_from_static_evidence": "onReceivedSslError", "log_args": true, "log_retval": false, "log_backtrace": true},
-    "webview_ssl_proceed": {"tool": "hook_method", "allowed_method": "android.webkit.SslErrorHandler.proceed()", "log_args": true, "log_retval": false, "log_backtrace": true}
-  }
+  "template_schema_version": 1,
+  "policy": "Models select registered templates and validated parameters only. All observations are read-only; arbitrary Frida source and behavior modification are forbidden.",
+  "templates": [
+    {
+      "id": "H01_WEBVIEW_CONFIGURATION", "version": 1, "category": "webview_configuration", "target": "android.webkit.WebSettings",
+      "methods": [
+        {"method": "android.webkit.WebSettings.setJavaScriptEnabled(boolean)", "evidence_role": "javascript_enabled", "device_verification": "DEVICE_INSTALL_VERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowFileAccess(boolean)", "evidence_role": "file_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowContentAccess(boolean)", "evidence_role": "content_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowFileAccessFromFileURLs(boolean)", "evidence_role": "file_url_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs(boolean)", "evidence_role": "universal_file_url_access", "device_verification": "DEVICE_INSTALL_VERIFIED"},
+        {"method": "android.webkit.WebSettings.setMixedContentMode(int)", "evidence_role": "mixed_content", "device_verification": "UNVERIFIED"}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 6}}},
+      "capture": {"log_args": true, "log_retval": false, "log_backtrace": false},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "do_not_change_settings", "select_only_static_relevant_methods"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "DEVICE_INSTALL_VERIFIED"
+    },
+    {
+      "id": "H02_JAVASCRIPT_BRIDGE", "version": 1, "category": "javascript_bridge", "target": "android.webkit.WebView and ASC-identified bridge classes",
+      "methods": [
+        {"method": "android.webkit.WebView.addJavascriptInterface(java.lang.Object,java.lang.String)", "evidence_role": "bridge_registration", "device_verification": "UNVERIFIED"},
+        {"method": "{{static_class}}.{{static_method}}", "evidence_role": "bridge_invocation", "device_verification": "UNVERIFIED", "allow_static_method_refs": true}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "maxItems": 1}, "static_method_refs": {"type": "array", "maxItems": 4}}},
+      "capture": {"log_args": true, "log_retval": true, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "static_method_refs_must_resolve_in_APK", "do_not_invoke_bridge_methods"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "UNVERIFIED"
+    },
+    {
+      "id": "H03_URL_LOAD", "version": 1, "category": "url_load", "target": "android.webkit.WebView",
+      "methods": [
+        {"method": "android.webkit.WebView.loadUrl(java.lang.String)", "evidence_role": "url_sink", "device_verification": "DEVICE_INVOCATION_VERIFIED"},
+        {"method": "android.webkit.WebView.postUrl(java.lang.String,byte[])", "evidence_role": "url_sink", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebView.loadDataWithBaseURL(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)", "evidence_role": "content_sink", "device_verification": "UNVERIFIED"}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 3}}},
+      "capture": {"log_args": true, "log_retval": false, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "unique_canary_required_for_untrusted_url_claim", "ordinary_loadUrl_is_not_vulnerability_evidence"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "DEVICE_INVOCATION_VERIFIED"
+    },
+    {
+      "id": "H04_URL_SOURCE", "version": 1, "category": "url_source", "target": "android.content.Intent and android.net.Uri",
+      "methods": [
+        {"method": "android.content.Intent.getData()", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
+        {"method": "android.content.Intent.getDataString()", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
+        {"method": "android.content.Intent.getStringExtra(java.lang.String)", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
+        {"method": "android.net.Uri.getQueryParameter(java.lang.String)", "evidence_role": "uri_source", "device_verification": "UNVERIFIED"}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 4}}},
+      "capture": {"log_args": true, "log_retval": true, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "source_observation_must_be_correlated_with_sink", "do_not_inject_intents_outside_plan"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "UNVERIFIED"
+    },
+    {
+      "id": "H05_SSL_ERROR", "version": 1, "category": "ssl_error", "target": "android.webkit.SslErrorHandler and ASC-identified WebViewClient",
+      "methods": [
+        {"method": "android.webkit.SslErrorHandler.proceed()", "evidence_role": "ssl_proceed", "device_verification": "DEVICE_INSTALL_VERIFIED"},
+        {"method": "android.webkit.SslErrorHandler.cancel()", "evidence_role": "ssl_cancel", "device_verification": "UNVERIFIED"},
+        {"method": "{{static_class}}.{{static_method}}", "evidence_role": "ssl_callback", "device_verification": "DEVICE_INVOCATION_VERIFIED", "allow_static_method_refs": true}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "maxItems": 2}, "static_method_refs": {"type": "array", "maxItems": 2}}},
+      "capture": {"log_args": true, "log_retval": false, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "never_bypass_ssl_validation", "proceed_install_is_not_proceed_invocation"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "DEVICE_INVOCATION_VERIFIED"
+    },
+    {
+      "id": "H06_WEBVIEW_CLIENT", "version": 1, "category": "webview_client", "target": "android.webkit.WebViewClient and WebChromeClient",
+      "methods": [
+        {"method": "android.webkit.WebView.setWebViewClient(android.webkit.WebViewClient)", "evidence_role": "client_registration", "device_verification": "DEVICE_INVOCATION_VERIFIED"},
+        {"method": "android.webkit.WebView.setWebChromeClient(android.webkit.WebChromeClient)", "evidence_role": "chrome_client_registration", "device_verification": "UNVERIFIED"},
+        {"method": "{{static_class}}.{{static_method}}", "evidence_role": "client_callback", "device_verification": "UNVERIFIED", "allow_static_method_refs": true}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "maxItems": 2}, "static_method_refs": {"type": "array", "maxItems": 3}}},
+      "capture": {"log_args": true, "log_retval": false, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "registration_must_match_target_client", "callbacks_require_method_evidence"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "DEVICE_INVOCATION_VERIFIED"
+    },
+    {
+      "id": "H07_FILE_ACCESS", "version": 1, "category": "file_access", "target": "WebView file/content URL and settings",
+      "methods": [
+        {"method": "android.webkit.WebView.loadUrl(java.lang.String)", "evidence_role": "file_or_content_url", "device_verification": "DEVICE_INVOCATION_VERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowFileAccess(boolean)", "evidence_role": "file_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowContentAccess(boolean)", "evidence_role": "content_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowFileAccessFromFileURLs(boolean)", "evidence_role": "file_url_access", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs(boolean)", "evidence_role": "universal_file_url_access", "device_verification": "DEVICE_INSTALL_VERIFIED"}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 5}}},
+      "capture": {"log_args": true, "log_retval": false, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "file_url_configuration_is_not_exploitation", "no_arbitrary_file_read_or_exfiltration"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "DEVICE_INSTALL_VERIFIED"
+    },
+    {
+      "id": "H08_JAVASCRIPT_EXECUTION", "version": 1, "category": "javascript_execution", "target": "android.webkit.WebView JavaScript entry points",
+      "methods": [
+        {"method": "android.webkit.WebView.evaluateJavascript(java.lang.String,android.webkit.ValueCallback)", "evidence_role": "javascript_execution", "device_verification": "UNVERIFIED"},
+        {"method": "android.webkit.WebView.loadUrl(java.lang.String)", "evidence_role": "javascript_url", "device_verification": "DEVICE_INVOCATION_VERIFIED"}
+      ],
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 2}}},
+      "capture": {"log_args": true, "log_retval": true, "log_backtrace": true},
+      "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
+      "safety_constraints": ["read_only", "do_not_execute_model_supplied_javascript", "observe_only_existing_application_calls"],
+      "implementation_status": "IMPLEMENTED", "device_verification": "UNVERIFIED"
+    }
+  ]
 }

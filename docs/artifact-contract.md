@@ -69,3 +69,17 @@ runs/<run_id>/
 3. `INCONCLUSIVE`：有风险信号但缺少利用条件、来源/配置/覆盖等关键证据。
 4. `BLOCKED`：设备、权限、工具或环境阻止验证。
 5. `NOT_REACHED`：Hook/触发已执行但目标业务路径未成功到达。
+
+## 1.1 增量：LLM 分析与客观证据（向后兼容）
+
+新 run 的 manifest 增加 `contract_version: "1.1"`；原有 run/target/device/tools/status/phases 和目录保持兼容。新增文件而不是改变旧字段含义：
+
+- `plans/model_planner_round_N.json`：模型输入/输出和模型身份。
+- `plans/probe_plan.final.json`、`probe_plan_round_N.json`：初始与补充计划。
+- `evidence/validation_round_N.json`：客观验证事实、冲突、evidence_catalog。
+- `findings/model_analysis_round_N.json`：Finding Analyzer 原始模型响应。
+- `evidence/executor_validation.json`：仅 Executor fixture 使用，不代表 LLM 分析。
+
+Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evidence,coverage_conditions,missing_evidence`。模型响应中的证据先使用 `static_/dynamic_/counter_/execution_` ID，代码解析成原有 `kind,summary,artifact_path,pointer,probe_id`，旧报告读取器可继续使用。
+
+`test_scope=REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM` 明确表示没有运行 LLM 或 Finding Analyzer，不能据此声明漏洞验收通过。

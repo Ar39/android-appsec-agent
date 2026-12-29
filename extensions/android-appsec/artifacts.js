@@ -82,6 +82,7 @@ export class ArtifactStore {
     );
     this.writeJson("manifest.json", {
       run_id: this.runId,
+      contract_version: "1.1",
       target,
       device,
       tools: { asc: {}, frida: {}, session_trigger: { version: "0.1.0" } },

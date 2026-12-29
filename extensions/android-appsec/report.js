@@ -24,10 +24,14 @@ export function renderReport(manifest, plan, probeResults, findings) {
       `- **严重度 / 置信度**: ${finding.severity} / ${finding.confidence}`,
       `- **组件**: \`${finding.affected_component}\``, "",
       finding.description, "",
+      `**攻击路径**: ${finding.attack_path || "未形成完整攻击路径"}`, "",
       "**验证步骤**", ...finding.verification_steps.map((step) => `- ${step}`), "",
       "**静态证据**", ...(finding.static_evidence.length ? finding.static_evidence.map((item) => `- ${item.summary}: \`${item.artifact_path}\` → \`${item.pointer}\``) : ["- 无"]), "",
       "**动态证据**", ...(finding.dynamic_evidence.length ? finding.dynamic_evidence.map((item) => `- ${item.summary}: \`${item.artifact_path}\` → \`${item.pointer}\``) : ["- 本次无可确认动态命中"]), "",
+      "**反证**", ...(finding.counter_evidence?.length ? finding.counter_evidence.map((item) => `- ${item.summary}: \`${item.evidence_id}\``) : ["- 无充分反证"]), "",
+      "**覆盖条件**", ...(finding.coverage_conditions?.length ? finding.coverage_conditions.map((item) => `- ${item}`) : ["- 未形成完整覆盖"]), "",
       "**限制**", ...(finding.limitations.length ? finding.limitations.map((item) => `- ${item}`) : ["- 无"]), "",
+      "**缺失证据**", ...(finding.missing_evidence?.length ? finding.missing_evidence.map((item) => `- ${item}`) : ["- 未说明"]), "",
     );
   }
   lines.push("## Probe 覆盖", "", "| Probe | 目标 | 触发 | Hook | 消息数 | 进程变化 | 结果 |", "|---|---|---|---|---:|---|---|");

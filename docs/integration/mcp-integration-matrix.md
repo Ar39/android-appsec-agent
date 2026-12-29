@@ -24,3 +24,10 @@ APK/DEX/Manifest/反编译/引用查询全部由 ASC 负责；Attach、Java Hook
 ## 环境阻塞记录
 
 当前 Codex 沙箱中的任意 Node 子进程未枚举到 USB Frida 设备，但独立获批命令已看到真实 Pixel。阶段 F 必须经项目的真实 Pi 入口复测；若仍失败，最终状态只能是 BLOCKED，不得生成模拟 Hook 证据。
+
+## LLM 架构改造更新（2026-12-29）
+
+- 生产与 Live Harness 通过 `canonicalMcpToolName/resolveMcpToolName` 共用实际注册表解析；不再分别硬编码前缀。
+- `.pi/mcp.json` 已恢复 `frida-mobile-mcp`，custom scripts 仍为 0。
+- Planner/Finding 使用 `ctx.modelRegistry.complete`，ASC/Frida 仍走原生 `ctx.executeTool`。
+- 当前 Pi 自然语言与真实模型调用因 `ENOTFOUND gz3.nbotu.com` BLOCKED；真实 Executor fixture 单独通过，不扩大为模型验收。

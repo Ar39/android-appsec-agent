@@ -10,6 +10,16 @@
       "enabled": true,
       "exposure": "codemode",
       "timeout": 120
+    },
+    "frida-mobile-mcp": {
+      "type": "stdio",
+      "command": "frida-mobile-mcp",
+      "env": {
+        "FRIDA_MCP_ALLOW_CUSTOM_SCRIPTS": "0"
+      },
+      "enabled": true,
+      "exposure": "codemode",
+      "timeout": 120
     }
   }
 }

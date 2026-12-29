@@ -18,17 +18,34 @@ export function structuredResult(raw) {
   return {};
 }
 
+export function canonicalMcpToolName(server, tool) {
+  const serverName = server === "asc" ? "asc-mcp" : "frida-mobile-mcp";
+  const normalize = (value) => value.replace(/[^A-Za-z0-9_]/g, "_");
+  return `mcp__${normalize(serverName)}__${normalize(tool)}`;
+}
+
+export function resolveMcpToolName(server, tool, availableTools) {
+  const names = (availableTools || []).map((toolInfo) => typeof toolInfo === "string" ? toolInfo : toolInfo.name).filter(Boolean);
+  const canonical = canonicalMcpToolName(server, tool);
+  if (!names.length || names.includes(canonical)) return canonical;
+  const serverHint = server === "asc" ? "asc" : "frida";
+  const matches = names.filter((name) => name.endsWith(`__${tool}`) && name.includes(serverHint));
+  if (matches.length === 1) return matches[0];
+  if (matches.length > 1) throw new Error(`Ambiguous MCP registration for ${server}.${tool}: ${matches.join(",")}`);
+  throw new Error(`MCP tool is not registered in this Pi session: ${canonical}`);
+}
+
 export class McpBridge {
-  constructor(ctx, store, parentSignal) {
+  constructor(ctx, store, parentSignal, availableTools = []) {
     this.ctx = ctx;
     this.store = store;
     this.parentSignal = parentSignal;
+    this.availableTools = [...availableTools, ...(ctx.tools || [])];
     this.counter = 0;
   }
 
   toolName(server, tool) {
-    const prefix = server === "asc" ? "mcp__asc_mcp__" : "mcp__frida_mobile_mcp__";
-    return prefix + tool;
+    return resolveMcpToolName(server, tool, this.availableTools);
   }
 
   async call(server, tool, args, artifactPath, options = {}) {
@@ -44,22 +61,14 @@ export class McpBridge {
     try {
       const raw = await this.ctx.executeTool(name, args, { signal: controller.signal });
       const outputPath = artifactPath || `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}.json`;
-      this.store.writeJson(outputPath, {
-        call_id: callId,
-        tool: name,
-        args,
-        is_error: Boolean(raw?.isError),
-        raw_result: raw,
-      }, name);
+      this.store.writeJson(outputPath, { call_id: callId, tool: name, args, is_error: Boolean(raw?.isError), raw_result: raw }, name);
       this.store.log("mcp_call_end", { call_id: callId, tool: name, is_error: Boolean(raw?.isError), artifact_path: outputPath });
       if (raw?.isError && !options.allowError) throw new McpCallError(name, raw);
       return { raw, data: structuredResult(raw), artifact_path: outputPath, is_error: Boolean(raw?.isError) };
     } catch (error) {
       this.store.log("mcp_call_exception", { call_id: callId, tool: name, error: String(error) });
       const exceptionPath = `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}_exception.json`;
-      this.store.writeJson(exceptionPath, {
-        call_id: callId, tool: name, args, error: String(error),
-      }, name);
+      this.store.writeJson(exceptionPath, { call_id: callId, tool: name, args, error: String(error) }, name);
       if (options.allowError) return { raw: error.raw || {}, data: {}, artifact_path: exceptionPath, is_error: true, error: String(error) };
       throw error;
     } finally {

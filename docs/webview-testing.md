@@ -1,11 +1,11 @@
-# WebView 测试规则
+# WebView 检测方法
 
-详见 `skills/android-webview/SKILL.md`（运行时可自动发现）与 `extensions/android-appsec/hook-templates.json`（可审查模板）。
+可执行方法论位于 `skills/android-webview/SKILL.md`，由 LLM Planner 和 Finding Analyzer 共同使用，覆盖：
 
-V1 当前形成三类 Finding：
+- 配置、Bridge、URL/导航、Intent/DeepLink、SSL、Client、文件资源和 JavaScript 执行。
+- Source → 处理/约束 → Sink → 攻击前提 → 安全影响。
+- Manifest 可达性与 ADB 测试触发能力分离。
+- H01–H08 模板选择、唯一 Canary、证据分层和有限补证。
+- 配置/API/Hook 命中不直接等于漏洞，未命中不等于安全，NOT_VULNERABLE 需要反证和完整覆盖。
 
-1. **不可信 URL 加载**：静态 Intent/DeepLink 来源和 loadUrl 调用点 + 运行时 canary URL 命中才确认。
-2. **SSL 错误绕过**：无条件 proceed 且 client 注册关系成立可确认；未触发证书错误只表示动态未覆盖。
-3. **file URL 配置**：危险布尔配置只记 INCONCLUSIVE，需另行证明 file:// 内容可控、JS/跨域读取和数据流出条件。
-
-JavaScript 启用、addJavascriptInterface、file/content access、mixed content、shouldOverrideUrlLoading 等保留静态观察；无直接 DEX 引用不等于不存在反射或动态代码。未覆盖的非导出组件、renderer 进程、复杂登录和 UI 路径必须写入限制。
+代码不会复制这套推理规则：Planning 只执行协议与权限约束，Evidence Validator 只验证客观事实，Finding Analyzer 负责安全分析。
