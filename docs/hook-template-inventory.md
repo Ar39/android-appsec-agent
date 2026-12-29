@@ -17,4 +17,4 @@
 
 未列入模板固定方法或未经 static_method_refs 解析的目标会被拒绝。没有原生文件读取、任意 JS 注入、SSL bypass 或行为修改模板。
 
-补充验证：`run_20261229T093459Z_798aaf2e` 中 H04 Uri Source 与 H03 loadUrl 共同形成 CONFIRMED Source→Sink 关联；Bundle Source 虽命中，但 Sink 参数规范化，未确认关联。H04 新增 `android.os.Bundle.getString` 仅用于真实来源观测，仍为只读。
+补充验证：H04 新增 `android.os.Bundle.getString` 仅用于真实来源观测，仍为只读。旧 run 曾用共同方法名建立关联；最终规则已改为要求真实 root invocation context。最新 `run_20261229T105044Z_49de1a2a` 因现有 Hook 不提供该上下文而为 INVOCATION_CONTEXT_UNAVAILABLE，不再声明 Source→Sink CONFIRMED。

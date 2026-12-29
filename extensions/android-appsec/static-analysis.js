@@ -123,6 +123,7 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
       descriptor: method.descriptor,
     }, `static/asc/raw/disassemble_${method.method_id}.json`, { allowError: true });
     method.disassembly_artifact = disassembly.artifact_path;
+    method.disassembly_offset_unit = "byte"; // Confirmed from ASC: if-eqz +005h at 0 targets byte offset 10.
     if (disassembly.is_error) {
       method.disassembly_error = disassembly.error || textOf(disassembly.raw);
     } else if (method.reference_key === "setWebViewClient") {

@@ -98,3 +98,9 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - `ssl_control_flow` 增加 basic_blocks、paths、分支目标、all_terminal_paths_reach_sink 和 unresolved_helper_calls；只有完整路径可解析时才分类。
 - `client_registrations` 使用 new-instance、构造和 setWebViewClient 的寄存器关联验证精确 client 类；动态证据使用 registered_client_class。
 - MCP 诊断拆为 configured/registered/resolved/available，configuration_sources、reasons、suggestions 和 actual_call_status；available 不代表真实调用成功。
+
+## 最终调用实例与 SSL 证据链
+
+- Source/Sink 的 `invocation_id` 只能来自运行时 `invocation_context.root_invocation_id`，禁止事后根据两个事件 Hash 生成。缺失上下文时为 INVOCATION_CONTEXT_UNAVAILABLE；嵌套事件可共享 root，递归/重复调用必须隔离。
+- `ssl_control_flow` 记录 offset_unit、Null Guard 分支方向、基本块与所有路径；ASC 当前实测 offset 为 byte，DEX branch operand 为 code unit，换算为 ×2，支持显式 code_unit fixture。
+- `client_registrations` 包含 client_instance 与 webview_instance 的精确寄存器、构造/注册 offset 和 provenance；Finding 还需同 client 类、同 onReceivedSslError descriptor 的 proceed CFG。

@@ -12,7 +12,7 @@ assert len(validation["probes"]) == 3
 by_id = {p["probe_id"]: p for p in validation["probes"]}
 assert by_id["probe_001"]["canary"]["status"] == "MATCHED"
 assert by_id["probe_002"]["canary"]["status"] == "MISMATCHED"
-assert by_id["probe_001"]["source_sink_correlation"]["status"] == "CONFIRMED"
+assert by_id["probe_001"]["source_sink_correlation"]["status"] == "INVOCATION_CONTEXT_UNAVAILABLE"
 assert by_id["probe_002"]["source_sink_correlation"]["status"] != "CONFIRMED"
 assert by_id["probe_003"]["facts"]["target_path_reached"] is False
 assert all(not p["conflicts"] for p in validation["probes"])

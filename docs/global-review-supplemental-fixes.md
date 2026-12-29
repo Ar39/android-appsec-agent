@@ -67,4 +67,4 @@ MCP available 仅表示配置、注册和解析条件具备，不是连接调用
 
 ## E. Git 提交与 Push
 
-基线：`2ab610442901dce4f146039c5cb8296f75f39d6f`。本轮全部修改已 staged，但 `git commit -m "fix: tighten webview evidence and MCP diagnostics"` 因 `.git/index.lock` 权限被拒绝，故没有本轮新 Commit SHA，也未执行 Push（**BLOCKED**）。需要在可写 `.git` 的环境执行该 commit 命令和 `git push origin main`。
+**已实际提交并推送：** `7e983b456880179eaf9ec0d55e0ec859dd402dbf`（`fix: tighten webview evidence and MCP diagnostics`）。本文件上述 75 项自动化测试和 15 项 Executor 检查对应该提交。后续真实调用实例、Null Guard 方向和 SSL 完整证据链修复见 `docs/final-targeted-remediation.md`。

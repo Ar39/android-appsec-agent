@@ -16,7 +16,7 @@ export function staticFixture() {
       { method_id: "sm_001", reference_key: "loadUrl", api: "android.webkit.WebView.loadUrl", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref1.json", source_artifact: "static/source1.json", evidence: [{ target_name: "loadUrl" }] },
       { method_id: "sm_002", reference_key: "loadUrl", api: "android.webkit.WebView.loadUrl", class_name: "com.insecureshop.WebView2Activity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref2.json", source_artifact: "static/source2.json", evidence: [{ target_name: "loadUrl" }] },
       { method_id: "sm_003", reference_key: "sslProceed", api: "android.webkit.SslErrorHandler.proceed", class_name: "com.insecureshop.util.CustomWebViewClient", method_name: "onReceivedSslError", descriptor: "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V", ssl_control_flow: { state: "UNCONDITIONAL_PROCEED", evidence: [] }, artifact_path: "static/ref3.json", source_artifact: "static/source3.json", disassembly_artifact: "static/dis3.json", evidence: [{ target_name: "proceed" }] },
-      { method_id: "sm_004", reference_key: "setWebViewClient", api: "android.webkit.WebView.setWebViewClient", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref4.json", source_artifact: "static/source1.json", client_registrations: [{ client_class: "com.insecureshop.util.CustomWebViewClient", verified: true }], evidence: [{ target_name: "setWebViewClient" }] },
+      { method_id: "sm_004", reference_key: "setWebViewClient", api: "android.webkit.WebView.setWebViewClient", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref4.json", source_artifact: "static/source1.json", client_registrations: [{ client_class: "com.insecureshop.util.CustomWebViewClient", verified: true, client_instance: { verified: true }, webview_instance: { verified: true, register: "v0" } }], evidence: [{ target_name: "setWebViewClient" }] },
       { method_id: "sm_005", reference_key: "setAllowUniversalAccessFromFileURLs", api: "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref5.json", source_artifact: "static/source1.json", evidence: [{ target_name: "setAllowUniversalAccessFromFileURLs" }] },
       { method_id: "sm_006", reference_key: "uriGetQueryParameter", api: "android.net.Uri.getQueryParameter", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref6.json", source_artifact: "static/source1.json", evidence: [{ target_name: "getQueryParameter" }] },
     ],
@@ -117,7 +117,7 @@ export function invocationFixture(probe, args, index = 0) {
     index: 1,
     timestamp: Date.parse("2026-12-29T00:00:05.000Z"),
     type: "hook_invocation",
-    payload: { method: probe.hook_targets[index].method, args, threadId: 123, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
+    payload: { method: probe.hook_targets[index].method, args, threadId: 123, invocation_context: { root_invocation_id: "invoke-1", invocation_id: `invoke-1-sink-${index}`, root_method_signature: "com.insecureshop.WebViewActivity.onCreate" }, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
   };
 }
 
@@ -127,6 +127,6 @@ export function sourceInvocationFixture(probe, canary = probe.canary_url, index 
     index: 0,
     timestamp: Date.parse("2026-12-29T00:00:04.000Z"),
     type: "hook_invocation",
-    payload: { method: probe.hook_targets[index].method, args: ["url"], retval: canary, threadId: 123, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
+    payload: { method: probe.hook_targets[index].method, args: ["url"], retval: canary, threadId: 123, invocation_context: { root_invocation_id: "invoke-1", invocation_id: `invoke-1-source-${index}`, root_method_signature: "com.insecureshop.WebViewActivity.onCreate" }, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
   };
 }

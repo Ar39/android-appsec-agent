@@ -72,10 +72,9 @@ function sanitizeFindings(modelOutput, plan, validation) {
       downgrades.push("Permission-protected external path lacks a permission precondition");
     }
     if (status === "VULNERABLE" && /ssl/i.test(candidate.vulnerability_type)) {
-      const proceedEvidence = staticEvidence.some((evidence) => evidence.method_level_proceed_verified);
-      const unconditionalProceed = staticEvidence.some((evidence) => evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED" && !(evidence.ssl_control_flow.unresolved_helper_calls || []).length);
-      const registrationEvidence = staticEvidence.some((evidence) => (evidence.client_registrations || []).some((registration) => registration.verified && registration.client_class === candidate.affected_component)) ||
-        dynamicEvidence.some((evidence) => evidence.registered_client_class === candidate.affected_component);
+      const proceedEvidence = staticEvidence.some((evidence) => evidence.class_name === candidate.affected_component && evidence.method_name === "onReceivedSslError" && evidence.descriptor === "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V" && evidence.method_level_proceed_verified);
+      const unconditionalProceed = staticEvidence.some((evidence) => evidence.class_name === candidate.affected_component && evidence.method_name === "onReceivedSslError" && evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED" && !(evidence.ssl_control_flow.unresolved_helper_calls || []).length);
+      const registrationEvidence = staticEvidence.some((evidence) => (evidence.client_registrations || []).some((registration) => registration.verified && registration.webview_instance?.verified && registration.client_instance?.verified && registration.client_class === candidate.affected_component));
       if (!proceedEvidence || !unconditionalProceed || !registrationEvidence) {
         status = "INCONCLUSIVE";
         downgrades.push("SSL conclusion requires resolved unconditional proceed control flow and exact client-class registration evidence");

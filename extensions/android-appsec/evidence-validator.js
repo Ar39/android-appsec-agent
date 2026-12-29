@@ -37,6 +37,21 @@ function invocationValues(hit) {
   return stringsIn({ args: hit.payload?.args, retval: hit.payload?.retval, return_value: hit.payload?.return_value, returnValue: hit.payload?.returnValue });
 }
 
+function runtimeInvocationContext(hit) {
+  const context = hit.payload?.invocation_context;
+  if (!context) return null;
+  const rootInvocationId = context.root_invocation_id || context.invocation_id;
+  const rootMethodSignature = context.root_method_signature || context.method_signature;
+  if (!rootInvocationId || !rootMethodSignature) return null;
+  return {
+    root_invocation_id: rootInvocationId,
+    root_method_signature: rootMethodSignature,
+    local_invocation_id: context.invocation_id || rootInvocationId,
+    parent_invocation_id: context.parent_invocation_id || null,
+    depth: context.depth ?? null,
+  };
+}
+
 function businessFrame(hit, businessMethod) {
   return (hit.payload?.backtrace || []).find((frame) => typeof frame === "string" && frame.includes(businessMethod));
 }
@@ -71,6 +86,16 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
         continue;
       }
       const businessMethod = observation.shared_business_methods[0].split("(", 1)[0];
+      const sourceContext = runtimeInvocationContext(source.hit);
+      const sinkContext = runtimeInvocationContext(sink.hit);
+      if (!sourceContext || !sinkContext) {
+        failures.add("INVOCATION_CONTEXT_UNAVAILABLE");
+        continue;
+      }
+      if (sourceContext.root_invocation_id !== sinkContext.root_invocation_id || sourceContext.root_method_signature !== businessMethod || sinkContext.root_method_signature !== businessMethod) {
+        failures.add("INVOCATION_MISMATCH");
+        continue;
+      }
       const sourceFrame = businessFrame(source.hit, businessMethod);
       const sinkFrame = businessFrame(sink.hit, businessMethod);
       if (!sourceFrame || !sinkFrame) {
@@ -87,14 +112,16 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
         run_id: result.run_id,
         device_id: result.device_id,
         target_process: identity || { pid: result.frida_pid, cmdline: manifest.target.package },
-        invocation_id: createHash("sha256").update(`${sourceEventId}|${sinkEventId}|${source.hit.payload.threadId}|${businessMethod}`).digest("hex"),
+        invocation_id: sinkContext.root_invocation_id,
         source_event_id: sourceEventId,
         sink_event_id: sinkEventId,
         canary_id: probe.canary_nonce,
         argument_sha256: digest,
         source_value_sha256: digest,
         sink_value_sha256: digest,
-        call_chain: { business_method: businessMethod, source_frame: sourceFrame, sink_frame: sinkFrame, thread_id: source.hit.payload.threadId },
+        source_invocation_context: sourceContext,
+        sink_invocation_context: sinkContext,
+        call_chain: { business_method: businessMethod, source_frame: sourceFrame, sink_frame: sinkFrame, thread_id: source.hit.payload.threadId, root_invocation_id: sinkContext.root_invocation_id },
         limitations: [],
       };
     }
@@ -127,6 +154,10 @@ function staticEvidenceCatalog(staticResult) {
     catalog[id] = {
       evidence_id: id,
       kind: "static",
+      class_name: method.class_name,
+      method_name: method.method_name,
+      descriptor: method.descriptor,
+      reference_key: method.reference_key,
       summary: `${method.class_name}.${method.method_name}${method.descriptor} references ${method.api}`,
       artifact_path: typeof method.source_artifact === "string" ? method.source_artifact : method.artifact_path,
       pointer: `${method.class_name}.${method.method_name}${method.descriptor}`,

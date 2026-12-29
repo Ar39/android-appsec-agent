@@ -112,3 +112,42 @@ test("Sink-only and source-only observations never become a data-flow proof", ()
   delete noSourcePlan.probes[0].source_observation;
   assert.equal(validationWith([invocationFixture(noSourcePlan.probes[0], [noSourcePlan.probes[0].canary_url])], noSourcePlan).probes[0].source_sink_correlation.status, "SOURCE_OBSERVATION_MISSING");
 });
+
+test("different real invocation contexts never correlate even with the same business method", () => {
+  const plan = planFixture();
+  const [sink, source] = sourceAndSink(plan);
+  source.payload.invocation_context.root_invocation_id = "invoke-2";
+  const validation = validationWith([sink, source], plan);
+  assert.equal(validation.probes[0].source_sink_correlation.status, "INVOCATION_MISMATCH");
+  assert.equal(validation.probes[0].source_sink_correlation.invocation_id, undefined);
+});
+
+test("nested events may share a root invocation, recursive invocations remain isolated", () => {
+  const plan = planFixture();
+  const [sink, source] = sourceAndSink(plan);
+  source.payload.invocation_context.parent_invocation_id = "invoke-1";
+  source.payload.invocation_context.depth = 1;
+  const confirmed = validationWith([sink, source], plan).probes[0].source_sink_correlation;
+  assert.equal(confirmed.status, "CONFIRMED");
+  assert.equal(confirmed.invocation_id, "invoke-1");
+  source.payload.invocation_context.root_invocation_id = "invoke-recursive-2";
+  const rejected = validationWith([sink, source], plan).probes[0].source_sink_correlation;
+  assert.equal(rejected.status, "INVOCATION_MISMATCH");
+});
+
+test("missing runtime invocation context is an explicit capability limitation", () => {
+  const plan = planFixture();
+  const [sink, source] = sourceAndSink(plan);
+  delete source.payload.invocation_context;
+  const validation = validationWith([sink, source], plan);
+  assert.equal(validation.probes[0].source_sink_correlation.status, "INVOCATION_CONTEXT_UNAVAILABLE");
+  assert.equal(validation.probes[0].source_sink_correlation.confirmed, false);
+});
+
+test("Source arriving after Sink is rejected even with a shared invocation context", () => {
+  const plan = planFixture();
+  const [sink, source] = sourceAndSink(plan);
+  source.timestamp = sink.timestamp + 1;
+  const validation = validationWith([sink, source], plan);
+  assert.equal(validation.probes[0].source_sink_correlation.status, "INVOCATION_ORDER_MISMATCH");
+});
