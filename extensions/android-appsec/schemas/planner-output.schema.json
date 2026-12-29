@@ -290,6 +290,58 @@
             "WEB",
             "SSL_SELF_SIGNED"
           ]
+        },
+        "sink_static_evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^sm_[0-9]{3}$"
+          },
+          "maxItems": 4
+        },
+        "source_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template_id",
+            "template_parameters",
+            "static_evidence_refs"
+          ],
+          "properties": {
+            "template_id": {
+              "const": "H04_URL_SOURCE"
+            },
+            "template_parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "methods": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 8
+                },
+                "static_method_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^sm_[0-9]{3}$"
+                  },
+                  "maxItems": 4
+                }
+              }
+            },
+            "static_evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^sm_[0-9]{3}$"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          }
         }
       }
     }

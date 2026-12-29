@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 function stringsIn(value, output = []) {
   if (typeof value === "string") output.push(value);
   else if (Array.isArray(value)) value.forEach((item) => stringsIn(item, output));
@@ -15,8 +16,9 @@ export function strictCanaryValidation(probe, result) {
   const observed = [];
   const matched = [];
   let mismatched = false;
+  const sinkMethods = new Set((probe.hook_targets || []).filter((hook) => (hook.event_role || "sink") === "sink").map((hook) => hook.method));
   for (const [index, hit] of (result?.hook_hits || []).entries()) {
-    if (hit?.type !== "hook_invocation") continue;
+    if (hit?.type !== "hook_invocation" || !sinkMethods.has(hit.payload?.method)) continue;
     const values = stringsIn({ args: hit.payload?.args, retval: hit.payload?.retval, return_value: hit.payload?.return_value, returnValue: hit.payload?.returnValue });
     observed.push(...values.filter((value) => value.includes("android-appsec-canary")));
     if (values.includes(probe.canary_url)) matched.push(`dynamic_${probe.probe_id}_${index}`);
@@ -31,15 +33,84 @@ export function strictCanaryValidation(probe, result) {
   };
 }
 
-export function urlEvidenceStates(candidate, probe, facts, canary) {
+function invocationValues(hit) {
+  return stringsIn({ args: hit.payload?.args, retval: hit.payload?.retval, return_value: hit.payload?.return_value, returnValue: hit.payload?.returnValue });
+}
+
+function businessFrame(hit, businessMethod) {
+  return (hit.payload?.backtrace || []).find((frame) => typeof frame === "string" && frame.includes(businessMethod));
+}
+
+export function validateSourceSinkCorrelation({ candidate, probe, result, validHits, manifest, processMatch }) {
+  const fail = (status, limitations) => ({ status, confirmed: false, limitations });
+  const observation = probe.source_observation;
+  if (!observation) return fail("SOURCE_OBSERVATION_MISSING", ["No H04 source observation was planned; Sink-only Canary cannot prove Source → Sink"]);
+  if (!observation.static_call_chain_verified || !observation.shared_business_methods?.length) {
+    return fail("STATIC_CALL_CHAIN_UNVERIFIED", ["ASC source and sink refs do not share a verifiable business method/call chain"]);
+  }
+  const sourceHits = validHits.filter((item) => item.role === "source");
+  const sinkHits = validHits.filter((item) => item.role === "sink");
+  if (!sourceHits.length || !sinkHits.length) return fail("SOURCE_OR_SINK_NOT_OBSERVED", ["Both source and sink hook_invocation events are required"]);
+  const failures = new Set();
+  for (const source of sourceHits) {
+    for (const sink of sinkHits) {
+      if (result.run_id !== probe.run_id || result.device_id !== manifest.device.serial || (source.hit.run_id && source.hit.run_id !== probe.run_id) || (sink.hit.run_id && sink.hit.run_id !== probe.run_id) || (source.hit.device_id && source.hit.device_id !== manifest.device.serial) || (sink.hit.device_id && sink.hit.device_id !== manifest.device.serial)) {
+        failures.add("RUN_OR_DEVICE_MISMATCH");
+        continue;
+      }
+      if (!processMatch || source.hit.payload?.threadId === undefined || sink.hit.payload?.threadId === undefined || source.hit.payload.threadId !== sink.hit.payload.threadId) {
+        failures.add("PROCESS_MISMATCH");
+        continue;
+      }
+      if (Number(source.hit.timestamp) > Number(sink.hit.timestamp)) {
+        failures.add("INVOCATION_ORDER_MISMATCH");
+        continue;
+      }
+      if (!invocationValues(source.hit).includes(probe.canary_url) || !invocationValues(sink.hit).includes(probe.canary_url)) {
+        failures.add("CANARY_MISMATCH");
+        continue;
+      }
+      const businessMethod = observation.shared_business_methods[0].split("(", 1)[0];
+      const sourceFrame = businessFrame(source.hit, businessMethod);
+      const sinkFrame = businessFrame(sink.hit, businessMethod);
+      if (!sourceFrame || !sinkFrame) {
+        failures.add("INVOCATION_MISMATCH");
+        continue;
+      }
+      const sourceEventId = `dynamic_${probe.probe_id}_${source.index}`;
+      const sinkEventId = `dynamic_${probe.probe_id}_${sink.index}`;
+      const identity = [...(result.pid_before || []), ...(result.pid_after || [])].find((item) => item.pid === result.frida_pid && item.cmdline === manifest.target.package);
+      const digest = createHash("sha256").update(probe.canary_url).digest("hex");
+      return {
+        status: "CONFIRMED",
+        confirmed: true,
+        run_id: result.run_id,
+        device_id: result.device_id,
+        target_process: identity || { pid: result.frida_pid, cmdline: manifest.target.package },
+        invocation_id: createHash("sha256").update(`${sourceEventId}|${sinkEventId}|${source.hit.payload.threadId}|${businessMethod}`).digest("hex"),
+        source_event_id: sourceEventId,
+        sink_event_id: sinkEventId,
+        canary_id: probe.canary_nonce,
+        argument_sha256: digest,
+        source_value_sha256: digest,
+        sink_value_sha256: digest,
+        call_chain: { business_method: businessMethod, source_frame: sourceFrame, sink_frame: sinkFrame, thread_id: source.hit.payload.threadId },
+        limitations: [],
+      };
+    }
+  }
+  return fail(failures.values().next().value || "CAPABILITY_LIMITED", [...failures].map((failure) => `Source/Sink correlation rejected: ${failure}`));
+}
+
+export function urlEvidenceStates(candidate, probe, facts, canary, correlation) {
   const states = [];
-  if (facts.valid_invocation_count > 0) states.push("URL_LOAD_OBSERVED");
+  if ((facts.sink_invocation_count ?? facts.valid_invocation_count) > 0) states.push("URL_LOAD_OBSERVED");
   const source = (candidate?.source || "").trim().toLowerCase();
   const sourceUnknown = !source || ["unknown", "unclear", "n/a", "unknown source", "无法确定", "未知"].includes(source);
-  const sourceIdentified = !sourceUnknown && candidate?.external_attack_claimed === true && (candidate.static_evidence_refs || []).length > 0;
+  const sourceIdentified = !sourceUnknown && candidate?.external_attack_claimed === true && probe.source_observation?.static_call_chain_verified === true && (probe.source_observation.static_evidence_refs || []).length > 0;
   if (sourceIdentified) states.push("UNTRUSTED_URL_SOURCE_IDENTIFIED");
   if (canary.status === "MATCHED") states.push("CANARY_MATCHED");
-  const sourceToLoad = sourceIdentified && canary.status === "MATCHED" && facts.valid_invocation_count > 0 && facts.run_match && facts.target_process_match;
+  const sourceToLoad = sourceIdentified && canary.status === "MATCHED" && correlation?.status === "CONFIRMED" && facts.run_match && facts.target_process_match;
   if (sourceToLoad) states.push("URL_SOURCE_TO_LOAD_CONFIRMED");
   else states.push("ATTACK_PATH_UNCONFIRMED");
   return states;
@@ -61,6 +132,7 @@ function staticEvidenceCatalog(staticResult) {
       pointer: `${method.class_name}.${method.method_name}${method.descriptor}`,
       method_level_proceed_verified: methodLevelProceed,
       ssl_control_flow: method.ssl_control_flow || { state: "CONTROL_FLOW_UNKNOWN", limitations: ["No method-level SSL control-flow analysis"] },
+      client_registrations: method.client_registrations || [],
       disassembly_artifact: method.disassembly_artifact,
       validated: Boolean(method.artifact_path),
     };
@@ -108,7 +180,7 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       if (!methodMatch) probeConflicts.push(`hook_hits[${index}] method ${method} is outside the plan`);
       if (!scriptMatch) probeConflicts.push(`hook_hits[${index}] script_id does not match this probe installation`);
       if (!timeMatch) probeConflicts.push(`hook_hits[${index}] timestamp is outside probe execution`);
-      if (methodMatch && scriptMatch && timeMatch) validHits.push({ hit, index });
+      if (methodMatch && scriptMatch && timeMatch) validHits.push({ hit, index, role: expectedMethods.get(method)?.event_role || "sink" });
     }
     const identities = [...(result.pid_before || []), ...(result.pid_after || [])];
     const processMatch = identities.some((identity) => identity.pid === result.frida_pid && identity.cmdline === packageName);
@@ -116,6 +188,7 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
     if (result.process_changed) probeConflicts.push("Process identity changed during this probe; invocation-to-lifetime association requires review");
     if (result.run_id !== plan.run_id) probeConflicts.push("Probe run_id mismatch");
     const canary = strictCanaryValidation(probe, result);
+    const correlation = validateSourceSinkCorrelation({ candidate: plan.candidates.find((candidate) => candidate.finding_candidate_id === probe.finding_candidate_id), probe, result, validHits, manifest, processMatch });
     const dynamicIds = [];
     for (const { hit, index } of validHits) {
       const id = `dynamic_${probe.probe_id}_${index}`;
@@ -127,8 +200,10 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
         artifact_path: result.artifact_path,
         pointer: `hook_hits[${index}]`,
         probe_id: probe.probe_id,
+        event_role: expectedMethods.get(hit.payload.method)?.event_role || "sink",
         script_id: hit.script_id,
         timestamp: hit.timestamp,
+        registered_client_class: /setWebViewClient/i.test(hit.payload.method) && typeof hit.payload.args?.[0] === "string" && hit.payload.args[0].split("@", 1)[0].endsWith("WebViewClient") ? hit.payload.args[0].split("@", 1)[0] : null,
         validated: processMatch && result.run_id === plan.run_id,
       };
     }
@@ -157,6 +232,9 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       target_process_match: processMatch,
       target_path_reached: validHits.length > 0,
       valid_invocation_count: validHits.length,
+      sink_invocation_count: validHits.filter((item) => item.role === "sink").length,
+      source_invocation_count: validHits.filter((item) => item.role === "source").length,
+      source_sink_confirmed: correlation.status === "CONFIRMED",
       manifest_reachability: probe.manifest_reachability,
       externally_reachable: probe.externally_reachable,
       test_triggerable: probe.test_triggerable,
@@ -168,7 +246,7 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       execution_blocked: result.status === "BLOCKED" || result.trigger_status === "blocked",
       coverage_complete: false,
     };
-    facts.url_evidence_states = urlEvidenceStates(plan.candidates.find((candidate) => candidate.finding_candidate_id === probe.finding_candidate_id), probe, facts, canary);
+    facts.url_evidence_states = urlEvidenceStates(plan.candidates.find((candidate) => candidate.finding_candidate_id === probe.finding_candidate_id), probe, facts, canary, correlation);
     probes.push({
       probe_id: probe.probe_id,
       finding_candidate_id: probe.finding_candidate_id,
@@ -176,6 +254,7 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       dynamic_evidence_ids: dynamicIds,
       facts,
       canary,
+      source_sink_correlation: correlation,
       process: { frida_pid: result.frida_pid, before: result.pid_before, after: result.pid_after, changed: result.process_changed },
       limitations: result.limitations,
       conflicts: probeConflicts,

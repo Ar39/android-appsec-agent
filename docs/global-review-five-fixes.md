@@ -71,4 +71,4 @@
 
 ## 7. Git 提交
 
-**统一提交：BLOCKED。** 基线 HEAD 为 `9e8b8cee3aa2b087836c87c957bc8ab0c4f7ad7e`。全部修改已 staged，但 `git commit -m "fix: address global review webview findings"` 因 `.git/index.lock` 权限被拒绝，因此没有新的 commit SHA。需要在可写 `.git` 的环境执行同一提交命令。
+**已实际提交并推送：** `2ab610442901dce4f146039c5cb8296f75f39d6f`（`fix: address global review webview findings`）。该提交包含本文件上述 56 项自动化测试和 13 项真实 Executor 检查时的代码。后续 Source→Sink、DEX CFG、MCP configured 补充修复见 `docs/global-review-supplemental-fixes.md`。

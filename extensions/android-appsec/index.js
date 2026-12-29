@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { Type } from "typebox";
 import { executeWebviewTest } from "./planner.js";
-import { diagnoseMcpCompatibility, isForbiddenMcpTool, waitForMcpNamespaces } from "./mcp.js";
+import { diagnoseMcpCompatibility, isForbiddenMcpTool, readMcpConfiguration, waitForMcpNamespaces } from "./mcp.js";
 
 export default function androidAppSecExtension(pi) {
   pi.on("before_agent_start", async (_event, ctx) => {
     await waitForMcpNamespaces(pi, ctx.signal);
-    const diagnostic = diagnoseMcpCompatibility(pi.getAllTools());
+    const diagnostic = diagnoseMcpCompatibility(pi.getAllTools(), readMcpConfiguration(ctx.cwd));
     const target = path.join(ctx.cwd, "runs", "pi-production-mcp-compatibility.json");
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, JSON.stringify(diagnostic, null, 2) + "\n");

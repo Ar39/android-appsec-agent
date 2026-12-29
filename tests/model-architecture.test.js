@@ -11,7 +11,7 @@ import { validateEvidence } from "../extensions/android-appsec/evidence-validato
 import { hookTemplates, getHookTemplate } from "../extensions/android-appsec/template-registry.js";
 import { assertSchema, loadSchemaRegistry } from "../extensions/android-appsec/schema.js";
 import { canonicalMcpToolName, resolveMcpToolName } from "../extensions/android-appsec/mcp.js";
-import { plannerOutputFixture, staticFixture, manifestFixture, resultFixture, invocationFixture } from "./fixtures.js";
+import { plannerOutputFixture, staticFixture, manifestFixture, resultFixture, invocationFixture, sourceInvocationFixture } from "./fixtures.js";
 
 const skill = "Test WebView methodology";
 function storeFixture() {
@@ -37,7 +37,7 @@ function planFixture() {
 }
 function validValidation(plan = planFixture()) {
   const probe = plan.probes[0];
-  return validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [invocationFixture(probe, [probe.canary_url])])], packageName: "com.insecureshop" });
+  return validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [invocationFixture(probe, [probe.canary_url]), sourceInvocationFixture(probe)])], packageName: "com.insecureshop" });
 }
 function analysisOutput(status = "VULNERABLE", overrides = {}) {
   return {
@@ -212,8 +212,9 @@ test("SSL Finding requires exact proceed method evidence and registration", asyn
     attack_path: "URL -> onReceivedSslError -> proceed", preconditions: ["client registered"], static_evidence_refs: ["sm_003", "sm_004"], manifest_reachability: "PUBLIC",
   }];
   base.probes = [];
-  const plan = materializeProbePlan(base, { runId: "run_unit", targetApk: "/tmp", packageName: "com.insecureshop", staticResult: staticFixture() });
-  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [], packageName: "com.insecureshop" });
+  const staticResult = staticFixture();
+  const plan = materializeProbePlan(base, { runId: "run_unit", targetApk: "/tmp", packageName: "com.insecureshop", staticResult });
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult, plan, probeResults: [], packageName: "com.insecureshop" });
   const output = analysisOutput("VULNERABLE", {
     finding_candidate_id: "candidate_ssl", vulnerability_type: "webview_ssl_error_bypass", affected_component: "com.insecureshop.util.CustomWebViewClient",
     static_evidence: [{ evidence_id: "static_sm_003", summary: "proceed" }, { evidence_id: "static_sm_004", summary: "registration" }], dynamic_evidence: [],
@@ -225,6 +226,16 @@ test("SSL Finding requires exact proceed method evidence and registration", asyn
     output.findings[0].static_evidence = [{ evidence_id: "static_sm_003", summary: "isolated proceed" }];
     const missingRegistration = await analyzeFindingsWithModel({ ctx: modelFixture(output), store, signal: new AbortController().signal, skill, plan, validation, round: 0, allowSupplemental: false });
     assert.equal(missingRegistration.findings[0].status, "INCONCLUSIVE");
+    output.findings[0].static_evidence = [{ evidence_id: "static_sm_003", summary: "proceed" }, { evidence_id: "static_sm_004", summary: "registration" }];
+    staticResult.methods[2].ssl_control_flow.unresolved_helper_calls = [{ operands: "Lcom/example/Trust;->isTrusted()Z" }];
+    const helperValidation = validateEvidence({ manifest: manifestFixture(), staticResult, plan, probeResults: [], packageName: "com.insecureshop" });
+    const unresolvedHelper = await analyzeFindingsWithModel({ ctx: modelFixture(output), store, signal: new AbortController().signal, skill, plan, validation: helperValidation, round: 0, allowSupplemental: false });
+    assert.equal(unresolvedHelper.findings[0].status, "INCONCLUSIVE");
+    staticResult.methods[2].ssl_control_flow.unresolved_helper_calls = [];
+    staticResult.methods[3].client_registrations[0].client_class = "com.other.WebViewClient";
+    const wrongClientValidation = validateEvidence({ manifest: manifestFixture(), staticResult, plan, probeResults: [], packageName: "com.insecureshop" });
+    const wrongClient = await analyzeFindingsWithModel({ ctx: modelFixture(output), store, signal: new AbortController().signal, skill, plan, validation: wrongClientValidation, round: 0, allowSupplemental: false });
+    assert.equal(wrongClient.findings[0].status, "INCONCLUSIVE");
   } finally { store.close(); fs.rmSync(root, { recursive: true, force: true }); }
 });
 

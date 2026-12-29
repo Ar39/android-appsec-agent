@@ -23,11 +23,11 @@ test("SSL classifier: unconditional proceed and handler null guard", () => {
 
 test("SSL classifier: cancel only and conditional cancel", () => {
   assert.equal(classifySslControlFlow({ instructions: [cancel] }).state, "CANCEL_ONLY");
-  assert.equal(classifySslControlFlow({ instructions: [{ offset: 0, opcode: "if-eqz", operands: "v1, +005h" }, cancel] }).state, "CONDITIONAL_CANCEL");
+  assert.equal(classifySslControlFlow({ instructions: [{ offset: 0, opcode: "if-eqz", operands: "v1, +005h" }, cancel, { offset: 10, opcode: "return-void", operands: "" }] }).state, "CONDITIONAL_CANCEL");
 });
 
 test("SSL classifier: conditional proceed requires condition analysis", () => {
-  const result = classifySslControlFlow({ instructions: [{ offset: 0, opcode: "if-eqz", operands: "v3, +005h" }, proceed] });
+  const result = classifySslControlFlow({ instructions: [{ offset: 0, opcode: "if-eqz", operands: "v3, +005h" }, proceed, { offset: 10, opcode: "return-void", operands: "" }] });
   assert.equal(result.state, "CONDITIONAL_PROCEED");
 });
 

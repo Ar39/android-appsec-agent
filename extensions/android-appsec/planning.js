@@ -178,10 +178,53 @@ function materializeHooks(probe, staticMethods) {
       required: false,
       capture: template.capture,
       evidence_role: "static_method_observation",
+      event_role: "sink",
       static_evidence_ref: ref,
     });
   }
   return hooks;
+}
+
+const SOURCE_REFERENCE_KEYS = new Set(["intentGetData", "intentGetDataString", "intentGetStringExtra", "bundleGetString", "uriGetQueryParameter"]);
+const SINK_REFERENCE_KEYS = new Set(["loadUrl", "postUrl", "loadDataWithBaseURL"]);
+
+function materializeSourceObservation(probe, staticMethods) {
+  if (!probe.source_observation) return { hooks: [], observation: null };
+  if (probe.template_id !== "H03_URL_LOAD") {
+    throw new Error("source_observation currently requires H03_URL_LOAD");
+  }
+  const source = probe.source_observation;
+  const template = getHookTemplate(source.template_id);
+  validateTemplateParameters(template, source.template_parameters || {});
+  const selected = source.template_parameters.methods || [];
+  const allowed = fixedTemplateMethods(template);
+  if (!selected.length || selected.some((method) => !allowed.includes(method))) throw new Error("Invalid H04_URL_SOURCE methods");
+  const sourceRefs = source.static_evidence_refs.map((ref) => staticMethods.get(ref));
+  if (sourceRefs.some((method) => !method || !SOURCE_REFERENCE_KEYS.has(method.reference_key))) throw new Error("Source refs must identify actual Intent/Uri source call sites");
+  const sinkRefIds = probe.sink_static_evidence_refs || probe.static_evidence_refs;
+  const sinkRefs = sinkRefIds.map((ref) => staticMethods.get(ref));
+  if (sinkRefs.some((method) => !method || !SINK_REFERENCE_KEYS.has(method.reference_key))) throw new Error("Sink refs must identify actual URL loading call sites");
+  const businessLocation = (method) => `${method.class_name}.${method.method_name}${method.descriptor}`;
+  const sourceLocations = sourceRefs.map(businessLocation);
+  const sinkLocations = sinkRefs.map(businessLocation);
+  const shared = sourceLocations.filter((location) => sinkLocations.includes(location));
+  const observation = {
+    ...source,
+    static_call_chain_verified: shared.length > 0,
+    source_method_locations: sourceLocations,
+    sink_method_locations: sinkLocations,
+    shared_business_methods: shared,
+    limitations: shared.length ? [] : ["ASC source and sink are not in the same method; no reliable call-chain relation was supplied"],
+  };
+  const hooks = selected.map((method, index) => ({
+    template_id: source.template_id,
+    method,
+    required: index === 0,
+    capture: template.capture,
+    evidence_role: "untrusted_url_source",
+    event_role: "source",
+  }));
+  return { hooks, observation };
 }
 
 export function materializeProbePlan(modelOutput, context) {
@@ -216,6 +259,7 @@ export function materializeProbePlan(modelOutput, context) {
     const probeId = supplementalRound ? `probe_s${supplementalRound}_${String(index + 1).padStart(3, "0")}` : `probe_${String(index + 1).padStart(3, "0")}`;
     const canary = newCanary(runId, probeId, probe.canary_profile);
     const trigger = materializeTrigger(probe.trigger, canary.canary_url, staticResult.manifest, packageName);
+    const sourceObservation = materializeSourceObservation(probe, staticMethods);
     const targetClass = trigger.activity || candidate.entry_component;
     const reachability = analyzeManifestReachability(staticResult.manifest, targetClass);
     const triggerability = reachability.test_triggerable === false ? { test_triggerable: false, trigger_evidence: [], limitations: reachability.limitations } : assessTestTriggerability(reachability);
@@ -237,7 +281,8 @@ export function materializeProbePlan(modelOutput, context) {
       trigger,
       ...canary,
       canary_required: probe.canary_profile !== "NONE" && ["H03_URL_LOAD", "H04_URL_SOURCE", "H07_FILE_ACCESS", "H08_JAVASCRIPT_EXECUTION"].includes(probe.template_id),
-      hook_targets: materializeHooks(probe, staticMethods),
+      hook_targets: [...materializeHooks(probe, staticMethods), ...sourceObservation.hooks],
+      source_observation: sourceObservation.observation,
       supplemental_round: supplementalRound,
     };
   });

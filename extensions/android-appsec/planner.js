@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ArtifactStore, sha256File } from "./artifacts.js";
-import { McpBridge, assertMcpCompatibility, waitForMcpNamespaces } from "./mcp.js";
+import { McpBridge, assertMcpCompatibility, readMcpConfiguration, waitForMcpNamespaces } from "./mcp.js";
 import { SessionRunner, SessionError } from "./session-runner.js";
 import { runStaticAnalysis } from "./static-analysis.js";
 import { planWithModel, materializeSupplemental } from "./model-planner.js";
@@ -61,7 +61,7 @@ export async function executeWebviewTest(pi, ctx, params, signal, onUpdate) {
     }, { serial: params.device_serial || "auto" });
     store.setPhase("S0", "running");
     await waitForMcpNamespaces(pi, signal);
-    const compatibility = assertMcpCompatibility([...pi.getAllTools?.() || [], ...(ctx.tools || [])]);
+    const compatibility = assertMcpCompatibility([...pi.getAllTools?.() || [], ...(ctx.tools || [])], readMcpConfiguration(projectRoot));
     store.writeJson("evidence/mcp-compatibility.json", compatibility, "mcp-compatibility");
     progress(`S0: 初始化 ${store.runId}`);
     const apkPath = path.resolve(params.apk_path);

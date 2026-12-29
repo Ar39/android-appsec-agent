@@ -16,8 +16,9 @@ export function staticFixture() {
       { method_id: "sm_001", reference_key: "loadUrl", api: "android.webkit.WebView.loadUrl", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref1.json", source_artifact: "static/source1.json", evidence: [{ target_name: "loadUrl" }] },
       { method_id: "sm_002", reference_key: "loadUrl", api: "android.webkit.WebView.loadUrl", class_name: "com.insecureshop.WebView2Activity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref2.json", source_artifact: "static/source2.json", evidence: [{ target_name: "loadUrl" }] },
       { method_id: "sm_003", reference_key: "sslProceed", api: "android.webkit.SslErrorHandler.proceed", class_name: "com.insecureshop.util.CustomWebViewClient", method_name: "onReceivedSslError", descriptor: "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V", ssl_control_flow: { state: "UNCONDITIONAL_PROCEED", evidence: [] }, artifact_path: "static/ref3.json", source_artifact: "static/source3.json", disassembly_artifact: "static/dis3.json", evidence: [{ target_name: "proceed" }] },
-      { method_id: "sm_004", reference_key: "setWebViewClient", api: "android.webkit.WebView.setWebViewClient", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref4.json", source_artifact: "static/source1.json", evidence: [{ target_name: "setWebViewClient" }] },
+      { method_id: "sm_004", reference_key: "setWebViewClient", api: "android.webkit.WebView.setWebViewClient", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref4.json", source_artifact: "static/source1.json", client_registrations: [{ client_class: "com.insecureshop.util.CustomWebViewClient", verified: true }], evidence: [{ target_name: "setWebViewClient" }] },
       { method_id: "sm_005", reference_key: "setAllowUniversalAccessFromFileURLs", api: "android.webkit.WebSettings.setAllowUniversalAccessFromFileURLs", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref5.json", source_artifact: "static/source1.json", evidence: [{ target_name: "setAllowUniversalAccessFromFileURLs" }] },
+      { method_id: "sm_006", reference_key: "uriGetQueryParameter", api: "android.net.Uri.getQueryParameter", class_name: "com.insecureshop.WebViewActivity", method_name: "onCreate", descriptor: "(Landroid/os/Bundle;)V", artifact_path: "static/ref6.json", source_artifact: "static/source1.json", evidence: [{ target_name: "getQueryParameter" }] },
     ],
     sources: {
       "com.insecureshop.WebViewActivity": 'protected void onCreate(android.os.Bundle b) { getIntent().getData().getQueryParameter("url"); setWebViewClient(new CustomWebViewClient()); webView.loadUrl(url); }',
@@ -35,7 +36,7 @@ export function plannerOutputFixture() {
     sink: "android.webkit.WebView.loadUrl",
     attack_path: "external DeepLink -> getQueryParameter -> loadUrl",
     preconditions: ["targetSdk 29 manifest reachability"],
-    static_evidence_refs: ["sm_001"],
+    static_evidence_refs: ["sm_001", "sm_006"],
     entry_component: "com.insecureshop.WebViewActivity",
     external_attack_claimed: true,
     manifest_reachability: "PUBLIC",
@@ -55,7 +56,9 @@ export function plannerOutputFixture() {
       sink: common.sink,
       attack_path: common.attack_path,
       preconditions: common.preconditions,
-      static_evidence_refs: ["sm_001"],
+      static_evidence_refs: ["sm_001", "sm_006"],
+      sink_static_evidence_refs: ["sm_001"],
+      source_observation: { template_id: "H04_URL_SOURCE", template_parameters: { methods: ["android.net.Uri.getQueryParameter(java.lang.String)"] }, static_evidence_refs: ["sm_006"] },
       template_id: "H03_URL_LOAD",
       template_parameters: { methods: ["android.webkit.WebView.loadUrl(java.lang.String)"] },
       canary_profile: "WEB",
@@ -93,6 +96,7 @@ export function resultFixture(probe, hits = [], overrides = {}) {
     session_id: "session_unit",
     frida_session_id: "frida_unit",
     frida_pid: 123,
+    device_id: "device",
     pid_before: [{ pid: 123, boot_id: "boot", start_ticks: 1, cmdline: "com.insecureshop" }],
     pid_after: [{ pid: 123, boot_id: "boot", start_ticks: 1, cmdline: "com.insecureshop" }],
     hook_status: "installed",
@@ -113,6 +117,16 @@ export function invocationFixture(probe, args, index = 0) {
     index: 1,
     timestamp: Date.parse("2026-12-29T00:00:05.000Z"),
     type: "hook_invocation",
-    payload: { method: probe.hook_targets[index].method, args },
+    payload: { method: probe.hook_targets[index].method, args, threadId: 123, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
+  };
+}
+
+export function sourceInvocationFixture(probe, canary = probe.canary_url, index = 1) {
+  return {
+    script_id: `script_${index}`,
+    index: 0,
+    timestamp: Date.parse("2026-12-29T00:00:04.000Z"),
+    type: "hook_invocation",
+    payload: { method: probe.hook_targets[index].method, args: ["url"], retval: canary, threadId: 123, backtrace: ["at com.insecureshop.WebViewActivity.onCreate(WebViewActivity.kt:45)"] },
   };
 }

@@ -53,6 +53,7 @@ export function validateSchema(value, schema, options = {}, path = "$", root = s
     }
     const properties = schema.properties || {};
     for (const [name, child] of Object.entries(value)) {
+      if (child === undefined) continue;
       if (properties[name]) {
         errors.push(...validateSchema(child, properties[name], options, `${path}.${name}`, root));
       } else if (schema.additionalProperties === false) {

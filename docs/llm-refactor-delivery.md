@@ -91,4 +91,4 @@
 
 ## 11. Git commit
 
-**新 commit 创建：BLOCKED。** 基线 HEAD 为 `4ec9938669424b81c425aa83835fad4b68c71af1`。本次改造已完成并 staged，但 `.git/index.lock` 写入被沙箱拒绝，提权请求又被审批策略拒绝，因此没有新的交付 commit hash。需要在可写 `.git` 的环境执行 `git commit -m "refactor: move appsec planning and findings to LLM"`。
+**实际 Git 历史：** LLM 架构改造已提交为 `9e8b8cee3aa2b087836c87c957bc8ab0c4f7ad7e`（`refactor: move appsec planning and findings to LLM`），后续 Global Review 修复已提交并推送为 `2ab610442901dce4f146039c5cb8296f75f39d6f`。本文件中的 36 项测试记录对应该阶段；最新补充修复的测试与 Git 状态见 `docs/global-review-supplemental-fixes.md`。

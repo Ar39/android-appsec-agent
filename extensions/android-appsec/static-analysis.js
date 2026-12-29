@@ -1,9 +1,15 @@
+import { analyzeClientRegistrations } from "./webview-client.js";
 import { classifySslControlFlow } from "./ssl-control-flow.js";
 const API_TARGETS = [
   { key: "loadUrl", className: "android.webkit.WebView", method: "loadUrl" },
   { key: "postUrl", className: "android.webkit.WebView", method: "postUrl" },
   { key: "loadDataWithBaseURL", className: "android.webkit.WebView", method: "loadDataWithBaseURL" },
   { key: "evaluateJavascript", className: "android.webkit.WebView", method: "evaluateJavascript" },
+  { key: "intentGetData", className: "android.content.Intent", method: "getData" },
+  { key: "intentGetDataString", className: "android.content.Intent", method: "getDataString" },
+  { key: "intentGetStringExtra", className: "android.content.Intent", method: "getStringExtra" },
+  { key: "bundleGetString", className: "android.os.Bundle", method: "getString" },
+  { key: "uriGetQueryParameter", className: "android.net.Uri", method: "getQueryParameter" },
   { key: "addJavascriptInterface", className: "android.webkit.WebView", method: "addJavascriptInterface" },
   { key: "setWebViewClient", className: "android.webkit.WebView", method: "setWebViewClient" },
   { key: "setWebChromeClient", className: "android.webkit.WebView", method: "setWebChromeClient" },
@@ -108,7 +114,7 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
 
   const callGraphEntries = [];
   const loadMethods = methods.filter((method) => method.reference_key === "loadUrl").slice(0, 6);
-  const disassemblyMethods = methods.filter((method) => ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript"].includes(method.reference_key)).slice(0, 12);
+  const disassemblyMethods = methods.filter((method) => ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript", "setWebViewClient"].includes(method.reference_key)).slice(0, 12);
   for (const method of disassemblyMethods) {
     const disassembly = await bridge.call("asc", "apk_disassemble_method", {
       analysis_id: analysisId,
@@ -119,6 +125,8 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
     method.disassembly_artifact = disassembly.artifact_path;
     if (disassembly.is_error) {
       method.disassembly_error = disassembly.error || textOf(disassembly.raw);
+    } else if (method.reference_key === "setWebViewClient") {
+      method.client_registrations = analyzeClientRegistrations(disassembly.data.instructions);
     } else if (["sslProceed", "sslCancel"].includes(method.reference_key)) {
       method.disassembly_excerpt = JSON.stringify(disassembly.data).slice(0, 12000);
       method.ssl_control_flow = classifySslControlFlow({ instructions: disassembly.data.instructions });

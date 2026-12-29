@@ -91,3 +91,10 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - URL Probe facts 增加 `url_evidence_states`：`URL_LOAD_OBSERVED`、`UNTRUSTED_URL_SOURCE_IDENTIFIED`、`URL_SOURCE_TO_LOAD_CONFIRMED`、`CANARY_MATCHED`、`ATTACK_PATH_UNCONFIRMED`。
 - `evidence/mcp-compatibility.json` 保存真实注册工具、解析后的必需工具和 missing_tools；`runs/pi-production-mcp-compatibility.json` 是 Production 初始化诊断，不是 Harness 结果。
 - Session/Trigger 成功结果增加 `component/test_triggerable/triggered/trigger_evidence`；只有真实 `am start` 的 `Status: ok` 且无错误才设置 triggered=true。
+
+## Source→Sink 与 MCP 四维状态（补充修复）
+
+- `source_sink_correlation` 仅在同 run/device/process/thread、Source 先于 Sink、Source/Sink 参数精确等于同一唯一 Canary、共同业务调用帧及 ASC 静态调用位置都成立时为 CONFIRMED。字段包含 run_id/device_id/target_process/invocation_id/source_event_id/sink_event_id/canary_id/argument_sha256/call_chain。两个独立 Hook 命中不能拼接。
+- `ssl_control_flow` 增加 basic_blocks、paths、分支目标、all_terminal_paths_reach_sink 和 unresolved_helper_calls；只有完整路径可解析时才分类。
+- `client_registrations` 使用 new-instance、构造和 setWebViewClient 的寄存器关联验证精确 client 类；动态证据使用 registered_client_class。
+- MCP 诊断拆为 configured/registered/resolved/available，configuration_sources、reasons、suggestions 和 actual_call_status；available 不代表真实调用成功。

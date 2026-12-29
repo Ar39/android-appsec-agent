@@ -7,7 +7,7 @@ import { ArtifactStore } from "../extensions/android-appsec/artifacts.js";
 import { materializeProbePlan, manifestReachability } from "../extensions/android-appsec/planning.js";
 import { strictCanaryValidation, validateEvidence } from "../extensions/android-appsec/validation.js";
 import { messagesFrom, verifyTemplate } from "../extensions/android-appsec/dynamic.js";
-import { plannerOutputFixture, staticFixture, manifestFixture, resultFixture, invocationFixture } from "./fixtures.js";
+import { plannerOutputFixture, staticFixture, manifestFixture, resultFixture, invocationFixture, sourceInvocationFixture } from "./fixtures.js";
 
 function planFixture() {
   return materializeProbePlan(plannerOutputFixture(), {
@@ -160,7 +160,7 @@ test("Intent URL source can be confirmed only with exact Canary and source evide
   const plan = materializeProbePlan(output, { runId: "run_unit", targetApk: "/tmp", packageName: "com.insecureshop", staticResult: staticFixture() });
   const probe = plan.probes[0];
   const hit = invocationFixture(probe, [probe.canary_url]);
-  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit])], packageName: "com.insecureshop" });
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit, sourceInvocationFixture(probe)])], packageName: "com.insecureshop" });
   assert.ok(validation.probes[0].facts.url_evidence_states.includes("UNTRUSTED_URL_SOURCE_IDENTIFIED"));
   assert.ok(validation.probes[0].facts.url_evidence_states.includes("URL_SOURCE_TO_LOAD_CONFIRMED"));
   assert.ok(validation.probes[0].facts.url_evidence_states.includes("CANARY_MATCHED"));

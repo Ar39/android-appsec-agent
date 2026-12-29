@@ -57,7 +57,7 @@ function sanitizeFindings(modelOutput, plan, validation) {
     const urlCandidate = /url/i.test(candidate.vulnerability_type);
     if (status === "VULNERABLE" && urlCandidate) {
       const matchedIds = canaryValidations.flatMap((item) => item.canary.matched_hit_ids || []);
-      const sourceToLoadConfirmed = related.some((probe) => (probe.facts?.url_evidence_states || []).includes("URL_SOURCE_TO_LOAD_CONFIRMED"));
+      const sourceToLoadConfirmed = related.some((probe) => probe.source_sink_correlation?.status === "CONFIRMED");
       if (!sourceToLoadConfirmed || !matchedIds.length || !dynamicEvidence.some((evidence) => matchedIds.includes(evidence.evidence_id))) {
         status = "INCONCLUSIVE";
         downgrades.push("URL conclusion requires untrusted source evidence, source-to-load association and a cited strict unique Canary match");
@@ -73,11 +73,12 @@ function sanitizeFindings(modelOutput, plan, validation) {
     }
     if (status === "VULNERABLE" && /ssl/i.test(candidate.vulnerability_type)) {
       const proceedEvidence = staticEvidence.some((evidence) => evidence.method_level_proceed_verified);
-      const unconditionalProceed = staticEvidence.some((evidence) => evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED");
-      const registrationEvidence = [...staticEvidence, ...dynamicEvidence].some((evidence) => /setWebViewClient/i.test(evidence.summary));
+      const unconditionalProceed = staticEvidence.some((evidence) => evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED" && !(evidence.ssl_control_flow.unresolved_helper_calls || []).length);
+      const registrationEvidence = staticEvidence.some((evidence) => (evidence.client_registrations || []).some((registration) => registration.verified && registration.client_class === candidate.affected_component)) ||
+        dynamicEvidence.some((evidence) => evidence.registered_client_class === candidate.affected_component);
       if (!proceedEvidence || !unconditionalProceed || !registrationEvidence) {
         status = "INCONCLUSIVE";
-        downgrades.push("SSL conclusion requires unconditional method-level proceed control flow and client registration evidence");
+        downgrades.push("SSL conclusion requires resolved unconditional proceed control flow and exact client-class registration evidence");
       }
     }
     if (status === "NOT_VULNERABLE" && (!counterEvidence.length || !finding.coverage_conditions.length || !validation.coverage_complete)) {

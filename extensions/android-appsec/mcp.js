@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 export class McpCallError extends Error {
   constructor(tool, raw) {
     const text = raw?.content?.map((item) => item.text || "").join("\n") || "MCP tool failed";
@@ -39,10 +42,9 @@ export function canonicalMcpToolName(server, tool, alias) {
 export function resolveMcpToolName(server, tool, availableTools) {
   const names = toolNames(availableTools);
   const aliases = SERVER_ALIASES[server] || [];
-  for (const alias of aliases) {
-    const candidate = canonicalMcpToolName(server, tool, alias);
-    if (names.includes(candidate)) return candidate;
-  }
+  const exactMatches = aliases.map((alias) => canonicalMcpToolName(server, tool, alias)).filter((candidate) => names.includes(candidate));
+  if (exactMatches.length > 1) throw new Error(`Ambiguous MCP registration for ${server}.${tool}: ${exactMatches.join(",")}`);
+  if (exactMatches.length === 1) return exactMatches[0];
   const suffixMatches = names.filter((name) => name.endsWith(`__${tool}`));
   const serverHint = server === "asc" ? "asc" : "frida";
   const matches = suffixMatches.filter((name) => name.includes(serverHint));
@@ -51,28 +53,101 @@ export function resolveMcpToolName(server, tool, availableTools) {
   throw new Error(`MCP tool is not registered in this Pi session: ${server}.${tool}; candidates=${aliases.map((alias) => canonicalMcpToolName(server, tool, alias)).join(",")}`);
 }
 
-export function diagnoseMcpCompatibility(availableTools) {
+export function readMcpConfiguration(projectRoot, homeDir = os.homedir()) {
+  const errors = [];
+  const read = (filePath) => {
+    if (!fs.existsSync(filePath)) return {};
+    try {
+      const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      return parsed.mcpServers || {};
+    } catch (error) {
+      errors.push(`${filePath}: ${error.message}`);
+      return {};
+    }
+  };
+  const userPath = path.join(homeDir, ".pi", "agent", "mcp.json");
+  const projectPath = path.join(projectRoot, ".pi", "mcp.json");
+  const user = read(userPath);
+  const project = read(projectPath);
+  const servers = {};
+  for (const [name, config] of Object.entries(user)) {
+    if (config && typeof config === "object" && config.enabled !== false && (config.command || config.url)) {
+      servers[name] = { source: userPath, config };
+    }
+  }
+  for (const [name, config] of Object.entries(project)) {
+    if (!config || typeof config !== "object") {
+      errors.push(`${projectPath}: ${name} is not an object`);
+      continue;
+    }
+    if (config.enabled === false) {
+      delete servers[name];
+      continue;
+    }
+    const merged = { ...(servers[name]?.config || {}), ...config };
+    if (merged.command || merged.url) servers[name] = { source: projectPath, config: merged };
+    else errors.push(`${projectPath}: ${name} has no command or URL after configuration merge`);
+  }
+  return { servers, errors, sources: { user: userPath, project: projectPath } };
+}
+
+export function diagnoseMcpCompatibility(availableTools, configuration = null) {
   const names = toolNames(availableTools);
-  const result = { configured: { asc: true, frida: true }, asc: {}, frida: {}, compatibility: { status: "PASS", missing_tools: [] } };
+  const result = { asc: {}, frida: {}, compatibility: { status: "PASS", missing_tools: [], reasons: [], suggestions: [] } };
   for (const server of ["asc", "frida"]) {
+    const aliases = SERVER_ALIASES[server];
+    const configuredEntries = configuration ? aliases.filter((alias) => configuration.servers[alias]) : [];
+    const configured = configuration ? configuredEntries.length > 0 : null;
     const resolved = {};
     const missing = [];
     for (const tool of REQUIRED_TOOLS[server]) {
       try { resolved[tool] = resolveMcpToolName(server, tool, names); }
-      catch { missing.push(tool); }
+      catch (error) { missing.push({ tool, reason: error.message }); }
     }
+    const registered = Object.keys(resolved).length > 0;
+    const resolvedAll = registered && missing.length === 0;
+    const available = configured === true && resolvedAll;
     const hint = server === "asc" ? "asc" : "frida";
+    const reasons = [];
+    const suggestions = [];
+    if (configured === null) reasons.push("No MCP configuration evidence was provided");
+    if (configured === false) reasons.push(`No enabled ${aliases.join("/")} server exists in user/project mcp.json`);
+    if (!registered) reasons.push("Pi has not registered any matching tools; check server startup and pending namespace failures");
+    if (missing.length) reasons.push(`Unresolved required tools: ${missing.map((item) => item.tool).join(", ")}`);
+    if (configured !== true) suggestions.push(`Add and enable a valid ${aliases[0]} MCP configuration`);
+    if (!registered) suggestions.push("Check MCP process startup, Pi logs and pending namespace errors");
+    if (missing.length) suggestions.push("Verify server version/capabilities and required tool registration");
     result[server] = {
-      configured: true,
-      registered: Object.keys(resolved).length > 0,
+      configured,
+      configuration_sources: configuredEntries.map((alias) => configuration.servers[alias].source),
+      registered,
+      resolved: resolvedAll,
+      available,
       available_tools: names.filter((name) => name.startsWith("mcp__") && name.includes(hint)),
       resolved_required_tools: resolved,
       missing_tools: missing,
+      reasons,
+      suggestions,
+      actual_call_status: "NOT_ATTEMPTED",
     };
-    result.compatibility.missing_tools.push(...missing.map((tool) => `${server}.${tool}`));
+    result.compatibility.missing_tools.push(...missing.map((item) => `${server}.${item.tool}`));
+    if (configured !== true) result.compatibility.missing_tools.push(`${server}.configuration`);
+    result.compatibility.reasons.push(...reasons.map((reason) => `${server}: ${reason}`));
+    result.compatibility.suggestions.push(...suggestions.map((suggestion) => `${server}: ${suggestion}`));
   }
-  if (result.compatibility.missing_tools.length) result.compatibility.status = "BLOCKED";
+  if (!result.asc.available || !result.frida.available) result.compatibility.status = "BLOCKED";
   return result;
+}
+
+export function assertMcpCompatibility(availableTools, configuration = null) {
+  const diagnostic = diagnoseMcpCompatibility(availableTools, configuration);
+  if (diagnostic.compatibility.status === "BLOCKED") {
+    const error = new Error(`MCP compatibility BLOCKED: ${[...diagnostic.compatibility.missing_tools, ...diagnostic.compatibility.reasons].join("; ")}`);
+    error.code = "MCP_COMPATIBILITY_BLOCKED";
+    error.details = diagnostic;
+    throw error;
+  }
+  return diagnostic;
 }
 
 export async function waitForMcpNamespaces(pi, signal, timeoutMs = 60_000) {
@@ -96,17 +171,6 @@ export async function waitForMcpNamespaces(pi, signal, timeoutMs = 60_000) {
   }
 }
 
-export function assertMcpCompatibility(availableTools) {
-  const diagnostic = diagnoseMcpCompatibility(availableTools);
-  if (diagnostic.compatibility.status === "BLOCKED") {
-    const error = new Error(`MCP compatibility BLOCKED: ${diagnostic.compatibility.missing_tools.join(", ")}`);
-    error.code = "MCP_COMPATIBILITY_BLOCKED";
-    error.details = diagnostic;
-    throw error;
-  }
-  return diagnostic;
-}
-
 const FORBIDDEN_SHORT_TOOLS = new Set(["execute_script", "mobile_action", "drive_coverage", "adb_shell", "write_memory", "inject_library"]);
 export function isForbiddenMcpTool(toolName) {
   return [...FORBIDDEN_SHORT_TOOLS].some((tool) => toolName.endsWith(`__${tool}`));
@@ -125,8 +189,8 @@ export class McpBridge {
     return resolveMcpToolName(server, tool, this.availableTools);
   }
 
-  compatibility() {
-    return diagnoseMcpCompatibility(this.availableTools);
+  compatibility(configuration = null) {
+    return diagnoseMcpCompatibility(this.availableTools, configuration || readMcpConfiguration(this.ctx.cwd));
   }
 
   async call(server, tool, args, artifactPath, options = {}) {

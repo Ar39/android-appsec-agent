@@ -41,12 +41,18 @@ export async function runExecutorFixture(pi, ctx) {
     const webView2Activity = "com.insecureshop.WebView2Activity";
     const customClient = "com.insecureshop.util.CustomWebViewClient";
     const candidates = [
-      { finding_candidate_id: "candidate_url", vulnerability_type: "executor_url_observation", affected_component: webViewActivity, entry_component: webViewActivity, external_attack_claimed: true, source: "DeepLink url", sink: "loadUrl", attack_path: "fixture only", preconditions: [], static_evidence_refs: [ref("loadUrl", webViewActivity)], manifest_reachability: "PUBLIC" },
-      { finding_candidate_id: "candidate_url2", vulnerability_type: "executor_url_observation", affected_component: webView2Activity, entry_component: webView2Activity, external_attack_claimed: true, source: "Intent url extra", sink: "loadUrl", attack_path: "fixture only", preconditions: [], static_evidence_refs: [ref("loadUrl", webView2Activity)], manifest_reachability: "PUBLIC" },
+      { finding_candidate_id: "candidate_url", vulnerability_type: "executor_url_observation", affected_component: webViewActivity, entry_component: webViewActivity, external_attack_claimed: true, source: "DeepLink url", sink: "loadUrl", attack_path: "fixture only", preconditions: [], static_evidence_refs: [ref("loadUrl", webViewActivity), ref("uriGetQueryParameter", webViewActivity)], manifest_reachability: "PUBLIC" },
+      { finding_candidate_id: "candidate_url2", vulnerability_type: "executor_url_observation", affected_component: webView2Activity, entry_component: webView2Activity, external_attack_claimed: true, source: "Intent url extra", sink: "loadUrl", attack_path: "fixture only", preconditions: [], static_evidence_refs: [ref("loadUrl", webView2Activity), ref("bundleGetString", webView2Activity)], manifest_reachability: "PUBLIC" },
       { finding_candidate_id: "candidate_ssl", vulnerability_type: "executor_ssl_observation", affected_component: customClient, entry_component: webViewActivity, external_attack_claimed: true, source: "invalid TLS URL", sink: "SSL callback", attack_path: "fixture only", preconditions: [], static_evidence_refs: [ref("sslProceed", customClient), ref("setWebViewClient", webViewActivity)], manifest_reachability: "PUBLIC" },
     ];
     const probeBase = (candidateId, templateId, staticRef, trigger, canaryProfile) => ({
-      finding_candidate_id: candidateId, attack_surface: "executor fixture", source: "fixture input", sink: "fixture observation", attack_path: "fixture only", preconditions: [], static_evidence_refs: [staticRef],
+      finding_candidate_id: candidateId, attack_surface: "executor fixture", source: "fixture input", sink: "fixture observation", attack_path: "fixture only", preconditions: [], static_evidence_refs: templateId === "H03_URL_LOAD" ? [staticRef, ref(candidateId === "candidate_url" ? "uriGetQueryParameter" : "bundleGetString", candidateId === "candidate_url" ? webViewActivity : webView2Activity)] : [staticRef],
+      sink_static_evidence_refs: templateId === "H03_URL_LOAD" ? [staticRef] : undefined,
+      source_observation: templateId === "H03_URL_LOAD" ? {
+        template_id: "H04_URL_SOURCE",
+        template_parameters: { methods: [candidateId === "candidate_url" ? "android.net.Uri.getQueryParameter(java.lang.String)" : "android.os.Bundle.getString(java.lang.String)"] },
+        static_evidence_refs: [ref(candidateId === "candidate_url" ? "uriGetQueryParameter" : "bundleGetString", candidateId === "candidate_url" ? webViewActivity : webView2Activity)],
+      } : undefined,
       template_id: templateId, template_parameters: templateId === "H05_SSL_ERROR" ? { methods: ["android.webkit.SslErrorHandler.proceed()"], static_method_refs: [staticRef] } : { methods: ["android.webkit.WebView.loadUrl(java.lang.String)"] },
       canary_profile: canaryProfile, trigger, expected_evidence: ["structured hook_invocation"], success_criteria: ["objective evidence validation"], coverage_limitations: ["fixture path only"],
     });

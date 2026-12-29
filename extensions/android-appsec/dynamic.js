@@ -170,6 +170,8 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
       const installation = {
         template_id: hook.template_id,
         method: hook.method,
+        event_role: hook.event_role || "sink",
+        evidence_role: hook.evidence_role,
         required: hook.required,
         status: installed.is_error || !active ? "failed" : "installed",
         hook_id: recursiveValue(installed.data, "hook_id") || null,
@@ -258,6 +260,7 @@ async function executeProbe({ bridge, sessionRunner, store, lease, serial, packa
     session_id: lease.session_id,
     frida_session_id: fridaSessionId || null,
     frida_pid: fridaPid || null,
+    device_id: serial,
     pid_before: before.processes || [],
     pid_after: after.processes || [],
     hook_status: hookStatus,

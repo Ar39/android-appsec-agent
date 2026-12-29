@@ -49,9 +49,10 @@
         {"method": "android.content.Intent.getData()", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
         {"method": "android.content.Intent.getDataString()", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
         {"method": "android.content.Intent.getStringExtra(java.lang.String)", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"},
-        {"method": "android.net.Uri.getQueryParameter(java.lang.String)", "evidence_role": "uri_source", "device_verification": "UNVERIFIED"}
+        {"method": "android.net.Uri.getQueryParameter(java.lang.String)", "evidence_role": "uri_source", "device_verification": "UNVERIFIED"},
+        {"method": "android.os.Bundle.getString(java.lang.String)", "evidence_role": "intent_source", "device_verification": "UNVERIFIED"}
       ],
-      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 4}}},
+      "parameters": {"type": "object", "properties": {"methods": {"type": "array", "minItems": 1, "maxItems": 5}}},
       "capture": {"log_args": true, "log_retval": true, "log_backtrace": true},
       "evidence_type": "frida_hook_invocation", "execution_mode": "frida_mcp_hook_method",
       "safety_constraints": ["read_only", "source_observation_must_be_correlated_with_sink", "do_not_inject_intents_outside_plan"],

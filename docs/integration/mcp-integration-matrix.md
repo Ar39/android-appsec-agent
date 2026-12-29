@@ -38,3 +38,9 @@ APK/DEX/Manifest/反编译/引用查询全部由 ASC 负责；Attach、Java Hook
 - Production 诊断 `runs/pi-production-mcp-compatibility.json`：PASS；ASC 25、Frida 71 个实际工具注册，必需工具缺失为 0，hook_method 解析为 `mcp__frida_mobile_mcp__hook_method`。
 - 单测同时覆盖 `mcp__frida__*`、`mcp__frida_mobile_mcp__*`、ASC 别名、缺工具和危险工具别名绕过。
 - Production 自然语言/实际 MCP 调用仍因 provider DNS 失败 BLOCKED；Harness 的真实 ASC/Frida 调用不替代 Production 调用验收。
+
+## configured/registered/resolved/available 补充修复
+
+`mcp.js` 直接读取用户和项目 `mcp.json` 并合并配置，不再硬编码 configured。`available` 仅在有效配置、真实注册和必需工具解析都成立时为 true；`actual_call_status` 默认 NOT_ATTEMPTED。多个 Frida 别名候选会明确报 Ambiguous，不再静默选择。
+
+Production 最新诊断 `runs/pi-production-mcp-compatibility.json`：ASC/Frida 四个状态均为 true，配置来源真实记录，但模型调用仍因 `ENOTFOUND gz3.nbotu.com` BLOCKED，不能写成自然语言调用成功。

@@ -7,7 +7,7 @@
 | H01_WEBVIEW_CONFIGURATION | JS/file/content/MixedContent setters | IMPLEMENTED | 历史 run 验证部分 Hook 安装；未据此声称运行时配置命中 |
 | H02_JAVASCRIPT_BRIDGE | addJavascriptInterface、ASC Bridge 方法 | IMPLEMENTED | UNVERIFIED |
 | H03_URL_LOAD | loadUrl/postUrl/loadDataWithBaseURL | IMPLEMENTED | loadUrl invocation 已验证；其余 UNVERIFIED |
-| H04_URL_SOURCE | Intent data/string extras、Uri query | IMPLEMENTED | UNVERIFIED |
+| H04_URL_SOURCE | Intent/Bundle data/string extras、Uri query | IMPLEMENTED | Uri/Bundle Source invocation 已在真实 run 验证 |
 | H05_SSL_ERROR | SSL callback、proceed/cancel | IMPLEMENTED | 历史 callback invocation、proceed 安装；当前 fixture SSL 未到达 |
 | H06_WEBVIEW_CLIENT | WebViewClient/WebChromeClient 注册与回调 | IMPLEMENTED | setWebViewClient invocation 已验证；其余 UNVERIFIED |
 | H07_FILE_ACCESS | file/content URL 与相关 setters | IMPLEMENTED | loadUrl/部分配置安装历史验证；文件利用未验证 |
@@ -16,3 +16,5 @@
 当前真实 Executor fixture：`runs/run_20261229T055046Z_c7102453/`。H03 在 probe_001 完整 Canary MATCHED，probe_002 为 MISMATCHED；H05 probe_003 没有 invocation，未标记为运行时覆盖。安装成功与 invocation 在 Validator 中分开。
 
 未列入模板固定方法或未经 static_method_refs 解析的目标会被拒绝。没有原生文件读取、任意 JS 注入、SSL bypass 或行为修改模板。
+
+补充验证：`run_20261229T093459Z_798aaf2e` 中 H04 Uri Source 与 H03 loadUrl 共同形成 CONFIRMED Source→Sink 关联；Bundle Source 虽命中，但 Sink 参数规范化，未确认关联。H04 新增 `android.os.Bundle.getString` 仅用于真实来源观测，仍为只读。
