@@ -19,7 +19,7 @@ function parseJson(text) {
   }
 }
 
-export async function requestModelJson({ ctx, store, signal, purpose, systemPrompt, input, artifactPath, maxTokens = 6000 }) {
+export async function requestModelJson({ ctx, store, signal, purpose, systemPrompt, input, artifactPath, maxTokens = 24000 }) {
   if (!ctx.model || !ctx.modelRegistry?.complete) {
     throw new ModelCallError("Pi has no active model/modelRegistry; LLM analysis cannot run", "MODEL_UNAVAILABLE");
   }
@@ -27,7 +27,7 @@ export async function requestModelJson({ ctx, store, signal, purpose, systemProm
   const abort = () => controller.abort(signal?.reason);
   if (signal?.aborted) abort();
   signal?.addEventListener("abort", abort, { once: true });
-  const timeout = setTimeout(() => controller.abort(new Error("model request timeout")), 120_000);
+  const timeout = setTimeout(() => controller.abort(new Error("model request timeout")), 600_000);
   const startedAt = new Date().toISOString();
   store.updateJson("manifest.json", { tools: { ...store.readJson("manifest.json").tools, model: { provider: ctx.model.provider, id: ctx.model.id, status: "calling", purpose } } });
   store.log("model_call_start", { purpose, artifact_path: artifactPath, model: ctx.model.id, provider: ctx.model.provider });

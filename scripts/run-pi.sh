@@ -32,7 +32,7 @@ trap 'on_signal 129' HUP
 trap 'on_signal 130' INT
 trap 'on_signal 143' TERM
 
-for file in models.json auth.json settings.json; do
+for file in models.json auth.json settings.json mcp.json; do
   if [[ -f "$HOME/.pi/agent/$file" ]]; then
     cp "$HOME/.pi/agent/$file" "$AGENT_DIR/$file"
   fi

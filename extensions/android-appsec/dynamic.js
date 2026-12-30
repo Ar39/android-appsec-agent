@@ -1,4 +1,5 @@
 import { fixedTemplateMethods, getHookTemplate } from "./template-registry.js";
+import { mcpResultText } from "./mcp.js";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function unwrap(data) { return data?.result || data; }
@@ -25,7 +26,7 @@ function messagesFrom(data) {
   return [];
 }
 function valueIsObject(value) { return value && typeof value === "object"; }
-function errorText(raw) { return raw?.content?.map((item) => item.text || "").join("\n") || "Frida tool failed"; }
+function errorText(raw) { return mcpResultText(raw) || "Frida tool failed"; }
 
 function verifyTemplate(hook) {
   const template = getHookTemplate(hook.template_id);

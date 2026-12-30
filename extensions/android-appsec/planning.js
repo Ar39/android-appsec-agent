@@ -115,8 +115,13 @@ function expandCanary(value, canaryUrl) {
     .replaceAll("{{CANARY_URL}}", canaryUrl || "");
 }
 
-function materializeTrigger(rawTrigger, canaryUrl, manifest, packageName) {
+function materializeTrigger(rawTrigger, canaryUrl, manifest, packageName, fallbackActivity) {
   const trigger = JSON.parse(JSON.stringify(rawTrigger));
+  // The schema allows intent/deeplink triggers without an explicit activity;
+  // resolve it from the candidate entry component or the unique declaring component.
+  if (!trigger.activity && trigger.type !== "activity" && fallbackActivity) {
+    trigger.activity = fallbackActivity;
+  }
   if (trigger.activity && !(trigger.activity === packageName || trigger.activity.startsWith(packageName + "."))) {
     throw new Error(`Trigger activity is outside target package: ${trigger.activity}`);
   }
@@ -134,9 +139,16 @@ function materializeTrigger(rawTrigger, canaryUrl, manifest, packageName) {
     if (trigger.data_uri) trigger.data_uri = expandCanary(trigger.data_uri, canaryUrl);
   }
   if (trigger.type === "intent") {
-    const component = componentFor(manifest, trigger.activity);
+    let component = componentFor(manifest, trigger.activity);
+    if (!component || !(component.intent_actions || []).includes(trigger.action)) {
+      const declaring = (manifest.components || []).filter((entry) => entry.kind === "activity" && (entry.intent_actions || []).includes(trigger.action));
+      if (declaring.length === 1) {
+        component = declaring[0];
+        trigger.activity = component.name;
+      }
+    }
     const declaredActions = component?.intent_actions || [];
-    if (!declaredActions.includes(trigger.action)) throw new Error(`Intent action is not declared by ${trigger.activity}`);
+    if (!declaredActions.includes(trigger.action)) throw new Error(`Intent action is not declared by ${trigger.activity || "any target activity"}`);
     trigger.allowed_actions = [trigger.action];
     const extras = trigger.string_extras || {};
     if (Object.keys(extras).some((key) => key !== "url")) throw new Error("V1 only permits the url string extra");
@@ -151,7 +163,12 @@ function materializeTrigger(rawTrigger, canaryUrl, manifest, packageName) {
 
 function materializeHooks(probe, staticMethods) {
   const template = getHookTemplate(probe.template_id);
-  const parameters = probe.template_parameters || {};
+  const parameters = JSON.parse(JSON.stringify(probe.template_parameters || {}));
+  // Template placeholders such as {{static_class}}.{{static_method}} are
+  // represented by static_method_refs; strip them before validating limits.
+  if (Array.isArray(parameters.methods)) {
+    parameters.methods = [...new Set(parameters.methods.filter((method) => !String(method).includes("{{")))];
+  }
   validateTemplateParameters(template, parameters);
   const selected = parameters.methods || [];
   const allowed = fixedTemplateMethods(template);
@@ -258,8 +275,14 @@ export function materializeProbePlan(modelOutput, context) {
     }
     const probeId = supplementalRound ? `probe_s${supplementalRound}_${String(index + 1).padStart(3, "0")}` : `probe_${String(index + 1).padStart(3, "0")}`;
     const canary = newCanary(runId, probeId, probe.canary_profile);
-    const trigger = materializeTrigger(probe.trigger, canary.canary_url, staticResult.manifest, packageName);
-    const sourceObservation = materializeSourceObservation(probe, staticMethods);
+    const trigger = materializeTrigger(probe.trigger, canary.canary_url, staticResult.manifest, packageName, candidate.entry_component);
+    let sourceObservation;
+    if (probe.template_id === "H03_URL_LOAD") {
+      sourceObservation = materializeSourceObservation(probe, staticMethods);
+    } else {
+      if (probe.source_observation) warnings.push(`${probeId}: source_observation is only supported for H03_URL_LOAD and was ignored`);
+      sourceObservation = { hooks: [], observation: null };
+    }
     const targetClass = trigger.activity || candidate.entry_component;
     const reachability = analyzeManifestReachability(staticResult.manifest, targetClass);
     const triggerability = reachability.test_triggerable === false ? { test_triggerable: false, trigger_evidence: [], limitations: reachability.limitations } : assessTestTriggerability(reachability);

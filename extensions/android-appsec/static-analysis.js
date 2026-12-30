@@ -1,4 +1,5 @@
 import { analyzeClientRegistrations } from "./webview-client.js";
+import { mcpResultText } from "./mcp.js";
 import { classifySslControlFlow } from "./ssl-control-flow.js";
 const API_TARGETS = [
   { key: "loadUrl", className: "android.webkit.WebView", method: "loadUrl" },
@@ -25,7 +26,7 @@ const API_TARGETS = [
 ];
 
 const dotted = (name) => name?.replace(/^L/, "").replace(/;$/, "").replaceAll("/", ".");
-const textOf = (raw) => raw?.content?.map((item) => item.text || "").join("\n") || "";
+const textOf = (raw) => mcpResultText(raw);
 
 export async function runStaticAnalysis(bridge, store, analysisId) {
   const manifest = await bridge.call("asc", "apk_get_manifest", {

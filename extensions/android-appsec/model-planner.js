@@ -1,5 +1,8 @@
 import { requestModelJson } from "./model-client.js";
 import { materializeProbePlan } from "./planning.js";
+import { loadSchemaRegistry } from "./schema.js";
+
+const schemas = loadSchemaRegistry();
 
 function methodExcerpt(source, methodName, maxLength) {
   if (!source) return "";
@@ -56,7 +59,7 @@ export function staticInputForModel(staticResult, manifest) {
 }
 
 function plannerPrompt(skill) {
-  return `${skill}\n\n你是 Pi Planner。阅读 ASC 真实证据，识别 Source、处理/安全约束、Sink、组件可达性、攻击前提和可能攻击路径。你不能仅凭 API 名称或字符串决定漏洞。候选可以包括风险线索，但必须说明还缺什么。你只能提出用于补证的 Probe，不执行命令，不生成 Frida 脚本。\n\n严格输出符合 planner-output.schema.json 的单个 JSON 对象，不要 Markdown。static_evidence_refs 只能使用输入 method_id。entry_component 是攻击入口 Activity/组件，affected_component 是 Sink 或漏洞类；external_attack_claimed 表示是否声称外部攻击者可达。Manifest 可达性由代码复核。\n\ntemplate_id 只能选择输入注册表中的 H01-H08；template_parameters.methods 只能选模板固定方法，static_method_refs 只能用于允许参数化的模板。没有明确目的不要 Probe，不要盲装所有 Hook。trigger 只能是 activity/deeplink/intent，必须符合 Manifest；DeepLink 嵌套 Canary 使用 {{CANARY_URL_ENCODED}}，Intent url extra 使用 {{CANARY_URL}}。canary_profile 只能是 NONE、WEB、SSL_SELF_SIGNED。代码会生成唯一 Canary，不能由你编造。\n\n候选与 Probe 都必须写清 source、sink、attack_path、preconditions 和 coverage_limitations。需要确认外部 URL 数据流时，必须提供 source_observation(H04_URL_SOURCE)、真实 source static_evidence_refs 和 sink_static_evidence_refs；Source/Sink 必须能定位到真实代码调用关系，否则只能观测，不能确认。非导出 Activity 的 ADB 触发不能证明外部可达。SSL 候选必须检查 onReceivedSslError 方法内 proceed/cancel 控制流和注册关系。\n\n输出 Schema 由代码严格执行：attack_surface、candidates、probes、uncovered_conditions 为顶层必填字段。`;
+  return `${skill}\n\n你是 Pi Planner。阅读 ASC 真实证据，识别 Source、处理/安全约束、Sink、组件可达性、攻击前提和可能攻击路径。你不能仅凭 API 名称或字符串决定漏洞。候选可以包括风险线索，但必须说明还缺什么。你只能提出用于补证的 Probe，不执行命令，不生成 Frida 脚本。\n\n严格输出符合 planner-output.schema.json 的单个 JSON 对象，不要 Markdown。static_evidence_refs 只能使用输入 method_id。entry_component 是攻击入口 Activity/组件，affected_component 是 Sink 或漏洞类；external_attack_claimed 表示是否声称外部攻击者可达。Manifest 可达性由代码复核。\n\ntemplate_id 只能选择输入注册表中的 H01-H08；template_parameters.methods 只能选模板固定方法，static_method_refs 只能用于允许参数化的模板。没有明确目的不要 Probe，不要盲装所有 Hook。trigger 只能是 activity/deeplink/intent，必须符合 Manifest；DeepLink 嵌套 Canary 使用 {{CANARY_URL_ENCODED}}，Intent url extra 使用 {{CANARY_URL}}。canary_profile 只能是 NONE、WEB、SSL_SELF_SIGNED。代码会生成唯一 Canary，不能由你编造。\n\n候选与 Probe 都必须写清 source、sink、attack_path、preconditions 和 coverage_limitations。需要确认外部 URL 数据流时，必须提供 source_observation(H04_URL_SOURCE)、真实 source static_evidence_refs 和 sink_static_evidence_refs；Source/Sink 必须能定位到真实代码调用关系，否则只能观测，不能确认。非导出 Activity 的 ADB 触发不能证明外部可达。SSL 候选必须检查 onReceivedSslError 方法内 proceed/cancel 控制流和注册关系。\n\n输出 Schema 由代码严格执行：attack_surface、candidates、probes、uncovered_conditions 为顶层必填字段。\n\n输出 Schema：${JSON.stringify(schemas["planner-output.schema.json"])}`;
 }
 
 export async function planWithModel({ ctx, store, signal, skill, templateDocument, staticResult, manifest, targetApk }) {
@@ -74,7 +77,7 @@ export async function planWithModel({ ctx, store, signal, skill, templateDocumen
     systemPrompt: plannerPrompt(skill),
     input,
     artifactPath: "plans/model_planner_round_0.json",
-    maxTokens: 4000,
+    maxTokens: 28000,
   });
   return materializeProbePlan(modelOutput, {
     runId: manifest.run_id,

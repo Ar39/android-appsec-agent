@@ -1,9 +1,51 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+function isCallToolResult(value) {
+  return Boolean(value) && typeof value === "object" && Array.isArray(value.content)
+    && (value.isError !== undefined || "structuredContent" in value);
+}
+
+// Pi wraps MCP tool execution as { toolCall, result }, and the MCP CallToolResult
+// may be nested again under result.structuredContent. Descend to the innermost
+// CallToolResult so callers can inspect content/structuredContent/isError reliably.
+export function mcpCallResult(raw) {
+  let current = raw;
+  for (let depth = 0; depth < 6; depth++) {
+    if (!current || typeof current !== "object") break;
+    if (current.result && typeof current.result === "object"
+      && (current.toolCall || isCallToolResult(current.result) || current.result.details)) {
+      current = current.result;
+      continue;
+    }
+    if (isCallToolResult(current) && isCallToolResult(current.structuredContent)) {
+      current = current.structuredContent;
+      continue;
+    }
+    break;
+  }
+  return current;
+}
+
+export function mcpResultError(raw) {
+  const result = mcpCallResult(raw);
+  return Boolean(result?.isError) || Boolean(raw?.isError);
+}
+
+export function mcpResultText(raw) {
+  const result = mcpCallResult(raw);
+  const fromResult = Array.isArray(result?.content)
+    ? result.content.map((item) => item?.text || "").filter(Boolean).join("\n")
+    : "";
+  if (fromResult) return fromResult;
+  return Array.isArray(raw?.content)
+    ? raw.content.map((item) => item?.text || "").filter(Boolean).join("\n")
+    : "";
+}
+
 export class McpCallError extends Error {
   constructor(tool, raw) {
-    const text = raw?.content?.map((item) => item.text || "").join("\n") || "MCP tool failed";
+    const text = mcpResultText(raw) || "MCP tool failed";
     super(`${tool}: ${text}`);
     this.tool = tool;
     this.raw = raw;
@@ -11,10 +53,18 @@ export class McpCallError extends Error {
 }
 
 export function structuredResult(raw) {
-  if (raw?.structuredContent !== undefined) return raw.structuredContent;
-  if (raw?.details?.structuredContent !== undefined) return raw.details.structuredContent;
-  if (raw?.details && Object.keys(raw.details).length) return raw.details;
-  const text = raw?.content?.find((item) => item.type === "text")?.text;
+  const result = mcpCallResult(raw);
+  if (!result || typeof result !== "object") return {};
+  if (result.structuredContent !== undefined) {
+    const structured = result.structuredContent;
+    if (isCallToolResult(structured)) return structuredResult(structured);
+    return structured;
+  }
+  if (result.details?.structuredContent !== undefined) return result.details.structuredContent;
+  if (result.details && Object.keys(result.details).length) return result.details;
+  const text = Array.isArray(result.content)
+    ? result.content.find((item) => item?.type === "text")?.text
+    : undefined;
   if (text) {
     try { return JSON.parse(text); } catch { return { text }; }
   }
@@ -205,11 +255,12 @@ export class McpBridge {
     this.store.log("mcp_call_start", { call_id: callId, tool: name, args });
     try {
       const raw = await this.ctx.executeTool(name, args, { signal: controller.signal });
+      const isError = mcpResultError(raw);
       const outputPath = artifactPath || `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}.json`;
-      this.store.writeJson(outputPath, { call_id: callId, tool: name, args, is_error: Boolean(raw?.isError), raw_result: raw }, name);
-      this.store.log("mcp_call_end", { call_id: callId, tool: name, is_error: Boolean(raw?.isError), artifact_path: outputPath });
-      if (raw?.isError && !options.allowError) throw new McpCallError(name, raw);
-      return { raw, data: structuredResult(raw), artifact_path: outputPath, is_error: Boolean(raw?.isError) };
+      this.store.writeJson(outputPath, { call_id: callId, tool: name, args, is_error: isError, raw_result: raw }, name);
+      this.store.log("mcp_call_end", { call_id: callId, tool: name, is_error: isError, artifact_path: outputPath });
+      if (isError && !options.allowError) throw new McpCallError(name, raw);
+      return { raw, data: structuredResult(raw), artifact_path: outputPath, is_error: isError };
     } catch (error) {
       this.store.log("mcp_call_exception", { call_id: callId, tool: name, error: String(error) });
       const exceptionPath = `${server === "asc" ? "static/asc/raw" : "runtime/frida"}/${callId}_exception.json`;

@@ -101,3 +101,28 @@ test("forbidden tools cannot bypass guards through aliases", () => {
   }
   assert.equal(isForbiddenMcpTool("mcp__frida__hook_method"), false);
 });
+
+test("structuredResult unwraps Pi toolCall/result and nested CallToolResult wrappers", async () => {
+  const { structuredResult, mcpResultError, mcpResultText } = await import("../extensions/android-appsec/mcp.js");
+  const payload = { analysis_id: "w9BNKOXTBrwW07HJuE24SDNY", capabilities: ["dex", "manifest"] };
+  const callToolResult = {
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    isError: false,
+    structuredContent: payload,
+  };
+  const wrapped = {
+    toolCall: { type: "toolCall", id: "call_1", name: "mcp__asc_mcp__load_artifact", arguments: {} },
+    result: {
+      content: [{ type: "text", text: JSON.stringify(payload) }],
+      details: { server: "asc-mcp", tool: "load_artifact" },
+      structuredContent: callToolResult,
+    },
+  };
+  assert.deepEqual(structuredResult(wrapped), payload);
+  assert.equal(mcpResultError(wrapped), false);
+  assert.match(mcpResultText(wrapped), /w9BNKOXTBrwW07HJuE24SDNY/);
+  assert.deepEqual(structuredResult(callToolResult), payload);
+  const failed = { toolCall: {}, result: { content: [{ type: "text", text: "boom" }], isError: true } };
+  assert.equal(mcpResultError(failed), true);
+  assert.equal(mcpResultText(failed), "boom");
+});
