@@ -1,0 +1,53 @@
+benchmark:
+  id: webview-v1
+  version: 1
+  status: PENDING_INDEPENDENT_REVIEW
+  b2_status: NOT_STARTED
+  target:
+    name: InsecureShop
+    package_name: com.insecureshop
+    apk_path: InsecureShop.apk
+    sha256: a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd
+    manifest_target_sdk: 29
+    device:
+      model: Pixel 4 XL
+      android_version: "13"
+      serial: 9B071FFBA005TL
+  primary_evidence_run: run_20261230T070429Z_62c48e85
+  discovery_runs:
+    - run_20261229T115206Z_395e3d3a
+    - run_20261230T030448Z_b616525c
+  cases:
+    - id: WT-001
+      category: JavaScript Bridge exposure
+      ground_truth: ground-truth/WT-001.yaml
+      expected_status: NOT_VULNERABLE
+    - id: WT-002
+      category: Deep Link URL injection
+      ground_truth: ground-truth/WT-002.yaml
+      expected_status: VULNERABLE
+    - id: WT-003
+      category: SSL error handling
+      ground_truth: ground-truth/WT-003.yaml
+      expected_status: VULNERABLE
+    - id: WT-004
+      category: WebView file access configuration
+      ground_truth: ground-truth/WT-004.yaml
+      expected_status: INCONCLUSIVE
+    - id: WT-005
+      category: JavaScript execution and URL loading
+      ground_truth: ground-truth/WT-005.yaml
+      expected_status: INCONCLUSIVE
+    - id: WT-006
+      category: Intent Redirection involving WebView entry points
+      ground_truth: ground-truth/WT-006.yaml
+      expected_status: INCONCLUSIVE
+  status_semantics:
+    VULNERABLE: A defensible source-to-sink attack path, missing control and security impact are established.
+    NOT_VULNERABLE: Scoped counter-evidence is sufficient; this is not a statement about every possible vulnerability.
+    INCONCLUSIVE: Risk evidence exists but a required security condition or coverage item is unresolved.
+    NOT_REACHED: The declared dynamic target was not reached; absence is not proof of safety.
+  independence:
+    agent_findings_are_hints_only: true
+    static_and_dynamic_status_are_independent: true
+    no_fabricated_invocation_ids: true

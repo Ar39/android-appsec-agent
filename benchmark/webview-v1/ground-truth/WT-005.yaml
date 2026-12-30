@@ -1,0 +1,38 @@
+case_id: WT-005
+category: JavaScript execution and URL loading
+vulnerability_type: javascript_execution_and_url_loading
+expected_status: INCONCLUSIVE
+static_status: CONFIG_CONFIRMED
+dynamic_status: URL_LOAD_OBSERVED_SCRIPT_EXECUTION_NOT_REACHED
+affected_class:
+  - com.insecureshop.WebViewActivity
+  - com.insecureshop.WebView2Activity
+  - com.insecureshop.PrivateActivity
+affected_method: WebView configuration and URL loading
+source: Web content loaded through application URLs and externally influenced URLs assessed in WT-002
+sink: WebSettings.setJavaScriptEnabled, WebView.loadUrl and WebView.evaluateJavascript
+attack_precondition: Attacker-controlled content is loaded and JavaScript actually executes with a dangerous bridge, local file privilege or sensitive WebView capability.
+security_boundary: Web content execution versus application/native data and capability boundary
+expected_evidence:
+  - JavaScript is enabled in the three activities and loadUrl is used, which creates an execution environment but is not a vulnerability by itself.
+  - No direct evaluateJavascript or addJavascriptInterface evidence was identified in the reviewed application classes.
+  - Runtime loadUrl observations prove navigation, not execution of attacker-supplied JavaScript.
+verification_method:
+  static:
+    - Reviewed JavaScript configuration, URL loading, evaluateJavascript and bridge call sites.
+  dynamic:
+    - URL_LOAD_OBSERVED for WT-002. SCRIPT_EXECUTION_NOT_REACHED for this case; no attacker script execution or bridge effect was demonstrated.
+negative_conditions:
+  - JavaScript enabled is not independently treated as a vulnerability.
+  - Ordinary HTTPS page loads are not confused with JavaScript exploitation.
+  - No dynamic JavaScript execution, DOM access or native bridge impact is claimed.
+confidence: MEDIUM
+evidence_references:
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebViewActivity.json
+    pointer: onCreate; setJavaScriptEnabled(1) and loadUrl
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/references_evaluateJavascript.json
+    pointer: direct evaluateJavascript references; no application call site identified
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/references_addJavascriptInterface.json
+    pointer: hits=[]; total=0; no direct JavaScript bridge registration
+  - artifact: runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_001_attempt_0.json
+    pointer: loadUrl invocation demonstrates URL loading only, not JavaScript execution

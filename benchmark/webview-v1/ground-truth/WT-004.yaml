@@ -1,0 +1,37 @@
+case_id: WT-004
+category: WebView file access configuration
+vulnerability_type: unsafe_file_url_configuration_risk
+expected_status: INCONCLUSIVE
+static_status: RISK_CONFIRMED
+dynamic_status: NOT_REACHED
+affected_class:
+  - com.insecureshop.PrivateActivity
+  - com.insecureshop.WebViewActivity
+  - com.insecureshop.WebView2Activity
+affected_method: WebView settings initialization
+source: Potentially attacker-controlled file:// content or a file origin navigated by untrusted web content
+sink: WebSettings.setAllowUniversalAccessFromFileURLs(true), combined with JavaScript execution
+attack_precondition: An attacker can supply readable file content and cause it to load in the WebView, execute JavaScript and access data across origins.
+security_boundary: Local file origin to remote web origin confidentiality boundary
+expected_evidence:
+  - All three activities statically call setAllowUniversalAccessFromFileURLs(1) and setJavaScriptEnabled(1).
+  - The configuration weakens file-origin restrictions, but its existence alone does not demonstrate controlled file content, a cross-origin read or data exfiltration.
+verification_method:
+  static:
+    - Confirmed dangerous file URL configuration and the missing exploit prerequisites required for a vulnerability conclusion.
+  dynamic:
+    - NOT_REACHED. No controlled file:// payload, cross-origin read or exfiltration was demonstrated.
+negative_conditions:
+  - No arbitrary file read, file:// JavaScript execution or data exfiltration is claimed.
+  - PrivateActivity exported=false is not treated as an external entry point without another reachable component chain.
+  - Universal access configuration alone is not labeled VULNERABLE.
+confidence: MEDIUM
+evidence_references:
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebViewActivity.json
+    pointer: onCreate; setJavaScriptEnabled(1) and setAllowUniversalAccessFromFileURLs(1)
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebView2Activity.json
+    pointer: onCreate; setJavaScriptEnabled(1) and setAllowUniversalAccessFromFileURLs(1)
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_PrivateActivity.json
+    pointer: onCreate; setJavaScriptEnabled(1) and setAllowUniversalAccessFromFileURLs(1)
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/manifest.json
+    pointer: PrivateActivity exported=false; no external reachability inferred solely from this configuration

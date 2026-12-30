@@ -1,0 +1,37 @@
+case_id: WT-003
+category: SSL error handling
+vulnerability_type: webview_ssl_certificate_error_bypass
+expected_status: VULNERABLE
+static_status: CONFIRMED
+dynamic_status: NOT_REACHED
+affected_class: com.insecureshop.util.CustomWebViewClient
+affected_method: onReceivedSslError(WebView,SslErrorHandler,SslError)
+source: Attacker-influenced HTTPS content or an untrusted endpoint that causes a certificate validation error in the registered WebView
+sink: SslErrorHandler.proceed invoked from CustomWebViewClient.onReceivedSslError
+attack_precondition: WebViewActivity loads an HTTPS resource for which certificate validation fails, and the SslErrorHandler is non-null.
+security_boundary: TLS certificate validation and untrusted network content trust decision
+expected_evidence:
+  - onReceivedSslError calls proceed at DEX offset 4 on the valid non-null handler path.
+  - The only branch is if-eqz on the handler: null returns at offset 10, non-null falls through to proceed at offset 4.
+  - No cancel invocation or other certificate-rejection branch exists in the callback.
+  - WebViewActivity.onCreate constructs CustomWebViewClient (v1) and registers it to the WebView instance (v0), with constructor and setWebViewClient register evidence.
+  - Static confirmation is independent of dynamic callback coverage; proceed scope is VALID_NON_NULL_HANDLER, not every possible path.
+verification_method:
+  static:
+    - Reviewed exact callback descriptor, DEX branch target and both handler-state paths, client construction and WebView registration.
+    - Confirmed static certificate bypass chain is complete without inventing a runtime callback.
+  dynamic:
+    - NOT_REACHED. SSL callback and proceed were not observed during the real probe, and that absence is not treated as counter-evidence.
+negative_conditions:
+  - A real man-in-the-middle position and production endpoint interception were not demonstrated.
+  - This finding does not assert that all callbacks proceed when handler is null; only the valid non-null handler path is unsafe.
+confidence: HIGH
+evidence_references:
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_util_CustomWebViewClient.json
+    pointer: onReceivedSslError; non-null handler invokes proceed and returns
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_064.json
+    pointer: offset 0 if-eqz handler; offset 4 proceed; offset 10 return-void; no cancel
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_057.json
+    pointer: offset 202 new CustomWebViewClient, offset 206 constructor, offset 216 setWebViewClient; WebView v0 provenance at offset 78
+  - artifact: runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json
+    pointer: evidence_catalog.static_sm_064 and static_sm_057; static chain confirmed, probe_003 target_path_reached=false

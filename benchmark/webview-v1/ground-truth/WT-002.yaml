@@ -1,0 +1,42 @@
+case_id: WT-002
+category: Deep Link URL injection
+vulnerability_type: unvalidated_external_url_load_into_webview
+expected_status: VULNERABLE
+static_status: CONFIRMED
+dynamic_status: CONFIRMED_WITH_LIMITED_INVOCATION_ASSOCIATION
+affected_class: com.insecureshop.WebViewActivity
+affected_method: onCreate(Landroid/os/Bundle;)V
+related_class: com.insecureshop.WebView2Activity
+source: Externally supplied insecureshop://com.insecureshop/web?url=... deep link, plus the custom WEBVIEW intent URL extra on WebView2Activity
+sink: android.webkit.WebView.loadUrl
+attack_precondition: An attacker causes the victim to open a crafted insecureshop deep link or custom WEBVIEW intent containing an attacker-controlled URL. targetSdk 29 and the VIEW/BROWSABLE intent filter make WebViewActivity externally reachable.
+security_boundary: Untrusted external Intent/DeepLink data to WebView navigation and active web content execution
+expected_evidence:
+  - WebViewActivity.onCreate reads Intent.getData and Uri.getQueryParameter("url") in the /web branch and passes the resulting value to loadUrl without an effective scheme or host allowlist.
+  - JavaScript is enabled and setAllowUniversalAccessFromFileURLs(1) increases the impact of untrusted content, although file exploitation is assessed separately in WT-004.
+  - At runtime, Uri.getQueryParameter("url") and loadUrl contain the exact same unique canary. Source precedes Sink, with the same PID/thread and WebViewActivity.onCreate frames.
+  - WebView2Activity also accepts a URL string extra and loads it, but its evidence does not elevate every Intent into a vulnerability.
+verification_method:
+  static:
+    - Independently reviewed Manifest intent filters and decompiled onCreate control flow for /web and /webview branches.
+    - Confirmed no host allowlist on the /web path; the separate /webview suffix check does not mitigate the /web branch.
+  dynamic:
+    - Triggered the real insecureshop DeepLink and custom intent on Pixel 4 XL.
+    - Verified exact full canary values in Source and Sink artifacts. Invocation context is unavailable, so full root-invocation proof is not claimed.
+negative_conditions:
+  - The current Frida messages do not provide root_invocation_id, therefore exact same-call proof is limited despite matching values and call stacks.
+  - WebView renderer compromise, JavaScript bridge exploitation and file exfiltration are outside this case and are not claimed.
+confidence: HIGH
+evidence_references:
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/manifest.json
+    pointer: WebViewActivity intent-filter action=VIEW, category=BROWSABLE, scheme=insecureshop, host=com.insecureshop; targetSdk=29
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebViewActivity.json
+    pointer: onCreate; /web -> getQueryParameter("url") -> loadUrl without host allowlist
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_003.json
+    pointer: WebViewActivity.onCreate DEX data and loadUrl call
+  - artifact: runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json
+    pointer: probes[0].source_sink_correlation; exact_value_match=true, context_association=true, static_dataflow_support=true, invocation_association=false
+  - artifact: runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_001_attempt_0.json
+    pointer: hook_hits[4] Uri.getQueryParameter returns full canary; hook_hits[5] loadUrl receives the same full canary
+  - artifact: runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json
+    pointer: probes[1].source_sink_correlation; WebView2Activity Bundle.getString and loadUrl values are identical, invocation_association=false

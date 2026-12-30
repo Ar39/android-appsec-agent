@@ -1,0 +1,38 @@
+case_id: WT-006
+category: Intent Redirection involving WebView entry points
+vulnerability_type: intent_redirection_candidate
+expected_status: INCONCLUSIVE
+static_status: SOURCE_TO_SINK_VERIFIED
+dynamic_status: NOT_REACHED
+affected_class: com.insecureshop.WebView2Activity
+affected_method: onCreate(Landroid/os/Bundle;)V
+source: getIntent().getParcelableExtra("extra_intent") from the externally reachable custom WEBVIEW activity
+sink: startActivity(v0_5), followed by finish()
+attack_precondition: An external caller can supply a controlled Parcelable Intent and cause WebView2Activity to start it. A separate question is which component the Intent targets and whether that target is externally controllable.
+security_boundary: External Intent to application-mediated component launch, including possible non-exported components
+expected_evidence:
+  - onCreate reads extra_intent and uses the same v0 value in startActivity, with a null guard at DEX offset 88 and startActivity at offset 92.
+  - WebView2Activity has a BROWSABLE custom intent filter and targetSdk 29, making the entry candidate externally reachable.
+  - PrivateActivity is exported=false, but this alone does not prove that the attacker-controlled Intent targets it or that a security boundary is actually bypassed.
+verification_method:
+  static:
+    - Verified local DEX data flow from getParcelableExtra to startActivity, including register continuity and the null guard.
+    - Recorded that the exact target component and its controllability remain unproven; no dynamic redirection was requested or inferred.
+  dynamic:
+    - NOT_REACHED. No attacker-controlled Parcelable Intent was delivered to a protected target and no protected target launch was observed.
+negative_conditions:
+  - No complex Parcelable Intent executor was used.
+  - startActivity alone does not prove an externally reachable target or an authorization bypass.
+  - PrivateActivity exported=false is not itself proof of a vulnerability; target and protection evidence are required before upgrading this case.
+confidence: MEDIUM
+evidence_references:
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebView2Activity.json
+    pointer: onCreate; getParcelableExtra("extra_intent") -> null check -> startActivity(v0_5) -> finish
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_024.json
+    pointer: offset 76 getParcelableExtra; offset 82 move-result-object v0; offset 88 if-eqz v0; offset 92 startActivity
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_033.json
+    pointer: WebView2Activity startActivity call and local register evidence
+  - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/manifest.json
+    pointer: WebView2Activity custom action and BROWSABLE filter; PrivateActivity exported=false; targetSdk=29
+  - artifact: runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json
+    pointer: evidence_catalog intent_redirections with extra_key=extra_intent, verified=true, target_component=null and explicit limitations
