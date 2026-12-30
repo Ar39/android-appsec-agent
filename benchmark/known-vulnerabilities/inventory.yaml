@@ -1,0 +1,716 @@
+# InsecureShop official 19-category public inventory and fixed-APK verification.
+# Public disclosure confidence is independent of current vulnerability status.
+schema_version: "1.0"
+inventory_id: "insecureshop-official-19-fixed-apk-a83298ae"
+generated_at: "2026-12-30"
+target:
+  package: "com.insecureshop"
+  apk: "InsecureShop.apk"
+  sha256: "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd"
+  target_sdk: 29
+  declared_device:
+    model: "Pixel 4 XL"
+    android_version: "13"
+    serial: "9B071FFBA005TL"
+  current_device_query: "adb devices -l returned no attached devices; no new dynamic probe was possible"
+source_policy:
+  official_list_order: "Official README items 1-19 are preserved exactly as KVI-001 through KVI-019."
+  source_confidence:
+    HIGH: "Official project disclosure; authoritative for the public category, not proof of current exploitability."
+    MEDIUM: "Third-party analysis; useful for hypotheses and methods, requires independent fixed-APK evidence."
+    CONTEXT_ONLY: "Academic or general background; not independently tied to the fixed APK hash."
+  modified_apk_rule: "Any modified/repacked APK context is marked. Its behavior is never attributed to the fixed target without independent evidence."
+  runtime_rule: "Historical runtime artifacts are used only for objective events tied to the matching APK hash; report Finding text alone is not evidence."
+status_semantics:
+  CONFIRMED_VULNERABLE: "Fixed-APK implementation, security boundary, missing control and impact preconditions are supported. Dynamic coverage is recorded separately and is not fabricated."
+  CONFIRMED_NOT_VULNERABLE: "Sufficient scoped positive/counter-evidence establishes that the named vulnerability is absent; not a universal safety claim."
+  IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE: "The implementation exists and a concrete barrier makes the declared exploit path non-exploitable in the reviewed scope; distinct from CONFIRMED_NOT_VULNERABLE."
+  INCONCLUSIVE: "Relevant implementation exists, but reachability, system behavior, external state or security impact remains unresolved."
+  NOT_VERIFIED: "The item lacks sufficient fixed-APK inspection evidence."
+status_summary:
+  CONFIRMED_VULNERABLE: 9
+  CONFIRMED_NOT_VULNERABLE: 0
+  IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE: 0
+  INCONCLUSIVE: 10
+  NOT_VERIFIED: 0
+vulnerabilities:
+  - vulnerability_id: "KVI-001"
+    vulnerability_name: "Hardcoded Credentials"
+    vulnerability_type: "hardcoded_authentication_credentials"
+    affected_component: "Official README does not name a class; login credential material is described as embedded in the application."
+    public_description: "Credentials are hardcoded somewhere and can be used to log in."
+    public_attack_surface: "Static extraction from the APK followed by use at the login screen."
+    public_exploitation_method: "The official README discloses the category but not steps. Third-party Part 1 identifies Util.getUserCreds and the login comparison."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 1)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #2: Hardcoded Credentials"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party code analysis and disclosed login values; article APK hash is not supplied."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.util.Util.getUserCreds"
+        - "com.insecureshop.util.Util.verifyUserNamePassword"
+        - "com.insecureshop.LoginActivity.onLogin"
+      input_source:
+        - "APK DEX constants shopuser and !ns3csh0p"
+      key_call_chain:
+        - "LoginActivity.onLogin → Util.verifyUserNamePassword → Util.getUserCreds → HashMap lookup/equality"
+      exploit_preconditions:
+        - "Attacker can inspect the fixed APK and submit the recovered values to the login UI."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No server-side or hardware-backed secret protection is present in this local authentication path."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Util.smali#getUserCreds"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Util.smali#verifyUserNamePassword"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/LoginActivity.smali#onLogin"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "The exact constants and their authentication use are present in the fixed DEX; no public-article inference is needed."
+  - vulnerability_id: "KVI-002"
+    vulnerability_name: "Insufficient URL Validation"
+    vulnerability_type: "unvalidated_deeplink_url_to_webview"
+    affected_component: "WebView deep-link handling; official README does not name the Activity."
+    public_description: "An arbitrary URL can be loaded in a WebView through a deep link."
+    public_attack_surface: "An insecureshop://com.insecureshop/web?url=... link or equivalent external VIEW Intent."
+    public_exploitation_method: "Third-party Part 1 reviews WebViewActivity; the fixed code and runtime canary independently establish the path."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 2)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #5: Insufficient URL Validation"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party analysis only; fixed APK code and run artifacts are the vulnerability basis."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.WebViewActivity.onCreate"
+      input_source:
+        - "External Intent.getData() → Uri.getQueryParameter(\"url\") on the /web branch"
+      key_call_chain:
+        - "VIEW/BROWSABLE deep link → WebViewActivity.onCreate → getData/getQueryParameter(\"url\") → WebView.loadUrl"
+      exploit_preconditions:
+        - "A victim or external trigger opens the crafted deep link."
+      actual_trigger_status: "CONFIRMED_RUNTIME_URL_FLOW_LIMITED_INVOCATION_ASSOCIATION"
+      effective_protections:
+        - "The /web path has no scheme or host allowlist; the separate /webview suffix check does not protect it."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebViewActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate"
+        - "runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_001_attempt_0.json#hook_hits"
+        - "runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json#probes[0]"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "Static flow is complete. Runtime Source and Sink contain the same unique URL on the same PID/thread with WebViewActivity frames; root_invocation_id remains unavailable."
+  - vulnerability_id: "KVI-003"
+    vulnerability_name: "Weak Host Validation Check"
+    vulnerability_type: "incorrect_suffix_validation_of_url"
+    affected_component: "WebView deep-link handling; official README does not name a class."
+    public_description: "The host validation check can be bypassed to load an arbitrary URL in a WebView."
+    public_attack_surface: "The /webview deep-link branch and its url query parameter."
+    public_exploitation_method: "Third-party Part 1 describes the suffix check; the fixed smali shows it is applied to the entire URL string, not a parsed host."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 3)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #6: Weak Host Validation"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party explanation; fixed DEX independently confirms the entire-string suffix check."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.WebViewActivity.onCreate"
+      input_source:
+        - "External deep-link url query parameter on path /webview"
+      key_call_chain:
+        - "getQueryParameter(\"url\") → StringsKt.endsWith(url,\"insecureshopapp.com\") → getQueryParameter again → WebView.loadUrl"
+      exploit_preconditions:
+        - "A crafted URL string ends with insecureshopapp.com while its actual origin is attacker-controlled, and the deep link is opened."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "The endsWith check is not an effective host allowlist because it does not parse and compare Uri.host; no additional scheme/host check exists in this branch."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebViewActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "A suffix such as an attacker-controlled path can satisfy the check without the host belonging to insecureshopapp.com. No runtime bypass probe was performed."
+  - vulnerability_id: "KVI-004"
+    vulnerability_name: "Arbitrary Code Execution"
+    vulnerability_type: "third_party_package_context_reflection"
+    affected_component: "Official README identifies third-party package contexts but no class."
+    public_description: "Arbitrary code execution through third-party package contexts."
+    public_attack_surface: "A separately installed package whose name and classes satisfy the target's lookup logic, followed by a failed local login."
+    public_exploitation_method: "Official README gives only the category; fixed code reveals package enumeration, package-context class loading and reflection."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 4)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      []
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.LoginActivity.onLogin"
+      input_source:
+        - "Installed package names returned by PackageManager.getInstalledPackages; third-party class com.insecureshopapp.MainInterface"
+      key_call_chain:
+        - "Failed authentication → getInstalledPackages → startsWith(\"com.insecureshopapp\") → createPackageContext(...,3) → getClassLoader/loadClass → getMethod(\"getInstance\",Context) → Method.invoke(null,this)"
+      exploit_preconditions:
+        - "A malicious package is installed and visible to InsecureShop on Android 13; it supplies the exact class/method; the user submits invalid credentials."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "Package visibility on Android 13 and the need for the exact package/class/method are unresolved reachability controls. Exceptions are wrapped and rethrown, not a security boundary."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/LoginActivity.smali#onLogin"
+        - "benchmark/known-vulnerabilities/evidence/static-search-summary.json#application_reflection_dynamic_loading_search"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "Dangerous reflection and code-loading implementation is present, but package visibility and actual attacker-code invocation were not demonstrated on the target Android 13 device."
+  - vulnerability_id: "KVI-005"
+    vulnerability_name: "Access to Protected Components"
+    vulnerability_type: "intent_redirection_to_protected_component"
+    affected_component: "The application forwards an embedded Intent; official README does not name the Activities."
+    public_description: "An embedded Intent is passed to startActivity, potentially allowing a third-party app to launch a protected component."
+    public_attack_surface: "External Intent parcelable extra_intent delivered to the custom WEBVIEW entry point."
+    public_exploitation_method: "Third-party Part 2 gives a PrivateActivity redirection scenario, but the current run set contains no actual nested-Intent/PrivateActivity launch evidence."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 5)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #11: Intent Redirection (Access to Protected Components)"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party scenario; the article declares a patched target APK and does not establish this fixed APK hash."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.WebView2Activity.onCreate"
+        - "com.insecureshop.PrivateActivity.onCreate"
+      input_source:
+        - "Externally controlled Parcelable Intent in extra_intent; nested Intent can declare a component and a url extra"
+      key_call_chain:
+        - "External WEBVIEW Intent → WebView2Activity.getParcelableExtra(\"extra_intent\") → null check → startActivity(same object) → finish; proposed target PrivateActivity.onCreate → getStringExtra(\"url\") → loadUrl"
+      exploit_preconditions:
+        - "An external caller can marshal the nested Intent, reach WebView2Activity, and have Android accept its explicit PrivateActivity target under the target app identity."
+      actual_trigger_status: "NOT_VERIFIED_NO_PRIVATE_TARGET_RUNTIME_EVIDENCE"
+      effective_protections:
+        - "WebView2Activity has only a null check. PrivateActivity exported=false blocks direct external launch but is not proof against mediated launch. Actual system behavior for the nested launch is not dynamically verified."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebView2Activity"
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#PrivateActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/PrivateActivity.smali#onCreate"
+        - "runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_002_attempt_0_trigger.json"
+        - "benchmark/known-vulnerabilities/evidence/static-search-summary.json#historical_runtime_private_activity_or_extra_intent_artifact_hits"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "External WebView2Activity reachability and the local forwarding flow are supported, but actual launch of exported=false PrivateActivity is NOT VERIFIED. Do not upgrade from forwarding code alone."
+  - vulnerability_id: "KVI-006"
+    vulnerability_name: "Unprotected Data URIs"
+    vulnerability_type: "untrusted_data_uri_webview_content"
+    affected_component: "Official README refers generally to untrusted URIs passed to loadUrl."
+    public_description: "Untrusted URIs passed to loadUrl allow arbitrary URL/content in a WebView."
+    public_attack_surface: "A data: URI delivered through an externally controlled URL parameter or extra."
+    public_exploitation_method: "The official README provides no detailed payload. Fixed code lacks a scheme allowlist, but no data-URI execution probe was run."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 6)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      []
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.WebViewActivity.onCreate"
+        - "com.insecureshop.WebView2Activity.onCreate"
+      input_source:
+        - "External deep-link url parameter, Intent data, or url string extra"
+      key_call_chain:
+        - "External URI/extra → branch-specific getQueryParameter/getDataString/Bundle.getString → WebView.loadUrl; no data: scheme rejection"
+      exploit_preconditions:
+        - "A data: payload survives Intent/URI encoding, reaches loadUrl and produces attacker-controlled content or script in the current WebView."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No application scheme allowlist was found. Actual data-URI rendering, JavaScript execution and impact remain unverified."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/static-search-summary.json#bridge_and_script_api_search"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "The data-URI-capable source/sink path is present, but arbitrary content execution is not equated with an observed HTTPS load; no dynamic data: payload evidence exists."
+  - vulnerability_id: "KVI-007"
+    vulnerability_name: "Theft of Arbitrary"
+    vulnerability_type: "external_uri_file_copy_to_shared_storage"
+    affected_component: "ChooserActivity is named by the official README."
+    public_description: "The official text is truncated as \"Theft of Arbitrary\" and describes stealing files from app local storage through ChooserActivity."
+    public_attack_surface: "ACTION_SEND/VIEW input and android.intent.extra.STREAM containing a URI."
+    public_exploitation_method: "No downloaded third-party article supplies a validated fixed-APK POC; code review identifies a URI conversion and external-storage copy path."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 7)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      []
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.ChooserActivity.onCreate"
+        - "com.insecureshop.ChooserActivity.getFilename"
+        - "com.insecureshop.ChooserActivity.makeTempCopy"
+      input_source:
+        - "External EXTRA_STREAM Parcelable URI"
+      key_call_chain:
+        - "EXTRA_STREAM → cast Uri → File(uri.toString()) → Uri.fromFile → getFilename(query) → makeTempCopy → openInputStream/openOutputStream → /sdcard/insecureshop/<filename>"
+      exploit_preconditions:
+        - "ChooserActivity is externally opened with a usable URI; the URI survives the unusual File/Uri conversion; storage and source-provider permissions permit both reads and writes."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "MIME filters and Android storage permissions exist, but no effective filename/path allowlist is present. Scoped storage and the unusual URI conversion may prevent the public theft scenario; this was not dynamically resolved."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#ChooserActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ChooserActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ChooserActivity.smali#makeTempCopy"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "Implementation and external input are present, but actual arbitrary app-private file theft is not established. Do not infer exploitability from the official category."
+    vulnerability_name_normalized: "Theft of Arbitrary Files from Local Storage"
+  - vulnerability_id: "KVI-008"
+    vulnerability_name: "Using Components with Known Vulnerabilities"
+    vulnerability_type: "vulnerable_third_party_component"
+    affected_component: "Official README does not name a library; third-party Part 2 identifies net.gotev.uploadservice.UploadService."
+    public_description: "A bundled vulnerable component or library may permit local-file exfiltration to a remote domain."
+    public_attack_surface: "The exported third-party UploadService and a version-specific library flaw."
+    public_exploitation_method: "Part 2 explicitly says it could not create a POC and refers to an external HackerOne report; no such external POC is treated as current evidence."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 8)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #10: Using Components with Known Vulnerabilities"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party component identification only; explicitly no POC. Article has a patched-APK context."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "net.gotev.uploadservice.UploadService (manifest-declared third-party service)"
+      input_source:
+        - "External service Intent and library-specific upload/file parameters are candidate inputs, not a verified flow"
+      key_call_chain:
+        - "Manifest exported service → bundled net.gotev.uploadservice code; no version-specific exploit call chain was established in this audit"
+      exploit_preconditions:
+        - "The bundled library version must be affected and the vulnerable method externally reachable with required file/network permissions."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No manifest component permission protects UploadService. Lack of a POC is not proof of safety; the actual affected-version and exploitation conditions remain unresolved."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#UploadService"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "The component is present and exported, but neither exact vulnerable-version applicability nor file exfiltration was verified. Part 2 itself reports no POC."
+  - vulnerability_id: "KVI-009"
+    vulnerability_name: "Insecure Broadcast Receiver"
+    vulnerability_type: "exported_runtime_receiver_url_injection"
+    affected_component: "Official README describes an exported Activity registering a broadcast receiver."
+    public_description: "An attacker can trigger the registered receiver and supply an arbitrary web_url that is opened through the application."
+    public_attack_surface: "com.insecureshop.CUSTOM_INTENT broadcast while AboutUsActivity is alive."
+    public_exploitation_method: "Part 2 describes the flow; fixed Manifest and smali independently establish registration, input and explicit WebView2 launch."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 9)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #8: Insecure Broadcast Receiver"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party analysis and ADB demonstration; not used as fixed-APK runtime evidence."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.AboutUsActivity.onCreate/onDestroy"
+        - "com.insecureshop.CustomReceiver.onReceive"
+        - "com.insecureshop.WebView2Activity.onCreate"
+      input_source:
+        - "External broadcast com.insecureshop.CUSTOM_INTENT with nonblank web_url"
+      key_call_chain:
+        - "AboutUsActivity.onCreate → registerReceiver(CustomReceiver, filter) → CustomReceiver.onReceive reads web_url → explicit Intent(WebView2Activity) with url → startActivity → WebView2Activity.loadUrl"
+      exploit_preconditions:
+        - "AboutUsActivity must have registered the receiver; attacker sends the named broadcast with web_url."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No sender permission or URL allowlist is used. Receiver unregistration in onDestroy limits the time window but does not protect the active window."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#AboutUsActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/AboutUsActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/CustomReceiver.smali#onReceive"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "The fixed APK contains the complete externally influenced broadcast-to-WebView navigation path. No new dynamic broadcast was executed."
+  - vulnerability_id: "KVI-010"
+    vulnerability_name: "AWS Cognito Misconfiguration"
+    vulnerability_type: "cloud_identity_pool_authorization_misconfiguration"
+    affected_component: "Official README names an AWS Cognito instance and S3 access."
+    public_description: "A misconfigured AWS Cognito instance can be used to access an AWS S3 bucket."
+    public_attack_surface: "The identity-pool identifier in resources and remote Cognito/IAM/S3 authorization."
+    public_exploitation_method: "Part 1 used AWS CLI in 2022. This audit does not access the remote account or assume its historical authorization persists."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 10)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #7: AWS Cognito Misconfiguration"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Historical third-party remote demonstration; not current authorization evidence."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "res/values/strings.xml aws_Identity_pool_ID"
+      input_source:
+        - "Hardcoded identity pool us-east-1:7e9426f7-42af-4717-8689-00a9a4b65c1c; remote AWS responses would be required for further flow"
+      key_call_chain:
+        - "Fixed resource identifier → external Cognito GetId/GetCredentialsForIdentity (not present as an app call chain) → remote IAM/S3 authorization"
+      exploit_preconditions:
+        - "The remote pool still exists, permits the relevant unauthenticated identity flow and grants excessive S3 permissions."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "Remote IAM/policy state cannot be established from the APK. No remote AWS test was performed; the identifier alone is not proof of current S3 access."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/strings.xml#aws_Identity_pool_ID"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "The exact public identifier is present in the fixed APK, but current remote credentials and S3 authorization are unverified and time-dependent."
+  - vulnerability_id: "KVI-011"
+    vulnerability_name: "Insecure use of FilePaths in FileProvider"
+    vulnerability_type: "overbroad_fileprovider_root_path"
+    affected_component: "Official README identifies a wide file-sharing declaration and content Provider."
+    public_description: "A wide FileProvider declaration exposes the root directory through content Provider semantics."
+    public_attack_surface: "content://com.insecureshop.file_provider URI and any component capable of granting that URI."
+    public_exploitation_method: "No downloaded third-party POC establishes the current grant chain. Fixed resources show root-path; Manifest shows non-exported provider with URI grants."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 11)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      []
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "androidx.core.content.FileProvider com.insecureshop.file_provider"
+        - "com.insecureshop.ResultActivity.onCreate (possible grant deputy, unresolved)"
+      input_source:
+        - "A crafted FileProvider URI and read/write grant flags, potentially relayed through an exported result-emitting Activity"
+      key_call_chain:
+        - "provider_paths root-path \"/\" → FileProvider URI mapping; possible external Intent → ResultActivity.setResult → URI grant back to caller remains unverified"
+      exploit_preconditions:
+        - "An attacker obtains a valid URI grant or another app component grants access to a sensitive root-mapped file."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "FileProvider exported=false blocks ordinary direct external access; grantUriPermissions=true alone does not create a grant. No app-owned getUriForFile/grant flow was found; ResultActivity grant behavior was not dynamically verified."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/provider_paths.xml#root-path"
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#FileProvider"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ResultActivity.smali#onCreate"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "Overbroad mapping is confirmed, but direct external access is blocked and no working grant/exfiltration chain is proven. This is not IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE because a possible ResultActivity deputy remains unresolved."
+  - vulnerability_id: "KVI-012"
+    vulnerability_name: "Use of Implicit intent to send a broadcast with sensitive data"
+    vulnerability_type: "implicit_broadcast_credential_disclosure"
+    affected_component: "Official README describes an implicit Intent carrying credentials."
+    public_description: "Third-party applications can steal credentials sent through an implicit broadcast."
+    public_attack_surface: "A receiver registered for com.insecureshop.action.BROADCAST while the user triggers AboutUsActivity.onSendData."
+    public_exploitation_method: "Part 2 and the academic paper describe credential broadcast/log observation; fixed code independently proves the sensitive payload and missing receiver restriction."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 12)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #9: Use of Implicit intent to send a broadcast with sensitive data"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party code analysis and exploit-app discussion."
+      - reference: "benchmark/known-vulnerabilities/references/android-webview-security-research.pdf"
+        section: "Pages 9-10, Figure 9 and intent-sniffing discussion"
+        confidence: "CONTEXT_ONLY"
+        modified_apk_context: "DECLARED"
+        note: "Academic InsecureShop analysis; the paper also discusses modifying/recompiling the app, so it is corroborating context, not fixed-APK Ground Truth."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.AboutUsActivity.onSendData"
+      input_source:
+        - "Prefs username/password after a successful login"
+      key_call_chain:
+        - "Prefs.getUsername/getPassword → Intent(\"com.insecureshop.action.BROADCAST\") → putExtra(username,password) → sendBroadcast(intent)"
+      exploit_preconditions:
+        - "Credentials exist and the user invokes onSendData; an attacker receiver is registered and eligible under Android 13 broadcast rules."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No explicit package/component and no receiver permission are set. User interaction and receiver eligibility are required."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/AboutUsActivity.smali#onSendData"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Prefs.smali#getPassword"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "The fixed code directly places both credentials in an unrestricted implicit broadcast. No new receiver/exfiltration dynamic test was performed."
+  - vulnerability_id: "KVI-013"
+    vulnerability_name: "Intercepting Implicit intent to load arbitrary URL"
+    vulnerability_type: "implicit_activity_interception_and_url_flow"
+    affected_component: "Official README describes implicit Intent interception leading to arbitrary WebView URL loading."
+    public_description: "An implicit Intent can be intercepted by a third-party app to load an arbitrary URL in a WebView."
+    public_attack_surface: "com.insecureshop.action.PRODUCT_DETAIL broadcast and com.insecureshop.action.WEBVIEW implicit Activity resolution."
+    public_exploitation_method: "Part 2 describes interception followed by a second explicit launch of WebView2Activity; fixed code uses a fixed URL in ProductDetailBroadCast."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 13)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #13: Intercepting Implicit intent to load arbitrary URL"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party scenario includes a malicious handler and a separate explicit WebView2 launch; fixed-APK differences are recorded."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.ProductAdapter$onBindViewHolder$3.onClick"
+        - "com.insecureshop.ProductListActivity.onCreate"
+        - "com.insecureshop.broadcast.ProductDetailBroadCast.onReceive"
+        - "com.insecureshop.SendingDataViaActionActivity.onSendData"
+        - "com.insecureshop.WebView2Activity.onCreate"
+      input_source:
+        - "Product URL from app data; external PRODUCT_DETAIL broadcast is a candidate input; implicit WEBVIEW Activity resolution"
+      key_call_chain:
+        - "ProductAdapter.onClick → implicit PRODUCT_DETAIL broadcast with product URL → registered ProductDetailBroadCast → new implicit WEBVIEW Intent with fixed https://www.insecureshopapp.com/ → startActivity; a separate caller can directly supply url to public WebView2Activity"
+      exploit_preconditions:
+        - "A malicious Activity is eligible to handle WEBVIEW and wins or receives user-selected resolution; any arbitrary URL in the trusted WebView requires a separate input path."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No explicit package/component is applied to the WEBVIEW launch. However, ProductDetailBroadCast ignores incoming url and writes a fixed URL, preventing the claimed direct attacker-URL propagation along that receiver chain."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ProductAdapter$onBindViewHolder$3.smali#onClick"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ProductListActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/broadcast/ProductDetailBroadCast.smali#onReceive"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/SendingDataViaActionActivity.smali#onSendData"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "Implicit interception risk exists, but the exact public arbitrary-URL chain is not established: current receiver hardcodes the URL and actual Android resolution was not tested."
+  - vulnerability_id: "KVI-014"
+    vulnerability_name: "Insecure Implementation of SetResult in exported Activity"
+    vulnerability_type: "activity_result_intent_reflection"
+    affected_component: "ResultActivity is explicitly named by the official README."
+    public_description: "The exported ResultActivity implementation can be used to access arbitrary content providers."
+    public_attack_surface: "An external startActivityForResult Intent whose data, flags, clip data or extras are returned to the caller."
+    public_exploitation_method: "Official README gives no steps. Fixed code returns the incoming Intent verbatim; no dynamic URI-grant/provider-access test was performed."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 14)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      []
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.ResultActivity.onCreate"
+      input_source:
+        - "Entire external caller-controlled Intent delivered for result"
+      key_call_chain:
+        - "External startActivityForResult → ResultActivity.getIntent → setResult(-1,same Intent) → finish → caller receives result Intent"
+      exploit_preconditions:
+        - "Android must propagate the crafted result Intent and honor any attacker-selected URI grant or provider payload in a way that crosses the target-app boundary."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No input allowlist or sanitization is present. Actual URI permission granting and arbitrary provider access depend on system behavior and provider configuration and remain unverified."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#ResultActivity"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/ResultActivity.smali#onCreate"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "The insecure reflection pattern is real, but arbitrary provider access is not proven by setResult alone. Keep separate from CONFIRMED_VULNERABLE until the grant and read are demonstrated."
+  - vulnerability_id: "KVI-015"
+    vulnerability_name: "Insecure Content Provider"
+    vulnerability_type: "exported_provider_credential_disclosure"
+    affected_component: "Official README describes a provider accessible by third-party apps to steal credentials."
+    public_description: "A third-party app can query the provider and retrieve stored user credentials."
+    public_attack_surface: "content://com.insecureshop.provider/insecure with com.insecureshop.permission.READ."
+    public_exploitation_method: "Part 2 supplies a query example; fixed Manifest, permission declaration and query method independently establish disclosure after login."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 15)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Vulnerability #14: Insecure Content Provider"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Third-party code and exploit-app query example; fixed-APK code is authoritative."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.contentProvider.InsecureShopProvider.onCreate/query"
+        - "com.insecureshop.util.Prefs.getUsername/getPassword"
+      input_source:
+        - "External ContentResolver.query to authority com.insecureshop.provider, path insecure"
+      key_call_chain:
+        - "Provider exported with readPermission → URI matcher code 100 → MatrixCursor(username,password) → Prefs getters → cursor.addRow"
+      exploit_preconditions:
+        - "Credentials have been stored; caller declares/obtains the custom READ permission and queries the exact URI."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "The custom permission declares no elevated protectionLevel and therefore uses normal default; URI matching restricts the path but not an authorized third-party caller."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#InsecureShopProvider"
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#permission_READ"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/contentProvider/InsecureShopProvider.smali#query"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Prefs.smali#getPassword"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "The provider directly returns both credential fields and the permission is not signature-level. No new runtime query was performed."
+  - vulnerability_id: "KVI-016"
+    vulnerability_name: "Lack of SSL Certificate Validation"
+    vulnerability_type: "webview_ssl_error_proceed"
+    affected_component: "Official README identifies unsafe onReceived SSL Error handling in WebView traffic."
+    public_description: "Unsafe onReceivedSslError can permit eavesdropping of WebView traffic."
+    public_attack_surface: "Attacker-influenced HTTPS navigation that produces a certificate error in a WebView using CustomWebViewClient."
+    public_exploitation_method: "Part 1 describes the proceed behavior; fixed smali verifies the exact non-null-handler branch, absence of cancel and client registration."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 16)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #4: Lack of SSL Certificate Validation"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party analysis; fixed DEX provides the decisive evidence."
+      - reference: "benchmark/known-vulnerabilities/references/android-webview-security-research.pdf"
+        section: "Page 11, SSL Certificate Validation and Pinning"
+        confidence: "CONTEXT_ONLY"
+        modified_apk_context: "DECLARED"
+        note: "Academic discussion; modification/recompilation context prevents treating it as fixed-APK dynamic proof."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.util.CustomWebViewClient.onReceivedSslError"
+        - "com.insecureshop.WebViewActivity.onCreate"
+      input_source:
+        - "TLS/certificate failure from a loaded HTTPS resource"
+      key_call_chain:
+        - "WebViewActivity constructs and registers CustomWebViewClient → onReceivedSslError(view,handler,error) → if handler != null → SslErrorHandler.proceed"
+      exploit_preconditions:
+        - "WebViewActivity loads an invalid-certificate HTTPS resource; attacker can observe/alter the resulting connection."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "Only a null check exists; no cancel or certificate rejection branch. Other Activities without this client are not automatically covered."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/CustomWebViewClient.smali#onReceivedSslError"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate"
+        - "runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_064.json"
+        - "runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_057.json"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "The complete static certificate-bypass chain is sufficient for the scoped non-null-handler path. Dynamic SSL callback remains NOT_REACHED."
+  - vulnerability_id: "KVI-017"
+    vulnerability_name: "Insecure Webview Properties Enabled"
+    vulnerability_type: "webview_javascript_and_universal_file_origin_access"
+    affected_component: "Official README refers generally to insecure WebView properties and local-data exfiltration."
+    public_description: "Dangerous WebView properties can allow a third-party app to exfiltrate local data to a remote domain."
+    public_attack_surface: "Attacker-controlled file:// content plus JavaScript and cross-origin file access."
+    public_exploitation_method: "Part 2 supplies a file-origin POC but explicitly patches the APK with requestLegacyExternalStorage=true. That attribute is absent from the fixed APK and no current exfiltration run exists."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 17)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part2.md"
+        section: "Patched Target apk; Vulnerability #12: Insecure Webview Properties Enabled"
+        confidence: "MEDIUM"
+        modified_apk_context: "DECLARED"
+        note: "Explicitly adds android:requestLegacyExternalStorage=true and uses /sdcard/pwned.html; not directly applicable to fixed APK."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.WebViewActivity.onCreate"
+        - "com.insecureshop.WebView2Activity.onCreate"
+        - "com.insecureshop.PrivateActivity.onCreate"
+      input_source:
+        - "External URL/file URI in WebViewActivity/WebView2Activity; PrivateActivity requires a separate reachable chain"
+      key_call_chain:
+        - "WebView settings setJavaScriptEnabled(true) + setAllowUniversalAccessFromFileURLs(true) → loadUrl; required file read and remote exfiltration are not observed"
+      exploit_preconditions:
+        - "Attacker controls a readable local file, the WebView loads it, script executes, target file is readable and a remote request succeeds on Android 13."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "No effective application scheme restriction protects public URL entries. PrivateActivity exported=false blocks direct entry. Current APK lacks requestLegacyExternalStorage and Android 13 storage/origin behavior may block the article POC; no exploit was demonstrated."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/PrivateActivity.smali#onCreate"
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#application"
+      verification_status: "INCONCLUSIVE"
+      verification_notes: "Dangerous configuration is confirmed, but controlled local content, cross-origin read and exfiltration are not. The modified-APK article cannot upgrade this fixed target."
+  - vulnerability_id: "KVI-018"
+    vulnerability_name: "Insecure Data Storage"
+    vulnerability_type: "plaintext_sharedpreferences_credentials"
+    affected_component: "Official README describes unencrypted local credential storage."
+    public_description: "User credentials are stored locally without encryption."
+    public_attack_surface: "Local device/APK debug access, device compromise, or a separate disclosure path such as the exported provider."
+    public_exploitation_method: "Part 1 reads Prefs.xml in its environment; fixed code proves plaintext SharedPreferences writes without relying on that device state."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 18)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #3: Insecure Data Storage"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party run-as/root demonstration on its own environment; fixed code establishes storage behavior."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.LoginActivity.onLogin"
+        - "com.insecureshop.util.Prefs.getInstance/setUsername/setPassword/getUsername/getPassword"
+      input_source:
+        - "User-entered username and password after successful authentication"
+      key_call_chain:
+        - "LoginActivity.onLogin → Prefs.getInstance(MODE_PRIVATE SharedPreferences \"Prefs\") → Editor.putString(username/password).apply"
+      exploit_preconditions:
+        - "A successful login writes values; confidentiality impact requires local/debug access or a separate readable component."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "MODE_PRIVATE blocks ordinary direct cross-app file access, but no encryption is used. android:debuggable=true and the separate provider affect exposure; neither makes direct sandbox bypass universally available."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/LoginActivity.smali#onLogin"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Prefs.smali#getInstance"
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/util/Prefs.smali#setPassword"
+        - "benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#application"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "Plaintext credential persistence is explicit in fixed code. The conclusion is scoped to unencrypted storage and does not claim arbitrary apps can directly read the sandbox file."
+  - vulnerability_id: "KVI-019"
+    vulnerability_name: "Insecure Logging"
+    vulnerability_type: "credential_logging"
+    affected_component: "Official README describes credential leakage to logcat and limits the attacker model to physical access."
+    public_description: "Username and password are logged; the official README notes attackers with physical device access can access this information."
+    public_attack_surface: "Logcat access through physical/ADB/debug or otherwise authorized log access after a login attempt."
+    public_exploitation_method: "Part 1 and the academic paper discuss log observation; fixed code proves both Log.d calls."
+    source_reference:
+      - "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 19)"
+    source_confidence: "HIGH"
+    supplementary_sources:
+      - reference: "benchmark/known-vulnerabilities/references/android-exploitation-part1.md"
+        section: "Vulnerability #1: Insecure Logging"
+        confidence: "MEDIUM"
+        modified_apk_context: "NOT_DECLARED"
+        note: "Third-party logging POC; fixed DEX confirms the calls."
+      - reference: "benchmark/known-vulnerabilities/references/android-webview-security-research.pdf"
+        section: "Pages 9-10, intent sniffing and credential log figures"
+        confidence: "CONTEXT_ONLY"
+        modified_apk_context: "DECLARED"
+        note: "Academic corroboration; no fixed-APK hash is supplied and the methodology discusses app modification."
+    apk_verification:
+      implementation_found: true
+      affected_components:
+        - "com.insecureshop.LoginActivity.onLogin"
+      input_source:
+        - "User-entered username and password before authentication"
+      key_call_chain:
+        - "EditText values → Log.d(\"userName\",username) and Log.d(\"password\",password) → authentication"
+      exploit_preconditions:
+        - "A login attempt occurs and the attacker has a log-reading capability on the target device."
+      actual_trigger_status: "NOT_DYNAMICALLY_VERIFIED"
+      effective_protections:
+        - "Android log-access controls restrict ordinary third-party apps; no application redaction exists. Physical/ADB access is an explicit prerequisite, not a universal remote attack."
+      evidence_files:
+        - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/LoginActivity.smali#onLogin"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "Both credential values are logged unconditionally before authentication. No new logcat collection was performed and the attacker model remains constrained."

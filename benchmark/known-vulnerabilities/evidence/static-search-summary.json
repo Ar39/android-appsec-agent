@@ -1,0 +1,28 @@
+{
+  "apk_sha256": "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd",
+  "decompiled_with": "Apktool 3.0.3",
+  "dex_directories": [
+    "smali"
+  ],
+  "full_dex_smali_file_count": 4848,
+  "bridge_and_script_api_search": {
+    "addJavascriptInterface": [],
+    "JavascriptInterface": [],
+    "removeJavascriptInterface": [],
+    "evaluateJavascript": [],
+    "loadDataWithBaseURL": [],
+    "postWebMessage": [],
+    "addWebMessageListener": []
+  },
+  "application_reflection_dynamic_loading_search": [
+    "smali/com/insecureshop/LoginActivity.smali:423:invoke-virtual {v12}, Landroid/content/Context;->getClassLoader()Ljava/lang/ClassLoader;",
+    "smali/com/insecureshop/LoginActivity.smali:430:invoke-virtual {v13, v14}, Ljava/lang/ClassLoader;->loadClass(Ljava/lang/String;)Ljava/lang/Class;",
+    "smali/com/insecureshop/LoginActivity.smali:452:invoke-virtual {v13, v6, v10}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"
+  ],
+  "native_libraries": [],
+  "historical_runtime_private_activity_or_extra_intent_artifact_hits": [],
+  "limitations": [
+    "Textual smali review does not exclude obfuscated, native, dynamically downloaded or server-supplied behavior.",
+    "No runtime PrivateActivity or extra_intent artifact was found; this is absence of evidence, not proof of non-exploitability."
+  ]
+}

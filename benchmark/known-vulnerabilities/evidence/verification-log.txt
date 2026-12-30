@@ -1,0 +1,49 @@
+
+$ shasum -a 256 InsecureShop.apk
+a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd  InsecureShop.apk
+[exit_code=0]
+
+$ apktool d -f InsecureShop.apk -o /tmp/insecureshop-kvi-apktool-20261230
+I: Using Apktool 3.0.3 on InsecureShop.apk with 8 threads
+I: Loading resource table...
+I: Baksmaling classes.dex...
+I: Decoding value resources...
+I: Loading resource table from file: /Users/leefz/Library/apktool/framework/1.apk
+I: Decoding file resources...
+I: Generating values XMLs...
+I: Decoding AndroidManifest.xml with resources...
+I: Copying original files...
+I: Copying unknown files...
+[exit_code=0]
+
+$ ruby -ryaml -e d=YAML.load_file\(\"benchmark/known-vulnerabilities/inventory.yaml\"\)\;v=d\[\"vulnerabilities\"\]\;allowed=%w\[CONFIRMED_VULNERABLE\ CONFIRMED_NOT_VULNERABLE\ IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE\ INCONCLUSIVE\ NOT_VERIFIED\]\;required=%w\[vulnerability_id\ vulnerability_name\ vulnerability_type\ affected_component\ public_description\ public_attack_surface\ public_exploitation_method\ source_reference\ source_confidence\ apk_verification\]\;abort\ \"count\"\ unless\ v.size==19\;abort\ \"IDs\"\ unless\ v.map\{\|x\|x\[\"vulnerability_id\"\]\}==\(1..19\).map\{\|i\|sprintf\(\"KVI-%03d\",i\)\}\;v.each\{\|x\|required.each\{\|k\|abort\ \"missing\ \#\{x\[\"vulnerability_id\"\]\}\ \#\{k\}\"\ unless\ x.key\?\(k\)\}\;abort\ \"source\"\ if\ x\[\"source_reference\"\].empty\?\;abort\ \"status\"\ unless\ allowed.include\?\(x.dig\(\"apk_verification\",\"verification_status\"\)\)\}\;puts\ \"INVENTORY\ YAML\ PASS:\ 19\ ordered\ entries,\ required\ fields/sources\ present,\ all\ statuses\ valid\"\;puts\ d\[\"status_summary\"\]
+INVENTORY YAML PASS: 19 ordered entries, required fields/sources present, all statuses valid
+{"CONFIRMED_VULNERABLE" => 9, "CONFIRMED_NOT_VULNERABLE" => 0, "IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE" => 0, "INCONCLUSIVE" => 10, "NOT_VERIFIED" => 0}
+[exit_code=0]
+
+$ ruby -ryaml -e d=YAML.load_file\(\"benchmark/known-vulnerabilities/inventory.yaml\"\)\;paths=d\[\"vulnerabilities\"\].flat_map\{\|v\|v.dig\(\"apk_verification\",\"evidence_files\"\)\}\;paths.each\{\|s\|p=s.split\(\"\#\"\).first\;abort\ \"missing\ \#\{p\}\"\ unless\ File.file\?\(p\)\&\&File.size\(p\)\>0\}\;puts\ \"EVIDENCE\ REFERENCES\ PASS:\ \#\{paths.length\}\ entries,\ all\ files\ present\ and\ non-empty\"
+EVIDENCE REFERENCES PASS: 58 entries, all files present and non-empty
+[exit_code=0]
+
+$ env PYTHONPATH=/tmp/insecureshop-ref-tools python3 /tmp/verify-insecureshop-kvi.py
+REFERENCE PASS official-insecureshop-readme.md: UTF-8, 74 lines
+REFERENCE PASS introducing-insecureshop.md: UTF-8, 70 lines
+REFERENCE PASS android-exploitation-part1.md: UTF-8, 482 lines
+REFERENCE PASS android-exploitation-part2.md: UTF-8, 469 lines
+REFERENCE PASS android-webview-security-research.pdf: 14 pages readable, MD5 matches Zenodo
+PDF title: Developing a framework for enhancing security testing of android applications
+STATIC SEARCH PASS: 4848 smali files; bridge/script APIs zero hits
+WT006 RUNTIME SCAN: PrivateActivity/extra_intent artifact hits = []
+LIMITATION: Textual smali review does not exclude obfuscated, native, dynamically downloaded or server-supplied behavior.
+[exit_code=0]
+
+$ git diff --exit-code -- benchmark/webview-v1/ground-truth benchmark/webview-v1/benchmark.yaml
+[exit_code=0]
+
+Original Ground Truth diff: EMPTY (git diff exit_code=0)
+
+$ adb devices -l
+List of devices attached
+
+[exit_code=0]
+No online devices; no new WT-006 external Intent trigger was executed.
