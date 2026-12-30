@@ -61,4 +61,4 @@
 
 ## 8. Git 状态与最终 Commit SHA
 
-基线（已确认存在于 main/origin/main）：`7e983b456880179eaf9ec0d55e0ec859dd402dbf`。本轮全部修改已 staged，但 `git commit -m "fix: verify invocation and SSL evidence chains"` 因 `.git/index.lock` 权限失败，故本轮新 Commit SHA 与 Push 均为 **BLOCKED**，未将基线冒充本轮提交。可在可写 `.git` 的环境执行该 commit 命令和 `git push origin main`。
+**已实际提交：** `95eaa3c3892a43660efd07c4b797fb46a724e03a`（`fix: verify invocation and SSL evidence chains`），后续真实证据修复已提交并推送为 `0e4e6de80edf02db44728b19b35199cff8e7754f`。本文件上述 92 项自动化测试和 15 项 Executor 检查对应该阶段；最新 P0/P1 修复见 `docs/p0-p1-evidence-integrity.md`。

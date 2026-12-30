@@ -18,8 +18,8 @@ export function renderReport(manifest, plan, probeResults, findings) {
     `- 已执行 Probes：${probeResults.length}/${plan.probes.length}`,
     `- Trigger 成功：${probeResults.filter((result) => result.trigger_status === "success").length}`,
     `- Hook 安装成功：${probeResults.filter((result) => ["installed", "partial"].includes(result.hook_status)).length}`,
-    `- 目标路径到达：${probeResults.filter((result) => result.status === "REACHED").length}`,
-    `- 目标路径未到达：${probeResults.filter((result) => result.status === "NOT_REACHED").length}`, "",
+    `- 目标路径到达：${probeResults.filter((result) => result.coverage?.full_path_reached === true || (!result.coverage && result.status === "REACHED")).length}`,
+    `- 目标路径未到达：${probeResults.filter((result) => result.coverage?.full_path_reached === false || (!result.coverage && result.status === "NOT_REACHED")).length}`, "",
     "## Findings", "",
   ];
   for (const finding of findings) {
@@ -29,6 +29,7 @@ export function renderReport(manifest, plan, probeResults, findings) {
       `- **Finding 状态**: **${finding.finding_status || finding.status}**`,
       `- **静态确认**: ${finding.static_status || "NOT_RUN"}`,
       `- **动态覆盖**: ${finding.dynamic_status || "NOT_RUN"}`,
+      ...(finding.probe_dynamic_status?.length ? [`- **各 Probe 动态状态**: ${finding.probe_dynamic_status.map((probe) => `${probe.probe_id}=${probe.status}`).join(", ")}`] : []),
       `- **严重度 / 置信度**: ${finding.severity} / ${finding.confidence}`,
       `- **组件**: \`${finding.affected_component}\``, "",
       finding.description, "",
@@ -49,7 +50,7 @@ export function renderReport(manifest, plan, probeResults, findings) {
   lines.push("## Probe 覆盖", "", "| Probe | 已执行 | Trigger | Hook | 目标路径 | 执行结果 | 进程变化 |", "|---|---|---|---|---|---|---|");
   for (const probe of plan.probes) {
     const result = probeResults.find((item) => item.probe_id === probe.probe_id);
-    lines.push(`| ${probe.probe_id} | ${result ? "EXECUTED" : "NOT_RUN"} | ${result?.trigger_status || "not_run"} | ${result?.hook_status || "not_installed"} | ${result?.status === "REACHED" ? "REACHED" : (result ? "NOT_REACHED" : "NOT_RUN")} | ${result?.status || "BLOCKED"} | ${result?.process_changed ?? "unknown"} |`);
+    lines.push(`| ${probe.probe_id} | ${result ? "EXECUTED" : "NOT_RUN"} | ${result?.trigger_status || "not_run"} | ${result?.hook_status || "not_installed"} | ${result?.coverage ? (result.coverage.full_path_reached ? "REACHED" : "NOT_REACHED") : (result ? (result.status === "REACHED" ? "REACHED" : "NOT_REACHED") : "NOT_RUN")} | ${result?.status || "BLOCKED"} | ${result?.process_changed ?? "unknown"} |`);
   }
   lines.push("", "## 工件追溯", "", "- 静态索引：`static/asc/`", "- 探测计划：`plans/probe_plan.json`", "- Session/Lease：`runtime/sessions/`", "- Probe 原始结果：`runtime/probes/`", "- Frida 原始返回：`runtime/frida/`", "- Finding 数据：`findings/findings.json`", "- Planner 日志：`logs/planner.jsonl`", "", "## 范围限制", "", "V1 只覆盖由静态证据派生的 Activity、DeepLink 和受限 Intent 路径，不执行任意 UI 探索、复杂登录、任意 Frida 脚本或所有 Android 漏洞类型。WebView renderer、动态加载、反射和未触发路径可能未被覆盖。", "");
   return lines.join("\n");

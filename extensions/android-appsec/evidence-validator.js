@@ -40,13 +40,13 @@ function invocationValues(hit) {
 function runtimeInvocationContext(hit) {
   const context = hit.payload?.invocation_context;
   if (!context) return null;
-  const rootInvocationId = context.root_invocation_id || context.invocation_id;
+  const rootInvocationId = context.root_invocation_id;
   const rootMethodSignature = context.root_method_signature || context.method_signature;
   if (!rootInvocationId || !rootMethodSignature) return null;
   return {
     root_invocation_id: rootInvocationId,
     root_method_signature: rootMethodSignature,
-    local_invocation_id: context.invocation_id || rootInvocationId,
+    local_invocation_id: context.invocation_id || null,
     parent_invocation_id: context.parent_invocation_id || null,
     depth: context.depth ?? null,
   };
@@ -62,13 +62,18 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
     status,
     confirmed: false,
     limitations: evaluation.limitations || [`Source/Sink correlation rejected: ${status}`],
+    source_event_id: evaluation.sourceEventId || evaluation.source_event_id || null,
+    sink_event_id: evaluation.sinkEventId || evaluation.sink_event_id || null,
+    source_value: evaluation.sourceValue ?? null,
+    sink_value: evaluation.sinkValue ?? null,
+    association_reason: evaluation.associationReason || `Best available Source/Sink candidate failed validation: ${status}`,
+    validation_failure_reason: status,
     evidence_levels: evaluation.evidence_levels || {
       exact_value_match: false,
       context_association: false,
       static_dataflow_support: false,
       invocation_association: false,
     },
-    ...(evaluation.source_event_id ? { source_event_id: evaluation.source_event_id, sink_event_id: evaluation.sink_event_id } : {}),
   });
   if (!observation) return fail("SOURCE_OBSERVATION_MISSING");
   if (!observation.static_call_chain_verified || !observation.shared_business_methods?.length) {
@@ -96,6 +101,8 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
       const frameMatch = Boolean(sourceFrame && sinkFrame);
       const sourceEventId = `dynamic_${probe.probe_id}_${source.index}`;
       const sinkEventId = `dynamic_${probe.probe_id}_${sink.index}`;
+      const sourceValue = invocationValues(source.hit).find((value) => value.includes("android-appsec-canary")) || invocationValues(source.hit)[0] || null;
+      const sinkValue = invocationValues(sink.hit).find((value) => value.includes("android-appsec-canary")) || invocationValues(sink.hit)[0] || null;
       const evidenceLevels = {
         exact_value_match: exactValueMatch,
         context_association: runMatch && processAssociation && orderMatch && frameMatch,
@@ -106,6 +113,8 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
         source, sink, runMatch, processAssociation, orderMatch, exactValueMatch,
         sourceContext, sinkContext, contextAvailable, invocationMatch,
         sourceFrame, sinkFrame, frameMatch, sourceEventId, sinkEventId,
+        sourceValue, sinkValue,
+        associationReason: `Candidate ${sourceEventId} -> ${sinkEventId}: exact=${exactValueMatch}, context=${runMatch && processAssociation && orderMatch && frameMatch}, static=${observation.static_call_chain_verified}, invocation=${invocationMatch}`,
         evidence_levels: evidenceLevels,
         score: (exactValueMatch ? 100 : 0) + (runMatch ? 10 : 0) + (processAssociation ? 10 : 0) + (orderMatch ? 5 : 0) + (frameMatch ? 5 : 0) + (invocationMatch ? 5 : 0),
       });
@@ -129,6 +138,10 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
         argument_sha256: digest,
         source_value_sha256: digest,
         sink_value_sha256: digest,
+        source_value: evaluation.sourceValue,
+        sink_value: evaluation.sinkValue,
+        association_reason: "Exact Canary, run/device/process/thread/time/static business frame and real root invocation all match",
+        validation_failure_reason: null,
         source_invocation_context: evaluation.sourceContext,
         sink_invocation_context: evaluation.sinkContext,
         call_chain: { business_method: businessMethod, source_frame: evaluation.sourceFrame, sink_frame: evaluation.sinkFrame, thread_id: evaluation.source.hit.payload.threadId, root_invocation_id: evaluation.sinkContext.root_invocation_id },
@@ -275,12 +288,26 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       };
       canary.counter_evidence_id = id;
     }
+    const sourceReached = validHits.some((item) => item.role === "source");
+    const sinkReached = validHits.some((item) => item.role === "sink");
+    let fullPathReached;
+    if (probe.source_observation) {
+      fullPathReached = correlation.status === "CONFIRMED";
+    } else {
+      const requiredMethods = probe.hook_targets.filter((hook) => hook.required).map((hook) => hook.method);
+      fullPathReached = requiredMethods.length
+        ? requiredMethods.every((method) => validHits.some((item) => item.hit.payload?.method === method))
+        : sinkReached;
+    }
     const facts = {
       run_match: result.run_id === plan.run_id,
       trigger_success: result.trigger_status === "success",
       required_hooks_installed: installations.some((item) => item.required) && installations.filter((item) => item.required).every((item) => item.status === "installed"),
       target_process_match: processMatch,
-      target_path_reached: validHits.length > 0,
+      source_reached: sourceReached,
+      sink_reached: sinkReached,
+      full_path_reached: fullPathReached,
+      target_path_reached: fullPathReached,
       valid_invocation_count: validHits.length,
       sink_invocation_count: validHits.filter((item) => item.role === "sink").length,
       source_invocation_count: validHits.filter((item) => item.role === "source").length,
@@ -297,6 +324,7 @@ export function validateEvidence({ manifest, staticResult, plan, probeResults, p
       coverage_complete: false,
     };
     facts.url_evidence_states = urlEvidenceStates(plan.candidates.find((candidate) => candidate.finding_candidate_id === probe.finding_candidate_id), probe, facts, canary, correlation);
+    result.coverage = { source_reached: sourceReached, sink_reached: sinkReached, full_path_reached: fullPathReached };
     probes.push({
       probe_id: probe.probe_id,
       finding_candidate_id: probe.finding_candidate_id,

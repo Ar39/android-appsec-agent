@@ -112,3 +112,11 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - `intent_redirections` 保存 extra_key、Source/start offsets、intent register、Null Guard、原始指令、verified 和 target_component=null 等限制。
 - Probe 报告分别统计 executed、trigger、hook、target_path 和 finding status。
 - ADB `_shell` 使用 `shlex.quote` 序列化设备端命令，保留 URL query、run_id、probe_id、nonce 和 shell 特殊字符。
+
+## P0/P1 证据完整性增量
+
+- `runtimeInvocationContext` 只接受真实 root_invocation_id；局部 invocation_id 不能回退为 root。
+- Source/Sink 失败结果保留 source_event_id、sink_event_id、source_value、sink_value、association_reason 和 validation_failure_reason；成功结果同样保留，缺候选时为 null。
+- Probe coverage 分离 source_reached、sink_reached、full_path_reached；target_path_reached 仅是 full_path_reached 的兼容别名，不再表示任意 Hook 命中。
+- Finding 增加 probe_dynamic_status 明细。聚合 dynamic_status 支持 PARTIAL_REACHED 和 PARTIAL_BLOCKED，BLOCKED 不覆盖其他 Probe 的 REACHED 证据。
+- Intent redirection 增加 evidence_status 和 uncertainty_reason，寄存器覆盖或异常分支时为 INCONCLUSIVE。

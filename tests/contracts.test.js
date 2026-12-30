@@ -82,7 +82,7 @@ test("Evidence Validator verifies run, process, time, method and strict Canary",
   const plan = planFixture();
   const probe = plan.probes[0];
   const hit = invocationFixture(probe, [probe.canary_url]);
-  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit])], packageName: "com.insecureshop" });
+  const validation = validateEvidence({ manifest: manifestFixture(), staticResult: staticFixture(), plan, probeResults: [resultFixture(probe, [hit, sourceInvocationFixture(probe)])], packageName: "com.insecureshop" });
   assert.equal(validation.target_identity.verified, true);
   assert.equal(validation.probes[0].facts.target_path_reached, true);
   assert.equal(validation.probes[0].canary.status, "MATCHED");

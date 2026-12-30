@@ -25,7 +25,7 @@ npm test
 npm run check
 ```
 
-102 项自动化测试与真实设备测试分开记录。当前真实 Executor fixture：
+111 项自动化测试与真实设备测试分开记录。当前真实 Executor fixture：
 
 ```bash
 .venv/bin/python scripts/insecureshop_live.py --executor-fixture
@@ -41,3 +41,5 @@ Global Review 五项统一修复矩阵与证据见 `docs/global-review-five-fixe
 最终定向修复见 `docs/final-targeted-remediation.md`。
 
 真实检测证据缺陷修复见 `docs/real-run-evidence-remediation.md`。
+
+P0/P1 证据完整性修复见 `docs/p0-p1-evidence-integrity.md`。

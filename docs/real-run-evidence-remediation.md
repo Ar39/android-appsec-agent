@@ -44,4 +44,4 @@
 
 ## Git
 
-基线：`5ecf47cbd5fb48059dc5753f05f968597e12a37c`。全部修改已 staged，但 `git commit -m "fix: correct real-run evidence validation"` 因 `.git/index.lock` 权限被拒绝，因此本轮新 Commit SHA 为 **BLOCKED**，工作区不是干净状态。可在可写 `.git` 的环境执行同一提交命令。
+**已实际提交并推送：** `0e4e6de80edf02db44728b19b35199cff8e7754f`（`fix: correct real-run evidence validation`）。本文件上述 102 项自动化测试与真实设备检查对应该阶段。后续 P0/P1 证据完整性修复见 `docs/p0-p1-evidence-integrity.md`。

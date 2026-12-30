@@ -53,10 +53,25 @@ function sslStaticAssessment(staticEvidence, candidate) {
   };
 }
 
-function dynamicStatusFor(related) {
+function singleProbeDynamicStatus(probe) {
+  if (probe.facts?.execution_blocked || probe.facts?.trigger_success === false) return "BLOCKED";
+  return probe.facts?.full_path_reached ? "REACHED" : "NOT_REACHED";
+}
+
+export function dynamicStatusFor(related) {
   if (!related.length) return "NOT_RUN";
-  if (related.some((probe) => probe.facts?.execution_blocked) || related.some((probe) => probe.facts?.trigger_success === false)) return "BLOCKED";
-  return related.some((probe) => probe.facts?.target_path_reached) ? "REACHED" : "NOT_REACHED";
+  const states = related.map(singleProbeDynamicStatus);
+  const reached = states.filter((status) => status === "REACHED").length;
+  const blocked = states.filter((status) => status === "BLOCKED").length;
+  if (reached === related.length) return "REACHED";
+  if (reached > 0) return "PARTIAL_REACHED";
+  if (blocked === related.length) return "BLOCKED";
+  if (blocked > 0) return "PARTIAL_BLOCKED";
+  return "NOT_REACHED";
+}
+
+export function probeDynamicStatuses(related) {
+  return related.map((probe) => ({ probe_id: probe.probe_id, status: singleProbeDynamicStatus(probe) }));
 }
 
 function candidateProbeValidation(candidateId, validation) {
@@ -143,6 +158,7 @@ function sanitizeFindings(modelOutput, plan, validation) {
       finding_status: status,
       static_status: sslAssessment ? (sslAssessment.confirmed ? "CONFIRMED" : "INCONCLUSIVE") : (staticEvidence.length ? "OBSERVED" : "INCONCLUSIVE"),
       dynamic_status: dynamicStatusFor(related),
+      probe_dynamic_status: probeDynamicStatuses(related),
       ...(sslAssessment ? { proceed_scope: sslAssessment.proceedScope } : {}),
       ...(confirmationBasis ? { confirmation_basis: confirmationBasis } : {}),
     };
@@ -179,6 +195,7 @@ function fallbackFinding(candidate, validation, status, limitations) {
     finding_status: status,
     static_status: "INCONCLUSIVE",
     dynamic_status: dynamicStatusFor(related),
+    probe_dynamic_status: probeDynamicStatuses(related),
   };
 }
 
