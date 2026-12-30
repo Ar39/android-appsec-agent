@@ -50,4 +50,4 @@
 
 ## Git
 
-基线：`bfe444b5c86e9b86232fb2cc4c60a3976736054f`。全部修改已 staged，但 `git commit -m "fix: enforce evidence boundary semantics"` 因 `.git/index.lock` 权限被拒绝，本轮新 Commit SHA 为 **BLOCKED**，工作区不是干净状态。可在可写 `.git` 的环境执行同一提交命令。
+**已实际提交并推送：** `e9e3a1fe31c345e8b197f9225a77bc2b8b9bc0b2`（`fix: Evidence Integrity Boundary Fix`）。本文件上述 119 项自动化测试和 24 项真机检查对应该阶段。寄存器语义最终局部修复见 `docs/dalvik-register-semantics.md`。

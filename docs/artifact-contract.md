@@ -126,3 +126,9 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - `probe_dynamic_status` 同时包含 coverage_status、execution_status、source_reached、sink_reached 和 full_path_reached；BLOCKED 与 FULL_PATH_REACHED 可以并存，执行阻断不会被改写为 COMPLETED。
 - root_method_signature 只读取真实根签名；普通 method_signature 仅作为当前 Hook 方法信息，缺失根签名时 invocation 关联失败。
 - Intent 局部分支分析识别全部 Dalvik 条件族并解析 code-unit 目标到 ASC byte offset。分支绕过、Null Guard 方向错误、目标无法解析、覆盖写入和不支持指令均返回 INCONCLUSIVE。
+
+## Dalvik 寄存器读写语义
+
+- `REGISTER_OPCODE_SEMANTICS` 显式区分 destination=first、field_value、object_reference、invocation_registers 和无寄存器写入；未知 opcode 或异常 operands 返回 REGISTER_WRITE_UNKNOWN，不得默认为未覆盖。
+- move/const/new-instance/iget/sget/aget/instance-of/array-length/move-exception/cmp/算术与类型转换使用第一个寄存器作为 destination。iput/sput 是字段写入，不等同于目的寄存器覆盖；invoke/return/throw/monitor/if 不视为 destination 写入。
+- check-cast 仍被识别为目的寄存器写入，但同引用类型精化保留对象身份，不破坏局部 Intent 数据流；实例覆盖、不同对象写入、未知指令均 INCONCLUSIVE。
