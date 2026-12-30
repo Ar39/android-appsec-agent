@@ -24,6 +24,41 @@ function fullEvidence(reference, catalog) {
   return { ...evidence, summary: evidence.summary };
 }
 
+const SSL_CALLBACK_DESCRIPTOR = "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V";
+
+function sslStaticAssessment(staticEvidence, candidate) {
+  const proceedMethods = staticEvidence.filter((evidence) =>
+    evidence.method_level_proceed_verified && evidence.method_name === "onReceivedSslError" && evidence.descriptor === SSL_CALLBACK_DESCRIPTOR,
+  );
+  const clientClasses = [...new Set(proceedMethods.map((evidence) => evidence.class_name))];
+  const clientClass = clientClasses.length === 1 ? clientClasses[0] : null;
+  const proceedEvidence = Boolean(clientClass);
+  const unconditionalProceed = Boolean(clientClass) && proceedMethods.every((evidence) =>
+    evidence.class_name === clientClass && evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED" &&
+    !(evidence.ssl_control_flow.unresolved_helper_calls || []).length && (evidence.ssl_control_flow.cancel_offsets || []).length === 0 &&
+    evidence.ssl_control_flow.null_guard_direction_verified !== false,
+  );
+  const registrationEvidence = Boolean(clientClass) && staticEvidence.some((evidence) =>
+    evidence.class_name === candidate.entry_component && (evidence.client_registrations || []).some((registration) =>
+      registration.verified && registration.webview_instance?.verified && registration.client_instance?.verified && registration.client_class === clientClass,
+    ),
+  );
+  return {
+    confirmed: proceedEvidence && unconditionalProceed && registrationEvidence,
+    clientClass,
+    proceedEvidence,
+    unconditionalProceed,
+    registrationEvidence,
+    proceedScope: proceedMethods.some((evidence) => evidence.ssl_control_flow?.null_guard_only) ? "VALID_NON_NULL_HANDLER" : "ALL_CALLBACK_PATHS",
+  };
+}
+
+function dynamicStatusFor(related) {
+  if (!related.length) return "NOT_RUN";
+  if (related.some((probe) => probe.facts?.execution_blocked) || related.some((probe) => probe.facts?.trigger_success === false)) return "BLOCKED";
+  return related.some((probe) => probe.facts?.target_path_reached) ? "REACHED" : "NOT_REACHED";
+}
+
 function candidateProbeValidation(candidateId, validation) {
   return validation.probes.filter((probe) => probe.finding_candidate_id === candidateId);
 }
@@ -71,14 +106,22 @@ function sanitizeFindings(modelOutput, plan, validation) {
       status = "INCONCLUSIVE";
       downgrades.push("Permission-protected external path lacks a permission precondition");
     }
-    if (status === "VULNERABLE" && /ssl/i.test(candidate.vulnerability_type)) {
-      const proceedEvidence = staticEvidence.some((evidence) => evidence.class_name === candidate.affected_component && evidence.method_name === "onReceivedSslError" && evidence.descriptor === "(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V" && evidence.method_level_proceed_verified);
-      const unconditionalProceed = staticEvidence.some((evidence) => evidence.class_name === candidate.affected_component && evidence.method_name === "onReceivedSslError" && evidence.ssl_control_flow?.state === "UNCONDITIONAL_PROCEED" && !(evidence.ssl_control_flow.unresolved_helper_calls || []).length);
-      const registrationEvidence = staticEvidence.some((evidence) => (evidence.client_registrations || []).some((registration) => registration.verified && registration.webview_instance?.verified && registration.client_instance?.verified && registration.client_class === candidate.affected_component));
-      if (!proceedEvidence || !unconditionalProceed || !registrationEvidence) {
-        status = "INCONCLUSIVE";
-        downgrades.push("SSL conclusion requires resolved unconditional proceed control flow and exact client-class registration evidence");
-      }
+    const sslAssessment = /ssl/i.test(candidate.vulnerability_type) ? sslStaticAssessment(staticEvidence, candidate) : null;
+    if (status === "VULNERABLE" && sslAssessment && !sslAssessment.confirmed) {
+      status = "INCONCLUSIVE";
+      downgrades.push("SSL conclusion requires resolved valid-handler proceed control flow and exact client-class registration evidence");
+    }
+    let confirmationBasis;
+    const externalConstraintsValid = !candidate.external_attack_claimed || (
+      !["NOT_EXPORTED", "NOT_COMPONENT", "UNKNOWN"].includes(candidate.manifest_reachability) &&
+      (candidate.manifest_reachability !== "PERMISSION_PROTECTED" || candidate.preconditions.some((item) => /permission|权限/i.test(item)))
+    );
+    if (sslAssessment?.confirmed && status === "INCONCLUSIVE" && validation.target_identity.verified && !relatedConflicts.length && externalConstraintsValid) {
+      status = "VULNERABLE";
+      confirmationBasis = "STATIC_INDEPENDENT";
+      downgrades.push("Static evidence independently confirms the valid-handler proceed path; unreached dynamic callback is not counter-evidence");
+    } else if (sslAssessment?.confirmed) {
+      confirmationBasis = "STATIC_INDEPENDENT";
     }
     if (status === "NOT_VULNERABLE" && (!counterEvidence.length || !finding.coverage_conditions.length || !validation.coverage_complete)) {
       status = "INCONCLUSIVE";
@@ -97,6 +140,11 @@ function sanitizeFindings(modelOutput, plan, validation) {
       counter_evidence: counterEvidence,
       limitations: [...finding.limitations, ...downgrades],
       attack_path: finding.attack_path || candidate.attack_path,
+      finding_status: status,
+      static_status: sslAssessment ? (sslAssessment.confirmed ? "CONFIRMED" : "INCONCLUSIVE") : (staticEvidence.length ? "OBSERVED" : "INCONCLUSIVE"),
+      dynamic_status: dynamicStatusFor(related),
+      ...(sslAssessment ? { proceed_scope: sslAssessment.proceedScope } : {}),
+      ...(confirmationBasis ? { confirmation_basis: confirmationBasis } : {}),
     };
   });
   for (const candidate of plan.candidates) {
@@ -128,6 +176,9 @@ function fallbackFinding(candidate, validation, status, limitations) {
     verification_steps: ["查看候选攻击路径、Evidence Validator 和 missing_evidence"],
     limitations,
     missing_evidence: ["有效的 Finding Analyzer 结论及未覆盖条件"],
+    finding_status: status,
+    static_status: "INCONCLUSIVE",
+    dynamic_status: dynamicStatusFor(related),
   };
 }
 

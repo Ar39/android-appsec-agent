@@ -57,53 +57,63 @@ function businessFrame(hit, businessMethod) {
 }
 
 export function validateSourceSinkCorrelation({ candidate, probe, result, validHits, manifest, processMatch }) {
-  const fail = (status, limitations) => ({ status, confirmed: false, limitations });
   const observation = probe.source_observation;
-  if (!observation) return fail("SOURCE_OBSERVATION_MISSING", ["No H04 source observation was planned; Sink-only Canary cannot prove Source → Sink"]);
+  const fail = (status, evaluation = {}) => ({
+    status,
+    confirmed: false,
+    limitations: evaluation.limitations || [`Source/Sink correlation rejected: ${status}`],
+    evidence_levels: evaluation.evidence_levels || {
+      exact_value_match: false,
+      context_association: false,
+      static_dataflow_support: false,
+      invocation_association: false,
+    },
+    ...(evaluation.source_event_id ? { source_event_id: evaluation.source_event_id, sink_event_id: evaluation.sink_event_id } : {}),
+  });
+  if (!observation) return fail("SOURCE_OBSERVATION_MISSING");
   if (!observation.static_call_chain_verified || !observation.shared_business_methods?.length) {
-    return fail("STATIC_CALL_CHAIN_UNVERIFIED", ["ASC source and sink refs do not share a verifiable business method/call chain"]);
+    return fail("STATIC_CALL_CHAIN_UNVERIFIED");
   }
   const sourceHits = validHits.filter((item) => item.role === "source");
   const sinkHits = validHits.filter((item) => item.role === "sink");
-  if (!sourceHits.length || !sinkHits.length) return fail("SOURCE_OR_SINK_NOT_OBSERVED", ["Both source and sink hook_invocation events are required"]);
-  const failures = new Set();
+  if (!sourceHits.length || !sinkHits.length) return fail("SOURCE_OR_SINK_NOT_OBSERVED");
+  const businessMethod = observation.shared_business_methods[0].split("(", 1)[0];
+  const evaluations = [];
   for (const source of sourceHits) {
     for (const sink of sinkHits) {
-      if (result.run_id !== probe.run_id || result.device_id !== manifest.device.serial || (source.hit.run_id && source.hit.run_id !== probe.run_id) || (sink.hit.run_id && sink.hit.run_id !== probe.run_id) || (source.hit.device_id && source.hit.device_id !== manifest.device.serial) || (sink.hit.device_id && sink.hit.device_id !== manifest.device.serial)) {
-        failures.add("RUN_OR_DEVICE_MISMATCH");
-        continue;
-      }
-      if (!processMatch || source.hit.payload?.threadId === undefined || sink.hit.payload?.threadId === undefined || source.hit.payload.threadId !== sink.hit.payload.threadId) {
-        failures.add("PROCESS_MISMATCH");
-        continue;
-      }
-      if (Number(source.hit.timestamp) > Number(sink.hit.timestamp)) {
-        failures.add("INVOCATION_ORDER_MISMATCH");
-        continue;
-      }
-      if (!invocationValues(source.hit).includes(probe.canary_url) || !invocationValues(sink.hit).includes(probe.canary_url)) {
-        failures.add("CANARY_MISMATCH");
-        continue;
-      }
-      const businessMethod = observation.shared_business_methods[0].split("(", 1)[0];
+      const runMatch = result.run_id === probe.run_id && result.device_id === manifest.device.serial &&
+        (!source.hit.run_id || source.hit.run_id === probe.run_id) && (!sink.hit.run_id || sink.hit.run_id === probe.run_id) &&
+        (!source.hit.device_id || source.hit.device_id === manifest.device.serial) && (!sink.hit.device_id || sink.hit.device_id === manifest.device.serial);
+      const processAssociation = processMatch && source.hit.payload?.threadId !== undefined && sink.hit.payload?.threadId !== undefined && source.hit.payload.threadId === sink.hit.payload.threadId;
+      const orderMatch = Number(source.hit.timestamp) <= Number(sink.hit.timestamp);
+      const exactValueMatch = invocationValues(source.hit).includes(probe.canary_url) && invocationValues(sink.hit).includes(probe.canary_url);
       const sourceContext = runtimeInvocationContext(source.hit);
       const sinkContext = runtimeInvocationContext(sink.hit);
-      if (!sourceContext || !sinkContext) {
-        failures.add("INVOCATION_CONTEXT_UNAVAILABLE");
-        continue;
-      }
-      if (sourceContext.root_invocation_id !== sinkContext.root_invocation_id || sourceContext.root_method_signature !== businessMethod || sinkContext.root_method_signature !== businessMethod) {
-        failures.add("INVOCATION_MISMATCH");
-        continue;
-      }
+      const contextAvailable = Boolean(sourceContext && sinkContext);
+      const invocationMatch = contextAvailable && sourceContext.root_invocation_id === sinkContext.root_invocation_id && sourceContext.root_method_signature === businessMethod && sinkContext.root_method_signature === businessMethod;
       const sourceFrame = businessFrame(source.hit, businessMethod);
       const sinkFrame = businessFrame(sink.hit, businessMethod);
-      if (!sourceFrame || !sinkFrame) {
-        failures.add("INVOCATION_MISMATCH");
-        continue;
-      }
+      const frameMatch = Boolean(sourceFrame && sinkFrame);
       const sourceEventId = `dynamic_${probe.probe_id}_${source.index}`;
       const sinkEventId = `dynamic_${probe.probe_id}_${sink.index}`;
+      const evidenceLevels = {
+        exact_value_match: exactValueMatch,
+        context_association: runMatch && processAssociation && orderMatch && frameMatch,
+        static_dataflow_support: observation.static_call_chain_verified,
+        invocation_association: invocationMatch,
+      };
+      evaluations.push({
+        source, sink, runMatch, processAssociation, orderMatch, exactValueMatch,
+        sourceContext, sinkContext, contextAvailable, invocationMatch,
+        sourceFrame, sinkFrame, frameMatch, sourceEventId, sinkEventId,
+        evidence_levels: evidenceLevels,
+        score: (exactValueMatch ? 100 : 0) + (runMatch ? 10 : 0) + (processAssociation ? 10 : 0) + (orderMatch ? 5 : 0) + (frameMatch ? 5 : 0) + (invocationMatch ? 5 : 0),
+      });
+    }
+  }
+  evaluations.sort((left, right) => right.score - left.score);
+  for (const evaluation of evaluations) {
+    if (evaluation.runMatch && evaluation.processAssociation && evaluation.orderMatch && evaluation.exactValueMatch && evaluation.invocationMatch && evaluation.frameMatch) {
       const identity = [...(result.pid_before || []), ...(result.pid_after || [])].find((item) => item.pid === result.frida_pid && item.cmdline === manifest.target.package);
       const digest = createHash("sha256").update(probe.canary_url).digest("hex");
       return {
@@ -112,21 +122,29 @@ export function validateSourceSinkCorrelation({ candidate, probe, result, validH
         run_id: result.run_id,
         device_id: result.device_id,
         target_process: identity || { pid: result.frida_pid, cmdline: manifest.target.package },
-        invocation_id: sinkContext.root_invocation_id,
-        source_event_id: sourceEventId,
-        sink_event_id: sinkEventId,
+        invocation_id: evaluation.sinkContext.root_invocation_id,
+        source_event_id: evaluation.sourceEventId,
+        sink_event_id: evaluation.sinkEventId,
         canary_id: probe.canary_nonce,
         argument_sha256: digest,
         source_value_sha256: digest,
         sink_value_sha256: digest,
-        source_invocation_context: sourceContext,
-        sink_invocation_context: sinkContext,
-        call_chain: { business_method: businessMethod, source_frame: sourceFrame, sink_frame: sinkFrame, thread_id: source.hit.payload.threadId, root_invocation_id: sinkContext.root_invocation_id },
+        source_invocation_context: evaluation.sourceContext,
+        sink_invocation_context: evaluation.sinkContext,
+        call_chain: { business_method: businessMethod, source_frame: evaluation.sourceFrame, sink_frame: evaluation.sinkFrame, thread_id: evaluation.source.hit.payload.threadId, root_invocation_id: evaluation.sinkContext.root_invocation_id },
+        evidence_levels: evaluation.evidence_levels,
         limitations: [],
       };
     }
   }
-  return fail(failures.values().next().value || "CAPABILITY_LIMITED", [...failures].map((failure) => `Source/Sink correlation rejected: ${failure}`));
+  const best = evaluations[0];
+  if (!best.runMatch) return fail("RUN_OR_DEVICE_MISMATCH", best);
+  if (!best.processAssociation) return fail("PROCESS_MISMATCH", best);
+  if (!best.orderMatch) return fail("INVOCATION_ORDER_MISMATCH", best);
+  if (!best.exactValueMatch) return fail("CANARY_MISMATCH", best);
+  if (!best.frameMatch) return fail("INVOCATION_MISMATCH", best);
+  if (!best.contextAvailable) return fail("INVOCATION_CONTEXT_UNAVAILABLE", best);
+  return fail("INVOCATION_MISMATCH", best);
 }
 
 export function urlEvidenceStates(candidate, probe, facts, canary, correlation) {
@@ -164,6 +182,7 @@ function staticEvidenceCatalog(staticResult) {
       method_level_proceed_verified: methodLevelProceed,
       ssl_control_flow: method.ssl_control_flow || { state: "CONTROL_FLOW_UNKNOWN", limitations: ["No method-level SSL control-flow analysis"] },
       client_registrations: method.client_registrations || [],
+      intent_redirections: method.intent_redirections || [],
       disassembly_artifact: method.disassembly_artifact,
       validated: Boolean(method.artifact_path),
     };

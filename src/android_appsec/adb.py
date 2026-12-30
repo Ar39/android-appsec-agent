@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import shlex
 import subprocess
 from dataclasses import dataclass
 from typing import Iterable
@@ -83,7 +84,11 @@ class Adb:
     def _shell(
         self, serial: str, args: list[str], *, timeout: float = 20, check: bool = True
     ) -> AdbResult:
-        return self._run(["-s", serial, "shell", *args], timeout=timeout, check=check)
+        # adb shell joins arguments into a device-side shell command. Quote
+        # every argument so URL query separators and shell metacharacters are
+        # data, not device-shell operators (notably '&' and single quotes).
+        command = " ".join(shlex.quote(argument) for argument in args)
+        return self._run(["-s", serial, "shell", command], timeout=timeout, check=check)
 
     def installed(self, serial: str, package: str) -> tuple[bool, str]:
         validate_package(package)

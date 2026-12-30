@@ -51,6 +51,7 @@ export function staticInputForModel(staticResult, manifest) {
       disassembly_artifact: method.disassembly_artifact,
       disassembly_excerpt: method.disassembly_excerpt,
       ssl_control_flow: method.ssl_control_flow,
+      intent_redirections: method.intent_redirections,
     })),
     targeted_source_excerpts: excerpts,
     asc_limitations: staticResult.callGraphEntries.filter((entry) => entry.status === "UNAVAILABLE").map((entry) => entry.error),

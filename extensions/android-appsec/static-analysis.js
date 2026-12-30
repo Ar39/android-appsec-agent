@@ -1,3 +1,4 @@
+import { analyzeIntentRedirections } from "./intent-redirection.js";
 import { analyzeClientRegistrations } from "./webview-client.js";
 import { mcpResultText } from "./mcp.js";
 import { classifySslControlFlow } from "./ssl-control-flow.js";
@@ -9,6 +10,8 @@ const API_TARGETS = [
   { key: "intentGetData", className: "android.content.Intent", method: "getData" },
   { key: "intentGetDataString", className: "android.content.Intent", method: "getDataString" },
   { key: "intentGetStringExtra", className: "android.content.Intent", method: "getStringExtra" },
+  { key: "intentGetParcelableExtra", className: "android.content.Intent", method: "getParcelableExtra" },
+  { key: "startActivity", className: "Activity", method: "startActivity", fuzzy_class: true },
   { key: "bundleGetString", className: "android.os.Bundle", method: "getString" },
   { key: "uriGetQueryParameter", className: "android.net.Uri", method: "getQueryParameter" },
   { key: "addJavascriptInterface", className: "android.webkit.WebView", method: "addJavascriptInterface" },
@@ -45,6 +48,7 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
       analysis_id: analysisId,
       class_name: target.className,
       method_name: target.method,
+      fuzzy_class: target.fuzzy_class || false,
       limit: 500,
     }, `static/asc/raw/references_${target.key}.json`);
     references[target.key] = result.data;
@@ -115,7 +119,10 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
 
   const callGraphEntries = [];
   const loadMethods = methods.filter((method) => method.reference_key === "loadUrl").slice(0, 6);
-  const disassemblyMethods = methods.filter((method) => ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript", "setWebViewClient"].includes(method.reference_key)).slice(0, 12);
+  const disassemblyMethods = methods.filter((method) =>
+    ["loadUrl", "sslProceed", "sslCancel", "evaluateJavascript", "setWebViewClient"].includes(method.reference_key) ||
+    (["intentGetParcelableExtra", "startActivity"].includes(method.reference_key) && method.class_name.startsWith(`${manifest.data.package_name}.`)),
+  ).slice(0, 24);
   for (const method of disassemblyMethods) {
     const disassembly = await bridge.call("asc", "apk_disassemble_method", {
       analysis_id: analysisId,
@@ -127,6 +134,8 @@ export async function runStaticAnalysis(bridge, store, analysisId) {
     method.disassembly_offset_unit = "byte"; // Confirmed from ASC: if-eqz +005h at 0 targets byte offset 10.
     if (disassembly.is_error) {
       method.disassembly_error = disassembly.error || textOf(disassembly.raw);
+    } else if (["intentGetParcelableExtra", "startActivity"].includes(method.reference_key)) {
+      method.intent_redirections = analyzeIntentRedirections(disassembly.data.instructions);
     } else if (method.reference_key === "setWebViewClient") {
       method.client_registrations = analyzeClientRegistrations(disassembly.data.instructions);
     } else if (["sslProceed", "sslCancel"].includes(method.reference_key)) {

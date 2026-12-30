@@ -104,3 +104,11 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - Source/Sink 的 `invocation_id` 只能来自运行时 `invocation_context.root_invocation_id`，禁止事后根据两个事件 Hash 生成。缺失上下文时为 INVOCATION_CONTEXT_UNAVAILABLE；嵌套事件可共享 root，递归/重复调用必须隔离。
 - `ssl_control_flow` 记录 offset_unit、Null Guard 分支方向、基本块与所有路径；ASC 当前实测 offset 为 byte，DEX branch operand 为 code unit，换算为 ×2，支持显式 code_unit fixture。
 - `client_registrations` 包含 client_instance 与 webview_instance 的精确寄存器、构造/注册 offset 和 provenance；Finding 还需同 client 类、同 onReceivedSslError descriptor 的 proceed CFG。
+
+## 真实 run 证据判定增量
+
+- Source/Sink 关联增加 `evidence_levels`：exact_value_match、context_association、static_dataflow_support、invocation_association。多个 Source 候选按完整证据评分，精确值 Source 不被高层不匹配 Source 覆盖；invocation_id 仍只能来自真实 root context。
+- Finding 增加向后兼容字段 `finding_status`、`static_status`、`dynamic_status`、`confirmation_basis` 和 `proceed_scope`。静态完整 SSL 链可独立 CONFIRMED，动态 callback 可为 NOT_REACHED，两者不冲突。
+- `intent_redirections` 保存 extra_key、Source/start offsets、intent register、Null Guard、原始指令、verified 和 target_component=null 等限制。
+- Probe 报告分别统计 executed、trigger、hook、target_path 和 finding status。
+- ADB `_shell` 使用 `shlex.quote` 序列化设备端命令，保留 URL query、run_id、probe_id、nonce 和 shell 特殊字符。

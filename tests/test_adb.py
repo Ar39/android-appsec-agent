@@ -39,3 +39,28 @@ class TriggerEvidenceTests(unittest.TestCase):
         self.assertFalse(trigger_output_succeeded(AdbResult(0, "Status: ok\nError: permission denied", "")))
         self.assertFalse(trigger_output_succeeded(AdbResult(0, "", "")))
         self.assertFalse(trigger_output_succeeded(AdbResult(1, "Status: ok", "")))
+
+class AdbShellSerializationTests(unittest.TestCase):
+    def test_intent_extras_preserve_canary_and_shell_metacharacters(self):
+        import shlex
+        from android_appsec.adb import Adb, AdbResult
+
+        class FakeAdb(Adb):
+            def _run(self, args, *, timeout=20, check=True):
+                self.args = args
+                return AdbResult(0, "", "")
+
+        canary = "https://example.com/android-appsec-canary/nonce?run_id=run_x&probe_id=probe_002&nonce=abc123&quote='"
+        adb = FakeAdb()
+        adb.start_intent(
+            "device", "com.insecureshop", "com.insecureshop.WebView2Activity",
+            "com.insecureshop.action.WEBVIEW", ["com.insecureshop.action.WEBVIEW"],
+            string_extras={"url": canary},
+        )
+        command = adb.args[-1]
+        self.assertIn("&", command)
+        self.assertIn("'", command)
+        self.assertEqual(shlex.split(command)[-1], canary)
+        self.assertIn("run_id=run_x", shlex.split(command)[-1])
+        self.assertIn("probe_id=probe_002", shlex.split(command)[-1])
+        self.assertIn("nonce=abc123", shlex.split(command)[-1])
