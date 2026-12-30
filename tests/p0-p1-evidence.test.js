@@ -124,6 +124,7 @@ function redirectionInstructions() {
     { offset: 8, opcode: "move-result-object", operands: "v0" },
     { offset: 10, opcode: "if-eqz", operands: "v0, +005h" },
     { offset: 12, opcode: "invoke-virtual", operands: "v3, v0, Lcom/insecureshop/WebView2Activity;->startActivity(Landroid/content/Intent;)V" },
+    { offset: 20, opcode: "return-void", operands: "" },
   ];
 }
 
@@ -151,7 +152,7 @@ test("Intent register overwrite or different object write fails closed", () => {
 test("uncertain branch or missing startActivity fails closed", () => {
   const branch = redirectionInstructions();
   branch[3] = { offset: 10, opcode: "if-eqz", operands: "v2, +005h" };
-  assert.equal(analyzeIntentRedirections(branch)[0].uncertainty_reason, "CONTROL_FLOW_UNKNOWN");
+  assert.equal(analyzeIntentRedirections(branch)[0].uncertainty_reason, "BRANCH_BYPASSES_DATA_FLOW");
   const missing = redirectionInstructions().slice(0, 3);
   assert.equal(analyzeIntentRedirections(missing)[0].verified, false);
   assert.equal(analyzeIntentRedirections(missing)[0].uncertainty_reason, "START_ACTIVITY_NOT_FOUND");

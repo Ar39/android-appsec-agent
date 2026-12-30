@@ -120,3 +120,9 @@ Finding 保留原字段并增量 `finding_candidate_id,attack_path,counter_evide
 - Probe coverage 分离 source_reached、sink_reached、full_path_reached；target_path_reached 仅是 full_path_reached 的兼容别名，不再表示任意 Hook 命中。
 - Finding 增加 probe_dynamic_status 明细。聚合 dynamic_status 支持 PARTIAL_REACHED 和 PARTIAL_BLOCKED，BLOCKED 不覆盖其他 Probe 的 REACHED 证据。
 - Intent redirection 增加 evidence_status 和 uncertainty_reason，寄存器覆盖或异常分支时为 INCONCLUSIVE。
+
+## Evidence Integrity Boundary 增量
+
+- `probe_dynamic_status` 同时包含 coverage_status、execution_status、source_reached、sink_reached 和 full_path_reached；BLOCKED 与 FULL_PATH_REACHED 可以并存，执行阻断不会被改写为 COMPLETED。
+- root_method_signature 只读取真实根签名；普通 method_signature 仅作为当前 Hook 方法信息，缺失根签名时 invocation 关联失败。
+- Intent 局部分支分析识别全部 Dalvik 条件族并解析 code-unit 目标到 ASC byte offset。分支绕过、Null Guard 方向错误、目标无法解析、覆盖写入和不支持指令均返回 INCONCLUSIVE。

@@ -129,6 +129,7 @@ test("DEX getParcelableExtra → startActivity is preserved with raw evidence an
     { offset: 8, opcode: "move-result-object", operands: "v0" },
     { offset: 10, opcode: "if-eqz", operands: "v0, +005h" },
     { offset: 12, opcode: "invoke-virtual", operands: "v3, v0, Lcom/insecureshop/WebView2Activity;->startActivity(Landroid/content/Intent;)V" },
+    { offset: 20, opcode: "return-void", operands: "" },
   ];
   const [relation] = analyzeIntentRedirections(instructions);
   assert.equal(relation.extra_key, "extra_intent");

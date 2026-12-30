@@ -57,4 +57,4 @@
 
 ## Git
 
-基线：`0e4e6de80edf02db44728b19b35199cff8e7754f`。全部修改已 staged，但 `git commit -m "fix: preserve invocation and probe evidence integrity"` 因 `.git/index.lock` 权限被拒绝，本轮新 Commit SHA 为 **BLOCKED**，工作区不是干净状态。可在可写 `.git` 的环境执行同一提交命令。
+**已实际提交并推送：** `bfe444b5c86e9b86232fb2cc4c60a3976736054f`（`fix: P0/P1 Evidence Integrity 收尾修复`）。本文件上述 111 项自动化测试和 24 项真机检查对应该阶段。后续边界修复见 `docs/evidence-boundary-fix.md`。

@@ -41,11 +41,12 @@ function runtimeInvocationContext(hit) {
   const context = hit.payload?.invocation_context;
   if (!context) return null;
   const rootInvocationId = context.root_invocation_id;
-  const rootMethodSignature = context.root_method_signature || context.method_signature;
+  const rootMethodSignature = context.root_method_signature;
   if (!rootInvocationId || !rootMethodSignature) return null;
   return {
     root_invocation_id: rootInvocationId,
     root_method_signature: rootMethodSignature,
+    method_signature: context.method_signature || null,
     local_invocation_id: context.invocation_id || null,
     parent_invocation_id: context.parent_invocation_id || null,
     depth: context.depth ?? null,

@@ -29,7 +29,7 @@ export function renderReport(manifest, plan, probeResults, findings) {
       `- **Finding 状态**: **${finding.finding_status || finding.status}**`,
       `- **静态确认**: ${finding.static_status || "NOT_RUN"}`,
       `- **动态覆盖**: ${finding.dynamic_status || "NOT_RUN"}`,
-      ...(finding.probe_dynamic_status?.length ? [`- **各 Probe 动态状态**: ${finding.probe_dynamic_status.map((probe) => `${probe.probe_id}=${probe.status}`).join(", ")}`] : []),
+      ...(finding.probe_dynamic_status?.length ? [`- **各 Probe 动态状态**: ${finding.probe_dynamic_status.map((probe) => `${probe.probe_id}=${probe.coverage_status || probe.status}/${probe.execution_status || "UNKNOWN"}`).join(", ")}`] : []),
       `- **严重度 / 置信度**: ${finding.severity} / ${finding.confidence}`,
       `- **组件**: \`${finding.affected_component}\``, "",
       finding.description, "",

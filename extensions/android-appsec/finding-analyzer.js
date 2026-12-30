@@ -53,25 +53,54 @@ function sslStaticAssessment(staticEvidence, candidate) {
   };
 }
 
-function singleProbeDynamicStatus(probe) {
-  if (probe.facts?.execution_blocked || probe.facts?.trigger_success === false) return "BLOCKED";
-  return probe.facts?.full_path_reached ? "REACHED" : "NOT_REACHED";
+function probeCoverageStatus(probe) {
+  if (probe.facts?.full_path_reached) return "FULL_PATH_REACHED";
+  const source = probe.facts?.source_reached;
+  const sink = probe.facts?.sink_reached;
+  if (source && sink) return "SOURCE_AND_SINK_REACHED";
+  if (source) return "SOURCE_REACHED";
+  if (sink) return "SINK_REACHED";
+  return "NOT_REACHED";
+}
+
+function probeExecutionStatus(probe) {
+  if (probe.error === "Missing probe result") return "NOT_RUN";
+  if (probe.facts?.execution_blocked) return "BLOCKED";
+  if (probe.facts?.trigger_success === false) return "FAILED";
+  return "COMPLETED";
+}
+
+export function singleProbeDynamicStatus(probe) {
+  const coverage = probeCoverageStatus(probe);
+  const execution = probeExecutionStatus(probe);
+  if (coverage === "FULL_PATH_REACHED") return execution === "COMPLETED" ? "REACHED" : "PARTIAL_REACHED";
+  if (execution === "BLOCKED") return "BLOCKED";
+  if (execution === "FAILED") return "FAILED";
+  if (coverage === "SOURCE_AND_SINK_REACHED") return "PARTIAL_REACHED";
+  return "NOT_REACHED";
 }
 
 export function dynamicStatusFor(related) {
   if (!related.length) return "NOT_RUN";
   const states = related.map(singleProbeDynamicStatus);
-  const reached = states.filter((status) => status === "REACHED").length;
-  const blocked = states.filter((status) => status === "BLOCKED").length;
-  if (reached === related.length) return "REACHED";
-  if (reached > 0) return "PARTIAL_REACHED";
-  if (blocked === related.length) return "BLOCKED";
-  if (blocked > 0) return "PARTIAL_BLOCKED";
+  if (states.every((status) => status === "REACHED")) return "REACHED";
+  if (states.some((status) => ["REACHED", "PARTIAL_REACHED"].includes(status))) return "PARTIAL_REACHED";
+  if (states.every((status) => status === "BLOCKED")) return "BLOCKED";
+  if (states.some((status) => status === "BLOCKED")) return "PARTIAL_BLOCKED";
+  if (states.some((status) => status === "FAILED")) return "PARTIAL_FAILED";
   return "NOT_REACHED";
 }
 
 export function probeDynamicStatuses(related) {
-  return related.map((probe) => ({ probe_id: probe.probe_id, status: singleProbeDynamicStatus(probe) }));
+  return related.map((probe) => ({
+    probe_id: probe.probe_id,
+    status: singleProbeDynamicStatus(probe),
+    coverage_status: probeCoverageStatus(probe),
+    execution_status: probeExecutionStatus(probe),
+    source_reached: Boolean(probe.facts?.source_reached),
+    sink_reached: Boolean(probe.facts?.sink_reached),
+    full_path_reached: Boolean(probe.facts?.full_path_reached),
+  }));
 }
 
 function candidateProbeValidation(candidateId, validation) {
