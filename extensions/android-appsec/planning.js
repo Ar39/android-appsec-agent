@@ -117,6 +117,14 @@ function expandCanary(value, canaryUrl) {
 
 function materializeTrigger(rawTrigger, canaryUrl, manifest, packageName, fallbackActivity) {
   const trigger = JSON.parse(JSON.stringify(rawTrigger));
+  // An explicit-component intent carrying action/data/extras is an intent trigger.
+  // Normalize planner output so the executor receives the supported trigger type.
+  if (trigger.type === "activity" && (trigger.action || trigger.string_extras || trigger.data_uri)) {
+    if (!trigger.action) {
+      throw new Error("Activity trigger with data_uri/string_extras requires a declared action; use type intent");
+    }
+    trigger.type = "intent";
+  }
   // The schema allows intent/deeplink triggers without an explicit activity;
   // resolve it from the candidate entry component or the unique declaring component.
   if (!trigger.activity && trigger.type !== "activity" && fallbackActivity) {
