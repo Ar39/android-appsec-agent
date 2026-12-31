@@ -1,30 +1,47 @@
 case_id: WT-006
 category: Intent Redirection involving WebView entry points
-vulnerability_type: intent_redirection_candidate
-expected_status: INCONCLUSIVE
+vulnerability_type: intent_redirection_to_non_exported_activity
+expected_status: VULNERABLE
 static_status: SOURCE_TO_SINK_VERIFIED
-dynamic_status: NOT_REACHED
+dynamic_status: CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH
+target_apk_sha256: a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd
 affected_class: com.insecureshop.WebView2Activity
 affected_method: onCreate(Landroid/os/Bundle;)V
 source: getIntent().getParcelableExtra("extra_intent") from the externally reachable custom WEBVIEW activity
-sink: startActivity(v0_5), followed by finish()
-attack_precondition: An external caller can supply a controlled Parcelable Intent and cause WebView2Activity to start it. A separate question is which component the Intent targets and whether that target is externally controllable.
-security_boundary: External Intent to application-mediated component launch, including possible non-exported components
+sink: startActivity(v0_5), followed by finish(); runtime-confirmed launch of com.insecureshop.PrivateActivity
+attack_precondition: An external caller supplies a controlled Parcelable Intent to WebView2Activity. Runtime proof used external caller UID 10298 and an explicit nested Intent targeting PrivateActivity on Pixel 4 XL Android 13.
+security_boundary: External Intent to application-mediated component launch across the exported=false boundary, with InsecureShop running as UID 10292
 expected_evidence:
   - onCreate reads extra_intent and uses the same v0 value in startActivity, with a null guard at DEX offset 88 and startActivity at offset 92.
-  - WebView2Activity has a BROWSABLE custom intent filter and targetSdk 29, making the entry candidate externally reachable.
-  - PrivateActivity is exported=false, but this alone does not prove that the attacker-controlled Intent targets it or that a security boundary is actually bypassed.
+  - WebView2Activity has a BROWSABLE custom intent filter and targetSdk 29, making the entry externally reachable; no target component, package or action allowlist is applied to the nested Intent.
+  - PrivateActivity is exported=false. Direct launch from external UID 10298 was rejected with SecurityException and "not exported from uid 10292".
+  - A normal control containing only a url string extra reached and Displayed WebView2Activity.
+  - In the positive test, UID 10298 started WebView2Activity with extra_intent; ActivityTaskManager then recorded PrivateActivity START from target UID 10292 and Displayed com.insecureshop/.PrivateActivity.
+  - The runtime evidence is scoped to protected component launch. PrivateActivity.loadUrl(canary) was not directly hooked and no dynamic URL-sink claim is made.
 verification_method:
   static:
     - Verified local DEX data flow from getParcelableExtra to startActivity, including register continuity and the null guard.
-    - Recorded that the exact target component and its controllability remain unproven; no dynamic redirection was requested or inferred.
+    - Reviewed WebView2Activity and PrivateActivity Manifest declarations, BROWSABLE filter and targetSdk 29 exported semantics.
   dynamic:
-    - NOT_REACHED. No attacker-controlled Parcelable Intent was delivered to a protected target and no protected target launch was observed.
+    - CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH on 2026-12-31T01:53:06Z on Pixel 4 XL Android 13, serial 9B071FFBA005TL.
+    - Negative control: external UID 10298 directly targeted PrivateActivity and was rejected because it is not exported from UID 10292.
+    - Normal control: a url string extra without a nested Intent started and Displayed WebView2Activity.
+    - Positive test: the same external UID started WebView2Activity with extra_intent; target UID 10292 subsequently started and Displayed PrivateActivity.
+    - The external probe was removed after evidence collection and the session was released. The target APK was not modified.
 negative_conditions:
-  - No complex Parcelable Intent executor was used.
-  - startActivity alone does not prove an externally reachable target or an authorization bypass.
-  - PrivateActivity exported=false is not itself proof of a vulnerability; target and protection evidence are required before upgrading this case.
-confidence: MEDIUM
+  - startActivity alone is not the dynamic proof; acceptance relies on direct negative rejection plus target-UID PrivateActivity START and Displayed evidence.
+  - PrivateActivity.loadUrl(canary) was not directly hooked; URL sink execution is not claimed as dynamically verified.
+  - This component-launch result does not establish arbitrary sensitive-data access, file exfiltration or arbitrary code execution.
+confidence: HIGH
+runtime_identity:
+  device_serial: 9B071FFBA005TL
+  android_version: "13"
+  external_caller_uid: 10298
+  insecureshop_uid: 10292
+  test_time_utc: "2026-12-31T01:53:06Z"
+  run_id: wt006_20261231T015031Z
+  session_id: session_3267d40879862897
+  external_probe_apk_sha256: 551a275177665c5d0a3ab75d571526ffc67f4716aa5f17cb31df5ebefcc37876
 evidence_references:
   - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/source_com_insecureshop_WebView2Activity.json
     pointer: onCreate; getParcelableExtra("extra_intent") -> null check -> startActivity(v0_5) -> finish
@@ -34,5 +51,15 @@ evidence_references:
     pointer: WebView2Activity startActivity call and local register evidence
   - artifact: runs/run_20261230T070429Z_62c48e85/static/asc/raw/manifest.json
     pointer: WebView2Activity custom action and BROWSABLE filter; PrivateActivity exported=false; targetSdk=29
-  - artifact: runs/run_20261230T070429Z_62c48e85/evidence/executor_validation.json
-    pointer: evidence_catalog intent_redirections with extra_key=extra_intent, verified=true, target_component=null and explicit limitations
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt
+    pointer: NEGATIVE lines 476-479; direct UID 10298 PrivateActivity launch rejected with SecurityException and not exported from UID 10292
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt
+    pointer: NORMAL CONTROL lines 515-519; WebView2Activity start and Displayed without nested Intent
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt
+    pointer: POSITIVE lines 520-526; external UID 10298 WebView2 start followed by target UID 10292 PrivateActivity START and Displayed
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/execution-report.md
+    pointer: full build/install/trigger commands, Android 13 identity, positive and negative results, hashes, release and cleanup
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/runtime/trigger-output.json
+    pointer: adb_exit_code=0; external probe MainActivity launched successfully before its three control steps
+  - artifact: benchmark/known-vulnerabilities/evidence/wt006/external-probe/MainActivity.smali
+    pointer: external caller constructs direct-negative, normal-control and explicit nested PrivateActivity Intents

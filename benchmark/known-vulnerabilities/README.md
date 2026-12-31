@@ -4,14 +4,14 @@
 
 本知识库以官方 README 的 **19 个公开漏洞类别**为主线，将公开披露与固定 APK 核实结果分离。它不是对公开文章的摘要替代，也不是可直接执行的 Benchmark。
 
-2026-12-31 证据复核已补齐每项 `evidence_trace` 和五层证据等级；快速对照见 `evidence-matrix.md`，后续优先级见 `next-benchmark-candidates.md`，文件完整性见 `evidence/evidence-sha256.txt`。设备恢复后，KVI-005 已通过不同 UID 正向/负向测试确认，见 `evidence/wt006/execution-report.md`。
+2026-12-31 证据复核已补齐每项 `evidence_trace` 和五层证据等级；快速对照见 `evidence-matrix.md`，后续优先级见 `next-benchmark-candidates.md`，文件完整性见 `evidence/evidence-sha256.txt`。最终结构与哈希验证见 `evidence/verification-log-final-20261231.txt`。设备恢复后，KVI-005 已通过不同 UID 正向/负向测试确认，见 `evidence/wt006/execution-report.md`。
 
 - Package：`com.insecureshop`
 - APK：`InsecureShop.apk`
 - 实测 SHA256：`a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd`（与指定值一致）
 - Manifest targetSdk：29
 - 参考设备：Pixel 4 XL、Android 13、serial `9B071FFBA005TL`
-- 本轮设备状态：`adb devices -l` 返回空列表，未新增动态触发
+- 设备状态时间线：初次检查离线；设备恢复后于 `2026-12-31T01:53:06Z` 完成 WT-006 外部测试；最终 `2026-12-31T02:10:32Z` 查询时 `9B071FFBA005TL` 仍在线，session 已释放、外部测试程序已卸载
 - 主清单位置：`inventory.yaml`
 - 当前 APK 证据：`evidence/`
 - Ground Truth 审计：`../webview-v1/ground-truth-audit.md`

@@ -59,3 +59,23 @@ EXTERNAL_INTENT_TRIGGER=NOT_EXECUTED
 LOGCAT=NOT_COLLECTED_NO_DEVICE
 DIRECT_PRIVATE_ACTIVITY_CONTROL=NOT_EXECUTED
 NO_EXTRA_AND_NORMAL_BUSINESS_CONTROLS=NOT_EXECUTED
+
+--- HISTORICAL FOLLOW-UP: DEVICE RECOVERY AND WT-006 ACCEPTANCE (APPENDED 2026-12-31) ---
+The earlier BLOCKED_NO_DEVICE entries above are preserved unchanged as historical output; they are not the final state.
+Initial state: no device was attached during the earlier checks.
+Recovered state: Pixel 4 XL serial 9B071FFBA005TL was online before the WT-006 runtime test.
+WT-006 test time: 2026-12-31T01:53:06Z (UTC); device Logcat timestamps are 09:53 CST.
+WT-006 result: CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH.
+Negative evidence: external UID 10298 direct PrivateActivity launch was rejected by the non-exported boundary of UID 10292 with SecurityException.
+Normal control: URL-only WebView2Activity was Displayed.
+Positive evidence: nested WebView2Activity start from UID 10298 was followed by PrivateActivity START from UID 10292 and Displayed.
+Evidence report: benchmark/known-vulnerabilities/evidence/wt006/execution-report.md
+Positive/negative Logcat: benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt
+Scope: PrivateActivity.loadUrl(canary) was not directly hooked; no arbitrary sensitive-data access or arbitrary code execution is claimed.
+Final KVI statistics: CONFIRMED_VULNERABLE=10, INCONCLUSIVE=9, all other states=0.
+Formal acceptance: benchmark/webview-v1/ground-truth/WT-006.yaml and the WT-006 entry in benchmark/webview-v1/benchmark.yaml are now VULNERABLE; WT-001 through WT-005 are unchanged.
+Final device query time: 2026-12-31T02:10:32Z.
+Final device state: ONLINE; 9B071FFBA005TL device usb:20-2 product:coral model:Pixel_4_XL device:coral transport_id=15.
+Cleanup: session released; external probe uninstalled successfully; target APK unchanged.
+Final hash manifest: benchmark/known-vulnerabilities/evidence/evidence-sha256.txt
+Final verification log: benchmark/known-vulnerabilities/evidence/verification-log-final-20261231.txt

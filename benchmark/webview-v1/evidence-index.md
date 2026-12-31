@@ -33,13 +33,15 @@ Paths in the table are relative to `runs/run_20261230T070429Z_62c48e85/static/as
 | Intent redirection | `evidence/executor_validation.json` `evidence_catalog` entries with `intent_redirections` | Original DEX offsets, register and null guard. Target component remains null/unproven. |
 | File URL configuration | `static/asc/raw/source_com_insecureshop_WebViewActivity.json` and related classes | Static configuration only; no file exploitation evidence. |
 | Lease | `runtime/sessions/release.json` | Device session released after evidence collection. |
+| WT-006 external runtime | `../known-vulnerabilities/evidence/wt006/execution-report.md`; `../known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt` | Android 13 different-UID test: direct UID 10298 launch rejected by UID 10292 non-exported boundary; URL-only WebView2 control Displayed; nested path produced PrivateActivity START from UID 10292 and Displayed. Protected component launch confirmed; loadUrl canary was not hooked. |
+| WT-006 session and cleanup | `../known-vulnerabilities/evidence/wt006/runtime/release-output.json`; `../known-vulnerabilities/evidence/wt006/runtime/uninstall-output.txt` | Session released and external probe removed after evidence collection. |
 
 ## Missing evidence and limits
 
 1. Current Frida messages do not provide a real `root_invocation_id` or root method signature. No full same-invocation claim is made.
 2. No controlled `file://` payload, cross-origin read or exfiltration evidence exists for WT-004.
 3. WT-005 has URL load evidence, not attacker JavaScript execution evidence.
-4. WT-006 has local redirection evidence, but the actual target component, controllability and authorization impact are unresolved.
+4. WT-006 protected component launch is confirmed by different-UID positive/negative runtime evidence. `PrivateActivity.loadUrl(canary)` was not directly hooked; no arbitrary sensitive-data access or arbitrary code execution is claimed.
 5. Dynamic SSL callback was not reached for WT-003; this is a coverage limitation, not a counter-example to the static chain.
 6. Reflection, dynamically loaded code, native/IPC bridges and WebView renderer exploitation are outside this benchmark's confirmed coverage.
 

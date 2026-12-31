@@ -20,7 +20,7 @@
 | 可观察成功条件 | 负向直接启动被系统拒绝；正向经 WebView2 后出现真实 `PrivateActivity` 启动证据，且其 `loadUrl` 收到相同 canary；保存进程、返回值和完整触发工件 |
 | 预期难度 | **中**：需要不同 UID 的 Parcelable 外部调用和可靠的目标 Activity 证据，普通 adb string extra 不足以构造嵌套 Intent |
 | 当前证据缺口 | **组件启动缺口已闭合**：不同 UID 直接负向拒绝、普通 WebView2 对照、嵌套 PrivateActivity START+Displayed 均已取得。仅余 `loadUrl(canary)` 未直接 Hook；它不是本次组件边界结论的必要条件 |
-| Ground Truth 建议 | **建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**；正式 YAML 未修改。完整证据：`evidence/wt006/execution-report.md` |
+| Ground Truth 建议 | **已正式升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**。完整证据：`evidence/wt006/execution-report.md` |
 
 ### 2. KVI-003：Weak Host Validation Check
 

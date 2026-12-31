@@ -8,9 +8,9 @@ WT-006 已在 Pixel 4 XL / Android 13、serial `9B071FFBA005TL` 上完成不同 
 - 普通 URL、无嵌套 Intent 的 `WebView2Activity` 对照正常 `Displayed`。
 - 外部 UID 10298 经 `WebView2Activity.extra_intent` 传入显式嵌套 Intent 后，系统记录 PrivateActivity 由目标 UID 10292 `START`，随后 `Displayed com.insecureshop/.PrivateActivity`。
 
-因此，**KVI-005 已升级为 `CONFIRMED_VULNERABLE`；WT-006 审计建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**。正式 WT YAML 和 Benchmark 状态未修改。结论范围是非导出组件实际启动；未直接 Hook `PrivateActivity.loadUrl(canary)`。
+因此，**KVI-005 已升级为 `CONFIRMED_VULNERABLE`；WT-006 已正式升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**。其余 WT YAML 和 Benchmark 总体状态未修改。结论范围是非导出组件实际启动；未直接 Hook `PrivateActivity.loadUrl(canary)`。
 
-当前 19 项总数随之更新为：**10 项 `CONFIRMED_VULNERABLE`，9 项 `INCONCLUSIVE`**。完整证据见 `evidence/wt006/execution-report.md` 和 `evidence/wt006/logcat-wt006-20261231T015031Z.txt`。
+当前 19 项总数随之更新为：**10 项 `CONFIRMED_VULNERABLE`，9 项 `INCONCLUSIVE`**。完整证据见 `evidence/wt006/execution-report.md` 和 `evidence/wt006/logcat-wt006-20261231T015031Z.txt`。最终设备查询 `2026-12-31T02:10:32Z` 时 Pixel 4 XL 仍在线，session 已释放、测试程序已卸载。
 
 ## 2026-12-31 证据质量复核
 
@@ -47,7 +47,7 @@ WT-006 已在 Pixel 4 XL / Android 13、serial `9B071FFBA005TL` 上完成不同 
 - 正常对照：普通 URL string extra → WebView2Activity `Displayed`；
 - 嵌套正向启动：UID 10298 → WebView2Activity，随后 UID 10292 → PrivateActivity `START` + `Displayed`。
 
-证据等级为 **静态 Source→Sink + 不同 UID 外部输入 + 正向/负向运行对照 + 跨非导出组件实际影响**。KVI-005 已改为 `CONFIRMED_VULNERABLE`；WT-006 建议升级，但正式文件未改。未直接 Hook `PrivateActivity.loadUrl(canary)`，该 sink 不列入动态结论。
+证据等级为 **静态 Source→Sink + 不同 UID 外部输入 + 正向/负向运行对照 + 跨非导出组件实际影响**。KVI-005 已改为 `CONFIRMED_VULNERABLE`；WT-006 已正式升级。未直接 Hook `PrivateActivity.loadUrl(canary)`，该 sink 不列入动态结论。
 
 本轮后续 Benchmark 的最终优先级以 `next-benchmark-candidates.md` 为准；下文初次审计的候选讨论保留用于追踪结论演变。
 
@@ -170,7 +170,7 @@ WT-006 已在 Pixel 4 XL / Android 13、serial `9B071FFBA005TL` 上完成不同 
 - **WT-003**：保留 `VULNERABLE`；非空 handler proceed 和注册链完整，动态仍 NOT_REACHED。
 - **WT-004**：保留 `INCONCLUSIVE`；配置存在但文件影响未证实，修改版 POC 不适用。
 - **WT-005**：保留 `INCONCLUSIVE`；JS enabled/URL load 不是攻击者脚本执行，data URI 可另建候选。
-- **WT-006**：最新建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`；直接负向拒绝与嵌套目标 UID 启动/Displayed 均已取得真实日志。正式 Ground Truth 未修改。
+- **WT-006**：已正式升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`；直接负向拒绝与嵌套目标 UID 启动/Displayed 均已取得真实日志。
 
 完整支持证据、反向证据、公开对应和逐项修改建议见 `../webview-v1/ground-truth-audit.md`。
 

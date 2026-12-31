@@ -62,6 +62,8 @@
 
 ## 状态汇总
 
+最终验证日志：`evidence/verification-log-final-20261231.txt`。
+
 - `CONFIRMED_VULNERABLE`：10 项。
 - `CONFIRMED_NOT_VULNERABLE`：0 项。
 - `IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE`：0 项。
@@ -74,8 +76,9 @@
 - 负向控制：外部 UID 10298 直接启动 PrivateActivity，被系统以 `not exported from uid 10292` / `SecurityException` 拒绝。
 - 正常对照：普通 URL string extra 启动 WebView2Activity，并出现 `Displayed`。
 - 正向证据：外层 WebView2 来自 UID 10298，随后 PrivateActivity 由目标 UID 10292 启动，并出现 `Displayed`。
-- 等级：`I=C, D=C, C=R, T=R, X=R`；**跨非导出组件启动已运行确认**。建议 WT-006 升级为 `VULNERABLE`，正式 YAML 未修改。
+- 等级：`I=C, D=C, C=R, T=R, X=R`；**跨非导出组件启动已运行确认**。WT-006 已正式升级为 `VULNERABLE`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。
 - 范围限制：未直接 Hook `PrivateActivity.loadUrl(canary)`，不将该 sink 声称为动态已验证。完整证据：`evidence/wt006/execution-report.md`。
+- 设备时间线：初次离线；`2026-12-31T01:53:06Z` 测试成功；最终 `2026-12-31T02:10:32Z` 查询设备仍在线，session 已释放、测试程序已卸载。
 
 ## 采用限制
 

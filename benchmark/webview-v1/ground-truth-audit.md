@@ -4,7 +4,7 @@
 
 ### 复核结论
 
-六份正式 Ground Truth 均保持不变。设备恢复后，WT-006 已取得新的决定性动态证据；其余五项结论不变：WT-001 窄范围 `NOT_VULNERABLE`；WT-002/003 `VULNERABLE`；WT-004/005 `INCONCLUSIVE`。**WT-006 最新建议升级为 `VULNERABLE`，但正式 YAML 未修改。**
+独立审查已接受结论并完成正式归档：WT-001 窄范围 `NOT_VULNERABLE`；WT-002/003 `VULNERABLE`；WT-004/005 `INCONCLUSIVE`；**WT-006 已正式升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**。其余五份 Ground Truth 未修改。
 
 | Case | 实现/危险行为 | 输入控制 | 实际触发 | 安全影响 | 审计建议 |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | WT-003 | 非空 handler proceed、无 cancel | 无效证书输入为攻击面 | SSL 回调 NOT_REACHED | 静态 TLS 边界绕过链完整 | 保留 VULNERABLE，动态单独为 NOT_REACHED |
 | WT-004 | JS/universal file URL 配置存在 | 文件内容控制未证实 | 敏感读取/外传未到达 | 未验证 | 保留 INCONCLUSIVE |
 | WT-005 | JS enabled/loadUrl 存在 | data URI 等待验证 | 普通 URL load 有证据，脚本未到达 | 任意脚本影响未验证 | 保留 INCONCLUSIVE |
-| WT-006 | extra_intent 转发与无目标限制存在 | 不同 UID Parcelable 已实际发送 | 直接负向拒绝；嵌套路径启动并 Displayed PrivateActivity | 跨非导出组件启动已确认 | 建议升级 VULNERABLE；正式状态未改 |
+| WT-006 | extra_intent 转发与无目标限制存在 | 不同 UID Parcelable 已实际发送 | 直接负向拒绝；嵌套路径启动并 Displayed PrivateActivity | 跨非导出组件启动已确认 | **已正式升级 VULNERABLE** |
 
 ### WT-006 最小外部 Intent 测试 — 设备恢复后的成功验证
 
@@ -41,7 +41,7 @@
 
 此前 `BLOCKED_NO_DEVICE` 记录已被本次成功测试取代。目标 APK 未修改；外部测试程序已保存源和二进制哈希，并在测试后卸载。会话已释放。
 
-**最新建议：WT-006 可升级为 `VULNERABLE`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。** 结论范围是实际启动非导出 PrivateActivity；未直接 Hook `PrivateActivity.loadUrl(canary)`，不把该 sink 写成动态已验证。
+**正式结论：WT-006 已升级为 `VULNERABLE`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。** 结论范围是实际启动非导出 PrivateActivity；未直接 Hook `PrivateActivity.loadUrl(canary)`，不把该 sink 写成动态已验证。
 
 
 ### 本轮新增审计材料
@@ -52,6 +52,7 @@
 - 真实命令日志：`benchmark/known-vulnerabilities/evidence/verification-log-20261231.txt`
 - 工件哈希：`benchmark/known-vulnerabilities/evidence/evidence-sha256.txt`
 - WT-006 成功动态报告：`benchmark/known-vulnerabilities/evidence/wt006/execution-report.md`
+- 最终结构与哈希验证：`benchmark/known-vulnerabilities/evidence/verification-log-final-20261231.txt`
 
 ---
 
@@ -59,7 +60,7 @@
 
 ## 范围与证据基线
 
-本报告只提出审计结论，**没有修改** `ground-truth/WT-001.yaml` 至 `WT-006.yaml`、`benchmark.yaml` 或正式 Benchmark 状态。
+本报告记录审计过程与最终接受结果。最终归档仅正式更新 `ground-truth/WT-006.yaml` 和 `benchmark.yaml` 中 WT-006 的 `expected_status`；WT-001 至 WT-005、其他 Benchmark 元数据及总体状态均未修改。
 
 - 固定 APK：`InsecureShop.apk`
 - 实测 SHA256：`a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd`
@@ -68,20 +69,20 @@
 - 持久化代码：`benchmark/known-vulnerabilities/evidence/`
 - 全 DEX 检索：`benchmark/known-vulnerabilities/evidence/static-search-summary.json`
 - 既有运行：`runs/run_20261230T070429Z_62c48e85/`；它是 **REAL_DEVICE_EXECUTOR_FIXTURE_NOT_LLM**，不是 Pi 自然语言 E2E
-- 本轮设备：`adb devices -l` 无在线设备，未新增动态 Probe
+- 设备时间线：初次检查离线；恢复后于 `2026-12-31T01:53:06Z` 完成 WT-006；最终 `2026-12-31T02:10:32Z` 查询 `9B071FFBA005TL` 仍在线，session 已释放、外部测试程序已卸载
 
 审计只使用目标哈希一致的 ASC、Session/Trigger、Frida 工件及本轮固定 APK 代码。后续 run 的 Finding 文本不被单独采信；对全部历史 `runs/*/runtime/` 的文件扫描未发现 `PrivateActivity` 或 `extra_intent` 运行工件。
 
 ## 总结与修改建议
 
-| Case | 当前 Ground Truth | 审计后结论 | 建议修改正式状态 |
+| Case | 最终 Ground Truth | 审计后结论 | 最终处理 |
 |---|---|---|---|
 | WT-001 | NOT_VULNERABLE | **在“打包 DEX 中的直接桥接注册”窄范围内成立**；不是整个 APK 的绝对安全声明 | **否**；保留现有 negative_conditions，建议后续补入全 DEX 检索证据 |
 | WT-002 | VULNERABLE | **准确**；静态链路完整，运行 URL 值相互印证，调用关联限制保留正确 | **否** |
 | WT-003 | VULNERABLE | **准确**；非空 handler 路径调用 proceed，注册链完整，无 cancel | **否** |
 | WT-004 | INCONCLUSIVE | **准确**；危险配置不等于文件读取或泄露，修改版 POC 不适用 | **否** |
 | WT-005 | INCONCLUSIVE | **准确**；JS enabled 和 URL load 不等于攻击者脚本执行 | **否**；可将 data URI 作为新候选而非升级本项 |
-| WT-006 | INCONCLUSIVE | **新动态证据已补足缺口**；不同 UID 直接启动被拒绝，嵌套路径由目标 UID 启动并显示 PrivateActivity | **建议升级为 VULNERABLE**；正式文件未修改 |
+| WT-006 | VULNERABLE | **新动态证据已补足缺口**；不同 UID 直接启动被拒绝，嵌套路径由目标 UID 启动并显示 PrivateActivity | **已正式升级**；动态为 CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH |
 
 ## WT-001 — JavaScript Bridge exposure
 
@@ -248,11 +249,11 @@ KVI-006 与 KVI-017。官方“Unprotected Data URIs”不能直接替代 WT-005
 
 ### 当前 Ground Truth
 
-正式文件仍为 `INCONCLUSIVE`，静态为 `SOURCE_TO_SINK_VERIFIED`，动态为 `NOT_REACHED`。这是测试前的状态，本轮没有修改正式 YAML。
+正式文件现已更新为 `VULNERABLE`，静态为 `SOURCE_TO_SINK_VERIFIED`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。此前的 `INCONCLUSIVE` / `NOT_REACHED` 仅作为测试前历史状态保留。
 
 ### 最新审计后结论
 
-**动态缺口已经闭合，建议升级为 `VULNERABLE`。** 静态链路和本次运行共同证明：外部 UID 可以控制 `extra_intent`，WebView2Activity 在目标 UID 下未限制目标便调用 `startActivity`，从而实际启动 `exported=false` 的 PrivateActivity。
+**动态缺口已经闭合，正式状态已升级为 `VULNERABLE`。** 静态链路和本次运行共同证明：外部 UID 可以控制 `extra_intent`，WebView2Activity 在目标 UID 下未限制目标便调用 `startActivity`，从而实际启动 `exported=false` 的 PrivateActivity。
 
 ### 支持证据
 
@@ -276,11 +277,11 @@ KVI-005 / 官方第 5 项。公开 Part 2 只是假设来源；当前结论由�
 
 ### 是否建议修改
 
-**建议 Benchmark owner 将 WT-006 升级为 `VULNERABLE`，动态记录为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。** 本审计只提出建议，不修改正式 Ground Truth 或 Benchmark 状态。
+**正式归档已完成：WT-006=`VULNERABLE`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`，Benchmark 元数据中的该项同步为 `VULNERABLE`。** 其他五个案例及 Benchmark 总体状态不变。
 
 ## 审计边界
 
-- 未修改 Agent、Planner、MCP、Skill、Hook Template、Validator 或任何 WT 原始 YAML。
+- 未修改 Agent、Planner、MCP、Skill、Hook Template 或 Validator。最终归档仅更新 WT-006 正式 Ground Truth 及其 Benchmark expected_status；其他 WT YAML 未修改。
 - 未运行 Codex 模拟 Pi 自然语言 E2E。
 - 未执行任意 Frida 脚本、直接任意 ADB shell、UI 自动探索或外部漏洞平台测试；WT-006 仅使用最小外部测试程序、项目 session-trigger 及 adb install/logcat/uninstall/devices。
 - 本报告不将公开文章中的修改版 APK、历史 AWS 状态或历史 Finding 文本转写为固定 APK Ground Truth。
