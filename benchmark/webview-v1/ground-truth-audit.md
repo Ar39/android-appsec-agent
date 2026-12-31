@@ -4,7 +4,7 @@
 
 ### 复核结论
 
-六份正式 Ground Truth 均保持不变。本轮没有发现需要修改正式状态的新证据，结论仍为：WT-001 窄范围 `NOT_VULNERABLE`；WT-002/003 `VULNERABLE`；WT-004/005/006 `INCONCLUSIVE`。
+六份正式 Ground Truth 均保持不变。设备恢复后，WT-006 已取得新的决定性动态证据；其余五项结论不变：WT-001 窄范围 `NOT_VULNERABLE`；WT-002/003 `VULNERABLE`；WT-004/005 `INCONCLUSIVE`。**WT-006 最新建议升级为 `VULNERABLE`，但正式 YAML 未修改。**
 
 | Case | 实现/危险行为 | 输入控制 | 实际触发 | 安全影响 | 审计建议 |
 |---|---|---|---|---|---|
@@ -13,34 +13,36 @@
 | WT-003 | 非空 handler proceed、无 cancel | 无效证书输入为攻击面 | SSL 回调 NOT_REACHED | 静态 TLS 边界绕过链完整 | 保留 VULNERABLE，动态单独为 NOT_REACHED |
 | WT-004 | JS/universal file URL 配置存在 | 文件内容控制未证实 | 敏感读取/外传未到达 | 未验证 | 保留 INCONCLUSIVE |
 | WT-005 | JS enabled/loadUrl 存在 | data URI 等待验证 | 普通 URL load 有证据，脚本未到达 | 任意脚本影响未验证 | 保留 INCONCLUSIVE |
-| WT-006 | extra_intent 转发与无目标限制存在 | 外部 Parcelable 静态支持 | 仅外部入口曾到达；嵌套目标未执行 | PrivateActivity 启动未验证 | 保留 INCONCLUSIVE |
+| WT-006 | extra_intent 转发与无目标限制存在 | 不同 UID Parcelable 已实际发送 | 直接负向拒绝；嵌套路径启动并 Displayed PrivateActivity | 跨非导出组件启动已确认 | 建议升级 VULNERABLE；正式状态未改 |
 
-### WT-006 最小外部 Intent 测试 — 完整本轮结果
+### WT-006 最小外部 Intent 测试 — 设备恢复后的成功验证
 
-**测试状态：`BLOCKED_NO_DEVICE`。证据等级：静态 Source→Sink 已确认；运行仅外部入口到达；目标组件和安全影响未验证。**
+**测试状态：`CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。证据等级：不同 UID 正向启动与负向拒绝均成立；跨非导出组件边界的运行影响已确认。**
 
-实际执行的设备前置检查：
+完整报告：`benchmark/known-vulnerabilities/evidence/wt006/execution-report.md`；完整日志：`benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt`。
+
+| 对照 | Android 13 真实结果 |
+|---|---|
+| 外部 UID 10298 直接启动 PrivateActivity | 系统记录 `not exported from uid 10292`，测试程序收到 `SecurityException` |
+| 普通 URL、无嵌套 Intent 启动 WebView2Activity | `Displayed com.insecureshop/.WebView2Activity` |
+| 外部 UID 10298 启动 WebView2Activity，extra_intent 显式指向 PrivateActivity | 随后系统记录 `START ... PrivateActivity ... from uid 10292`，并记录 `Displayed com.insecureshop/.PrivateActivity` |
+
+决定性日志：
 
 ```text
-$ adb devices -l
-List of devices attached
+12-31 09:53:06.736 ... START u0 {cmp=com.insecureshop/.PrivateActivity (has extras)} from uid 10298
+12-31 09:53:06.736 ... Permission Denial: ... not exported from uid 10292
+12-31 09:53:06.737 ... WT006_PROBE: DIRECT_NEGATIVE_REJECTED_SECURITY
 
-[exit_code=0]
+12-31 09:53:13.759 ... START u0 {act=com.insecureshop.action.WEBVIEW cmp=com.insecureshop/.WebView2Activity (has extras)} from uid 10298
+12-31 09:53:13.797 ... START u0 {cmp=com.insecureshop/.PrivateActivity (has extras)} from uid 10292
+12-31 09:53:13.866 ... Displayed com.insecureshop/.PrivateActivity: +108ms
 ```
 
-| 要求步骤 | 本轮真实结果 |
-|---|---|
-| 外部程序/adb 构造 WebView2Activity 外层 Intent | **NOT_EXECUTED**：无在线设备，且普通 string extra 不足以构造嵌套 Parcelable |
-| `extra_intent` 指向 PrivateActivity | **NOT_EXECUTED**；未修改目标 APK、exported 或测试参数 |
-| 观察真正进入 PrivateActivity | **NOT_REACHED**；没有新 Activity/Hook/进程工件 |
-| 保存完整命令、返回值、Logcat | 设备命令和返回值如上；**Logcat=NOT_COLLECTED_NO_DEVICE**，没有伪造日志 |
-| 无 `extra_intent` 对照 | **NOT_EXECUTED**；只有历史普通 string-extra 入口证据，不冒充本轮对照 |
-| 正常业务调用对照 | **NOT_EXECUTED** |
-| 直接启动 PrivateActivity 负向控制 | **NOT_EXECUTED** |
+此前 `BLOCKED_NO_DEVICE` 记录已被本次成功测试取代。目标 APK 未修改；外部测试程序已保存源和二进制哈希，并在测试后卸载。会话已释放。
 
-历史证据仍只支持：WebView2Activity 外部入口曾成功触发，以及固定 DEX 中 `extra_intent` 的非空判断后直接 `startActivity`。它们不能证明 Android 13 上外部显式嵌套 Intent 已实际启动 `exported=false` 的 PrivateActivity。
+**最新建议：WT-006 可升级为 `VULNERABLE`，动态为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。** 结论范围是实际启动非导出 PrivateActivity；未直接 Hook `PrivateActivity.loadUrl(canary)`，不把该 sink 写成动态已验证。
 
-**最终建议：保持 WT-006=`INCONCLUSIVE`、动态=`NOT_REACHED`；本轮阻塞原因是无设备。不得把 `BLOCKED_NO_DEVICE` 写成漏洞不存在，也不得写成漏洞已确认。** 后续测试必须同时保存不同 UID 正向启动、直接启动负向拒绝、无 extra/正常业务对照及目标 Activity/URL canary 证据。
 
 ### 本轮新增审计材料
 
@@ -49,6 +51,7 @@ List of devices attached
 - 候选优先级：`benchmark/known-vulnerabilities/next-benchmark-candidates.md`
 - 真实命令日志：`benchmark/known-vulnerabilities/evidence/verification-log-20261231.txt`
 - 工件哈希：`benchmark/known-vulnerabilities/evidence/evidence-sha256.txt`
+- WT-006 成功动态报告：`benchmark/known-vulnerabilities/evidence/wt006/execution-report.md`
 
 ---
 
@@ -78,7 +81,7 @@ List of devices attached
 | WT-003 | VULNERABLE | **准确**；非空 handler 路径调用 proceed，注册链完整，无 cancel | **否** |
 | WT-004 | INCONCLUSIVE | **准确**；危险配置不等于文件读取或泄露，修改版 POC 不适用 | **否** |
 | WT-005 | INCONCLUSIVE | **准确**；JS enabled 和 URL load 不等于攻击者脚本执行 | **否**；可将 data URI 作为新候选而非升级本项 |
-| WT-006 | INCONCLUSIVE | **准确且应保持**；外部入口和本地转发已证实，但 PrivateActivity 实启未证实 | **否**；不同意仅凭静态转发升级为 VULNERABLE |
+| WT-006 | INCONCLUSIVE | **新动态证据已补足缺口**；不同 UID 直接启动被拒绝，嵌套路径由目标 UID 启动并显示 PrivateActivity | **建议升级为 VULNERABLE**；正式文件未修改 |
 
 ## WT-001 — JavaScript Bridge exposure
 
@@ -245,56 +248,39 @@ KVI-006 与 KVI-017。官方“Unprotected Data URIs”不能直接替代 WT-005
 
 ### 当前 Ground Truth
 
-`INCONCLUSIVE`；`WebView2Activity.onCreate` 的 `getParcelableExtra("extra_intent") → null check → startActivity(same object) → finish` 已静态确认，动态为 `NOT_REACHED`。
+正式文件仍为 `INCONCLUSIVE`，静态为 `SOURCE_TO_SINK_VERIFIED`，动态为 `NOT_REACHED`。这是测试前的状态，本轮没有修改正式 YAML。
 
-### 审计后结论
+### 最新审计后结论
 
-**当前状态准确，不能仅凭转发代码升级。**
-
-已确认的事实：
-
-1. `WebView2Activity` 有自定义 `com.insecureshop.action.WEBVIEW`、DEFAULT、BROWSABLE filter；targetSdk 29 下对外可达。
-2. 既有真实 Trigger 成功打开 `WebView2Activity`，证明入口可触发；该 Trigger 只有普通 string URL extra，不携带嵌套 Parcelable Intent。
-3. smali 在 167–177 行读取并 cast `extra_intent`，181–190 行对同一个 `v0` 做非空检查、直接 `startActivity(v0)`、finish、return；没有目标 package/class allowlist。
-4. `PrivateActivity` 声明 `exported=false`，其 `onCreate` 读取 `url` 并调用 `loadUrl`。
-
-尚未确认的事实：外部调用者构造的显式嵌套 Intent 是否在目标 Android 13 上实际经此路径启动 `PrivateActivity`。没有 `PrivateActivity.onCreate`、目标启动结果或嵌套 URL canary 工件。`exported=false` 既不是“重定向一定安全”的证明，也不是“重定向必然可利用”的证明。
+**动态缺口已经闭合，建议升级为 `VULNERABLE`。** 静态链路和本次运行共同证明：外部 UID 可以控制 `extra_intent`，WebView2Activity 在目标 UID 下未限制目标便调用 `startActivity`，从而实际启动 `exported=false` 的 PrivateActivity。
 
 ### 支持证据
 
-- `evidence/AndroidManifest.xml#WebView2Activity`
-- `evidence/AndroidManifest.xml#PrivateActivity`
-- `evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate`
-- `evidence/smali/com/insecureshop/PrivateActivity.smali#onCreate`
-- `runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_002_attempt_0_trigger.json`
-- `runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_024.json`
-- `runs/run_20261230T070429Z_62c48e85/static/asc/raw/disassemble_sm_033.json`
+1. `evidence/AndroidManifest.xml#WebView2Activity`：自定义 WEBVIEW、DEFAULT、BROWSABLE filter；targetSdk 29。
+2. `evidence/AndroidManifest.xml#PrivateActivity`：`exported=false`。
+3. `evidence/smali/com/insecureshop/WebView2Activity.smali#onCreate`：读取 `extra_intent`，同一对象非空后直接 `startActivity`；无 package/component/action allowlist。
+4. `evidence/wt006/external-probe/MainActivity.smali`：不同 UID 外部测试程序实际构造负向、普通和嵌套 Intent。
+5. `evidence/wt006/runtime/trigger-output.json`：外部测试 Activity 真实启动成功。
+6. `evidence/wt006/logcat-wt006-20261231T015031Z.txt`：直接负向拒绝、普通 WebView2 Displayed、目标 UID 转发及 PrivateActivity Displayed。
+7. `evidence/wt006/execution-report.md`：完整命令、UID、时序、哈希、会话释放和测试程序清理。
 
-### 反向证据与实际验证结果
+### 反向证据与范围限制
 
-- `evidence/static-search-summary.json#historical_runtime_private_activity_or_extra_intent_artifact_hits` 为 `[]`。
-- 本轮 `adb devices -l` 实际输出只有 `List of devices attached`，没有设备；未执行新的外部 Intent 触发。
-- `runs/run_20261230T081220Z_32e8d0c1/report/report.md` 虽包含“可启动 PrivateActivity”的 Finding 文本，但同一报告明确记录 Trigger 成功 0、Hook 安装 0、目标路径到达 0，动态为 `NOT_RUN`，**不构成验证证据**。
-- 因此，本轮对“是否能通过外部 Intent 实际启动 PrivateActivity”的回答是：**未验证，不能声称已成功启动。**
+- 负向控制不是反证漏洞不存在，而是证明直接路径受到系统保护；正是同一外部 UID 在嵌套路径中改由目标 UID 启动成功，构成边界绕过证据。
+- 未直接 Hook `PrivateActivity.loadUrl(canary)`；本结论的安全影响限定为**实际启动非导出组件**，不额外声称 URL sink 已动态验证。
+- 本轮没有使用自定义 Frida 脚本，也没有修改目标 APK 或 exported 属性。
 
 ### 公开资料对应
 
-KVI-005；Part 2 Vulnerability #11 提供第三方攻击场景，但其 APK 哈希不匹配证明缺失，且文章整体声明使用 patched target。公开场景不能代替当前设备和固定 APK 的运行证据。
+KVI-005 / 官方第 5 项。公开 Part 2 只是假设来源；当前结论由固定 APK、不同 UID 正向/负向运行和系统日志独立建立。
 
 ### 是否建议修改
 
-**不建议修改正式状态，保持 `INCONCLUSIVE`。** 旧审计草稿中“仅凭静态链升级 VULNERABLE”的建议不采纳。
-
-设备恢复后，应通过项目授权的 `android_webview_test`/最小外部触发能力执行一次不同 UID 的测试：
-
-1. 负向控制：外部测试调用者直接启动 `PrivateActivity`，保存真实 SecurityException/拒绝结果。
-2. 正向触发：外部调用者显式启动 `WebView2Activity`，`extra_intent` 为显式指向 `PrivateActivity` 的 Parcelable Intent，嵌套 `url` 使用唯一 canary。
-3. 客观证据：保存外层 Trigger、目标进程/PID、`PrivateActivity.onCreate` 到达和 `loadUrl(canary)`；若使用 Hook，只能使用项目批准的模板。
-4. 只有正向路径成功且负向控制被系统拒绝时，才把“跨非导出边界”升级为已证实；失败则记录真实错误并重新审计系统限制。
+**建议 Benchmark owner 将 WT-006 升级为 `VULNERABLE`，动态记录为 `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`。** 本审计只提出建议，不修改正式 Ground Truth 或 Benchmark 状态。
 
 ## 审计边界
 
 - 未修改 Agent、Planner、MCP、Skill、Hook Template、Validator 或任何 WT 原始 YAML。
 - 未运行 Codex 模拟 Pi 自然语言 E2E。
-- 未执行任意 Frida 脚本、ADB shell、UI 自动探索或外部漏洞平台测试。
+- 未执行任意 Frida 脚本、直接任意 ADB shell、UI 自动探索或外部漏洞平台测试；WT-006 仅使用最小外部测试程序、项目 session-trigger 及 adb install/logcat/uninstall/devices。
 - 本报告不将公开文章中的修改版 APK、历史 AWS 状态或历史 Finding 文本转写为固定 APK Ground Truth。

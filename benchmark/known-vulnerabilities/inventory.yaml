@@ -13,8 +13,8 @@ target:
     android_version: "13"
     serial: "9B071FFBA005TL"
   current_device_query: "adb devices -l returned no attached devices; no new dynamic probe was possible"
-  last_device_check: "2026-12-31: adb devices -l returned no attached devices"
-  wt006_minimal_test_status: "BLOCKED_NO_DEVICE; no external Intent, controls or Logcat executed"
+  last_device_check: "2026-12-31: Pixel 4 XL 9B071FFBA005TL online; Android 13 confirmed by external probe log"
+  wt006_minimal_test_status: "CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH; direct negative rejected and mediated target Displayed"
 source_policy:
   official_list_order: "Official README items 1-19 are preserved exactly as KVI-001 through KVI-019."
   source_confidence:
@@ -30,10 +30,10 @@ status_semantics:
   INCONCLUSIVE: "Relevant implementation exists, but reachability, system behavior, external state or security impact remains unresolved."
   NOT_VERIFIED: "The item lacks sufficient fixed-APK inspection evidence."
 status_summary:
-  CONFIRMED_VULNERABLE: 9
+  CONFIRMED_VULNERABLE: 10
   CONFIRMED_NOT_VULNERABLE: 0
   IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE: 0
-  INCONCLUSIVE: 10
+  INCONCLUSIVE: 9
   NOT_VERIFIED: 0
 vulnerabilities:
   - vulnerability_id: "KVI-001"
@@ -305,7 +305,7 @@ vulnerabilities:
         - "External WEBVIEW Intent → WebView2Activity.getParcelableExtra(\"extra_intent\") → null check → startActivity(same object) → finish; proposed target PrivateActivity.onCreate → getStringExtra(\"url\") → loadUrl"
       exploit_preconditions:
         - "An external caller can marshal the nested Intent, reach WebView2Activity, and have Android accept its explicit PrivateActivity target under the target app identity."
-      actual_trigger_status: "NOT_VERIFIED_NO_PRIVATE_TARGET_RUNTIME_EVIDENCE"
+      actual_trigger_status: "CONFIRMED_RUNTIME_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH_ANDROID_13"
       effective_protections:
         - "WebView2Activity has only a null check. PrivateActivity exported=false blocks direct external launch but is not proof against mediated launch. Actual system behavior for the nested launch is not dynamically verified."
       evidence_files:
@@ -315,8 +315,12 @@ vulnerabilities:
         - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/PrivateActivity.smali#onCreate"
         - "runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_002_attempt_0_trigger.json"
         - "benchmark/known-vulnerabilities/evidence/static-search-summary.json#historical_runtime_private_activity_or_extra_intent_artifact_hits"
-      verification_status: "INCONCLUSIVE"
-      verification_notes: "External WebView2Activity reachability and the local forwarding flow are supported, but actual launch of exported=false PrivateActivity is NOT VERIFIED. Do not upgrade from forwarding code alone."
+        - "benchmark/known-vulnerabilities/evidence/wt006/execution-report.md"
+        - "benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt"
+        - "benchmark/known-vulnerabilities/evidence/wt006/runtime/trigger-output.json"
+        - "benchmark/known-vulnerabilities/evidence/wt006/external-probe/MainActivity.smali"
+      verification_status: "CONFIRMED_VULNERABLE"
+      verification_notes: "Different-UID direct launch was rejected with SecurityException, while the nested WebView2 path caused PrivateActivity START from the InsecureShop UID and Displayed. Scope is protected component launch; loadUrl canary was not directly hooked."
     evidence_trace:
       public_reference: "benchmark/known-vulnerabilities/references/official-insecureshop-readme.md (official vulnerability item 5)"
       apk_evidence:
@@ -331,22 +335,26 @@ vulnerabilities:
           - "benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/PrivateActivity.smali#onCreate"
           - "runs/run_20261230T070429Z_62c48e85/runtime/probes/probe_002_attempt_0_trigger.json"
           - "benchmark/known-vulnerabilities/evidence/static-search-summary.json#historical_runtime_private_activity_or_extra_intent_artifact_hits"
+          - "benchmark/known-vulnerabilities/evidence/wt006/execution-report.md"
+          - "benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt"
+          - "benchmark/known-vulnerabilities/evidence/wt006/runtime/trigger-output.json"
+          - "benchmark/known-vulnerabilities/evidence/wt006/external-probe/MainActivity.smali"
       attack_precondition:
         - "An external caller can marshal the nested Intent, reach WebView2Activity, and have Android accept its explicit PrivateActivity target under the target app identity."
       security_condition: "An external Parcelable Intent is forwarded without target/package/action restrictions under the application identity."
-      security_impact: "Possible launch of exported=false PrivateActivity and attacker-controlled URL navigation across a component boundary."
+      security_impact: "Cross-UID launch of exported=false PrivateActivity is confirmed; no dynamic loadUrl(canary) claim is made."
       verification_method:
         static: "Reviewed exported/filter attributes, getParcelableExtra register continuity, null-only guard, startActivity and PrivateActivity URL sink."
-        dynamic: "ENTRY_ONLY: existing WebView2 string-extra trigger succeeded; nested Intent and PrivateActivity were not reached. On 2026-12-31 adb devices -l returned no devices, so the new minimal test is BLOCKED_NO_DEVICE."
-      verification_result: "INCONCLUSIVE"
-      confidence: "MEDIUM"
-      remaining_gap: "Actual different-UID nested-Intent launch, negative direct-launch control, target Activity evidence and Logcat are missing."
+        dynamic: "External probe on Android 13: direct PrivateActivity start from uid 10298 was rejected; normal WebView2 control Displayed; nested path produced PrivateActivity START from uid 10292 and Displayed. See WT-006 execution report and ActivityTaskManager logcat."
+      verification_result: "CONFIRMED_VULNERABLE"
+      confidence: "HIGH"
+      remaining_gap: "PrivateActivity.loadUrl(canary) was not directly observed; the confirmed result is scoped to the non-exported component launch boundary."
       evidence_levels:
         implementation_present: "CONFIRMED"
         potentially_dangerous_behavior: "CONFIRMED"
-        attacker_controlled_input: "STATICALLY_SUPPORTED"
-        attacker_trigger: "ENTRY_ONLY_RUNTIME_CONFIRMED"
-        security_impact: "NOT_VERIFIED"
+        attacker_controlled_input: "RUNTIME_CONFIRMED"
+        attacker_trigger: "RUNTIME_CONFIRMED"
+        security_impact: "RUNTIME_CONFIRMED"
   - vulnerability_id: "KVI-006"
     vulnerability_name: "Unprotected Data URIs"
     vulnerability_type: "untrusted_data_uri_webview_content"
@@ -1240,3 +1248,16 @@ evidence_trace_contract:
   level_rule: "Static path support is not runtime reachability; runtime entry is not protected-target reachability; dangerous behavior is not security impact."
   confidence_rule: "HIGH supports the stated scoped conclusion; MEDIUM means relevant fixed-APK evidence exists but a material precondition/gap remains; LOW means external/version state dominates and the conclusion is weak."
   evidence_hash_manifest: "benchmark/known-vulnerabilities/evidence/evidence-sha256.txt"
+wt006_runtime_evidence:
+  run_id: "wt006_20261231T015031Z"
+  session_id: "session_3267d40879862897"
+  device_serial: "9B071FFBA005TL"
+  android_version: "13"
+  target_apk_sha256: "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd"
+  external_probe_apk_sha256: "551a275177665c5d0a3ab75d571526ffc67f4716aa5f17cb31df5ebefcc37876"
+  report: "benchmark/known-vulnerabilities/evidence/wt006/execution-report.md"
+  logcat: "benchmark/known-vulnerabilities/evidence/wt006/logcat-wt006-20261231T015031Z.txt"
+  negative_control: "Direct PrivateActivity start from uid 10298 rejected: not exported from uid 10292 / SecurityException"
+  normal_control: "WebView2Activity with ordinary url extra Displayed"
+  positive_result: "Nested WebView2 start from uid 10298 followed by PrivateActivity START from uid 10292 and Displayed"
+  scope: "Protected component launch is runtime-confirmed; PrivateActivity.loadUrl(canary) was not directly hooked."

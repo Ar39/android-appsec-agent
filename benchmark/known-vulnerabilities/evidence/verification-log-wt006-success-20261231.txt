@@ -1,0 +1,37 @@
+
+$ python3 /tmp/validate-wt006-runtime.py
+PASS Android 13 : WT006_PROBE: 13
+PASS negative direct UID : PrivateActivity (has extras)} from uid 10298
+PASS negative export denial : not exported from uid 10292
+PASS negative exception : DIRECT_NEGATIVE_REJECTED_SECURITY
+PASS normal control start : CONTROL_NO_EXTRA_STARTACTIVITY_RETURNED
+PASS normal control displayed : Displayed com.insecureshop/.WebView2Activity
+PASS nested external entry : WebView2Activity (has extras)} from uid 10298
+PASS nested outer return not proof : NESTED_POSITIVE_OUTER_STARTACTIVITY_RETURNED_NOT_TARGET_PROOF
+PASS private target UID : PrivateActivity (has extras)} from uid 10292
+PASS private displayed : Displayed com.insecureshop/.PrivateActivity
+PASS sequence complete : PROBE_SEQUENCE_COMPLETE nonce=wt006-20261231T015031Z
+PASS chronology: negative rejection < normal control < nested external entry < target-UID PrivateActivity START < Displayed
+PASS session released: session_3267d40879862897
+PASS external probe removed: Success
+PASS SHA256 InsecureShop.apk a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd
+PASS SHA256 benchmark/known-vulnerabilities/evidence/wt006/external-probe/wt006-external-probe-signed.apk 551a275177665c5d0a3ab75d571526ffc67f4716aa5f17cb31df5ebefcc37876
+WT006 RUNTIME VALIDATION PASS: protected component launch confirmed; loadUrl canary remains unhooked and is not claimed
+[exit_code=0]
+
+$ ruby /tmp/verify-kvi-structure-20261231.rb
+OFFICIAL COVERAGE PASS: exactly 19 ordered names and unique IDs; no omissions/duplicates
+SOURCE SEPARATION PASS: official source on all items; supplementary modified-APK labels valid
+EVIDENCE TRACE PASS: 19 complete traces, five levels, consistent results, all evidence files present
+STATUS COUNTS: {"CONFIRMED_VULNERABLE" => 10, "INCONCLUSIVE" => 9}
+OUTPUT STRUCTURE PASS: matrix=19 rows; prioritized candidates=7
+[exit_code=0]
+
+$ python3 /tmp/verify-kvi-hashes-20261231.py
+EVIDENCE HASH VERIFY PASS: 74 files match benchmark/known-vulnerabilities/evidence/evidence-sha256.txt
+[exit_code=0]
+
+$ git diff --exit-code 9a5c709008a48605288e63bf2d88d52aa8f6f051 -- benchmark/webview-v1/ground-truth benchmark/webview-v1/benchmark.yaml
+[exit_code=0]
+
+FORMAL GROUND TRUTH DIFF: EMPTY (baseline 9a5c709, exit_code=0)

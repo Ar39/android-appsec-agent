@@ -1,5 +1,17 @@
 # InsecureShop Known Vulnerability Inventory — Fixed APK Assessment
 
+## 2026-12-31 WT-006 设备恢复后的动态闭环
+
+WT-006 已在 Pixel 4 XL / Android 13、serial `9B071FFBA005TL` 上完成不同 UID 外部 Intent 验证：
+
+- 外部 UID 10298 直接启动 `PrivateActivity`，被系统以 `not exported from uid 10292` 拒绝并抛出 `SecurityException`。
+- 普通 URL、无嵌套 Intent 的 `WebView2Activity` 对照正常 `Displayed`。
+- 外部 UID 10298 经 `WebView2Activity.extra_intent` 传入显式嵌套 Intent 后，系统记录 PrivateActivity 由目标 UID 10292 `START`，随后 `Displayed com.insecureshop/.PrivateActivity`。
+
+因此，**KVI-005 已升级为 `CONFIRMED_VULNERABLE`；WT-006 审计建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**。正式 WT YAML 和 Benchmark 状态未修改。结论范围是非导出组件实际启动；未直接 Hook `PrivateActivity.loadUrl(canary)`。
+
+当前 19 项总数随之更新为：**10 项 `CONFIRMED_VULNERABLE`，9 项 `INCONCLUSIVE`**。完整证据见 `evidence/wt006/execution-report.md` 和 `evidence/wt006/logcat-wt006-20261231T015031Z.txt`。
+
 ## 2026-12-31 证据质量复核
 
 ### 上一轮完整性检查
@@ -19,25 +31,23 @@
 | 结果 | 数量 | 说明 |
 |---|---:|---|
 | 官方公开类别覆盖 | **19/19** | 与官方 README 精确对应 |
-| `CONFIRMED_VULNERABLE` | **9** | 仅所述范围内的结论；动态覆盖在 evidence_trace 中独立记录 |
+| `CONFIRMED_VULNERABLE` | **10** | KVI-005 已由后续不同 UID 动态证据补足；其余范围不变 |
 | `CONFIRMED_NOT_VULNERABLE` | **0** | 没有把未找到 API 当作不存在证明 |
 | `IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE` | **0** | 没有把“尚无 POC”当作不可利用证明 |
-| `INCONCLUSIVE` | **10** | 均列出具体剩余条件 |
+| `INCONCLUSIVE` | **9** | 均列出具体剩余条件 |
 | `NOT_VERIFIED` | **0** | 19 项均有固定 APK 检查；不代表 19 项均已确认 |
 
-本轮复核没有改变上述漏洞状态，而是提高了证据关联和限制的可审查性。
+初步复核提高了证据关联和限制的可审查性；随后 WT-006 设备恢复，只有 KVI-005 因新的正/负向动态证据升级为确认状态。
 
 ### WT-006 最新测试状态与证据等级
 
-2026-12-31 再次执行 `adb devices -l`，真实输出只有 `List of devices attached`，没有设备。最小外部 Intent 测试因此为 **`BLOCKED_NO_DEVICE`**：
+设备恢复后的最新结果为 **`CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**，不再是 `BLOCKED_NO_DEVICE`：
 
-- 未执行外部嵌套 Intent 命令；
-- 未安装或修改测试/目标 APK；
-- 未采集新的 Logcat；
-- 未执行正向、负向和无 `extra_intent` 对照；
-- 没有 PrivateActivity 启动或 URL canary 新证据。
+- 直接负向启动：UID 10298 → PrivateActivity，被 UID 10292 的 `exported=false` 限制拒绝；
+- 正常对照：普通 URL string extra → WebView2Activity `Displayed`；
+- 嵌套正向启动：UID 10298 → WebView2Activity，随后 UID 10292 → PrivateActivity `START` + `Displayed`。
 
-证据等级为 **静态 Source→Sink 已确认 + 外部入口运行到达（entry only）+ 保护边界影响未验证**。建议保持 `INCONCLUSIVE`，不能仅由静态转发代码推断 Android 13 动态结果。完整记录见 `../webview-v1/ground-truth-audit.md` 和 `evidence/verification-log-20261231.txt`。
+证据等级为 **静态 Source→Sink + 不同 UID 外部输入 + 正向/负向运行对照 + 跨非导出组件实际影响**。KVI-005 已改为 `CONFIRMED_VULNERABLE`；WT-006 建议升级，但正式文件未改。未直接 Hook `PrivateActivity.loadUrl(canary)`，该 sink 不列入动态结论。
 
 本轮后续 Benchmark 的最终优先级以 `next-benchmark-candidates.md` 为准；下文初次审计的候选讨论保留用于追踪结论演变。
 
@@ -55,13 +65,13 @@
 | SHA256 | `a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd`，与指定固定值一致 |
 | targetSdk | 29 |
 | 参考设备 | Pixel 4 XL、Android 13、serial `9B071FFBA005TL` |
-| 本轮在线设备 | 无；`adb devices -l` 实际输出空列表 |
-| 新动态验证 | 未执行；没有将动态未执行描述为通过 |
+| 初次复核在线设备 | 无；后续设备已恢复并完成 WT-006，见最新章节 |
+| 初次复核新动态验证 | 未执行；后续 WT-006 动态验证见最新章节 |
 | 既有运行 | `run_20261230T070429Z_62c48e85`，APK 哈希匹配；是 Executor fixture，不是 Pi 自然语言 E2E |
 
 详细逐字段清单位于 `inventory.yaml`，资料审计位于 `README.md`，六份原始 Ground Truth 的独立审计位于 `../webview-v1/ground-truth-audit.md`。
 
-**总结果：9 项 `CONFIRMED_VULNERABLE`，10 项 `INCONCLUSIVE`。** 本轮没有足够依据使用 `CONFIRMED_NOT_VULNERABLE` 或 `IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE`，也没有把证据不足的项目强行确认。
+**初次审计总结果（已被最新 WT-006 结果更新）：9 项 `CONFIRMED_VULNERABLE`，10 项 `INCONCLUSIVE`。** 最新数量见文首：10 项确认、9 项不确定。
 
 ## 2. 公开 19 类与当前 APK 逐项核实
 
@@ -71,7 +81,7 @@
 | KVI-002 | Insufficient URL Validation | `/web → getQueryParameter(url) → loadUrl`，无 scheme/host allowlist；Manifest 对外可达 | `probe_001` 有相同完整 canary、相同 PID/thread 和应用栈；无 root invocation ID | **CONFIRMED_VULNERABLE** |
 | KVI-003 | Weak Host Validation Check | `/webview` 对完整 URL 字符串执行 `endsWith("insecureshopapp.com")`，不是 host 解析 | 未执行 suffix bypass Probe | **CONFIRMED_VULNERABLE** |
 | KVI-004 | Arbitrary Code Execution | 失败登录枚举 `com.insecureshopapp*` 包，createPackageContext→ClassLoader→反射 `getInstance` | 未安装/触发第三方包；Android 13 package visibility 未解决 | **INCONCLUSIVE** |
-| KVI-005 | Access to Protected Components | 外部 WebView2 入口和 `extra_intent → startActivity` 存在；PrivateActivity 非导出且读取 URL | 无嵌套 Intent 或 PrivateActivity 运行工件；本轮无设备 | **INCONCLUSIVE** |
+| KVI-005 | Access to Protected Components | 外部 WebView2 入口和 `extra_intent → startActivity` 存在；PrivateActivity 非导出且读取 URL | 不同 UID 直接启动被拒绝；嵌套路径由目标 UID 启动并 Displayed PrivateActivity | **CONFIRMED_VULNERABLE** |
 | KVI-006 | Unprotected Data URIs | WebViewActivity/WebView2Activity 外部 URL 输入无 `data:` scheme 拒绝 | 只观察过普通 URL load，未执行 data URI/script canary | **INCONCLUSIVE** |
 | KVI-007 | Theft of Arbitrary | ChooserActivity 对外候选入口读取 EXTRA_STREAM，经异常 File/Uri 转换复制至外部存储 | 未证明可读取 app-private 文件；存储权限和 URI 转换行为未解决 | **INCONCLUSIVE** |
 | KVI-008 | Using Components with Known Vulnerabilities | Manifest 导出 `net.gotev.uploadservice.UploadService`，库代码存在 | 未确认受影响版本及调用链；Part 2 明确无 POC | **INCONCLUSIVE** |
@@ -100,7 +110,7 @@
 
 ### 3.2 当前代码对公开利用描述的限制
 
-- **KVI-005 / WT-006**：公开 Part 2 描述嵌套 Intent 启动 PrivateActivity；当前静态代码与之相符，但所有历史运行工件都没有嵌套 `extra_intent` 或 `PrivateActivity` 命中。实际启动仍未验证。
+- **KVI-005 / WT-006**：公开 Part 2 提供假设；本轮不同 UID 测试已实际证明嵌套 Intent 经目标 UID 启动并显示 PrivateActivity，直接负向启动则被拒绝。当前确认范围是组件边界，不包含未 Hook 的 loadUrl。
 - **KVI-013**：当前 ProductDetailBroadCast 写入固定 `https://www.insecureshopapp.com/`，并非将输入广播中的 `url` 传给 WebView。隐式 Activity 拦截与任意 URL 加载不能合并成一条已确认数据流。
 - **KVI-008**：第三方组件存在不等于已知 CVE 可利用；Part 2 原文明确“Unable to create a POC”。
 - **KVI-010**：Cognito/S3 是远程、可变授权状态，不能由字符串 ID 或 2022 年文章直接确认。
@@ -109,12 +119,11 @@
 
 ## 4. 证据不足的项目
 
-以下 10 项必须保留 `INCONCLUSIVE`：
+以下 9 项必须保留 `INCONCLUSIVE`：
 
 | ID | 未解决的关键条件 |
 |---|---|
 | KVI-004 | Android 13 包可见性、恶意包安装及真实反射执行 |
-| KVI-005 | 不同 UID 外部调用者实际经嵌套 Intent 启动 PrivateActivity |
 | KVI-006 | data URI 编码、真实加载和攻击者脚本/DOM canary |
 | KVI-007 | 外部 URI 转换、源文件权限、存储写入及 app-private 文件影响 |
 | KVI-008 | 精确库版本、受影响漏洞及外部可达 Source→Sink |
@@ -142,7 +151,6 @@
 
 | 候选 | 最小验证目标 |
 |---|---|
-| KVI-005 / WT-006 | 不同 UID 直接启动 PrivateActivity 的负向拒绝 + 经 WebView2 嵌套 Intent 的正向启动和 URL canary |
 | KVI-006 | 从外部 deep link 传入唯一 data URI，观察 loadUrl 及 DOM/script canary |
 | KVI-017 / WT-004 | 当前未修改 APK 上受控文件加载、目标文件读取和受控服务器外传三个独立事件 |
 | KVI-007 | 外部 EXTRA_STREAM 输入、实际源读取、目标文件路径和内容一致性 |
@@ -162,7 +170,7 @@
 - **WT-003**：保留 `VULNERABLE`；非空 handler proceed 和注册链完整，动态仍 NOT_REACHED。
 - **WT-004**：保留 `INCONCLUSIVE`；配置存在但文件影响未证实，修改版 POC 不适用。
 - **WT-005**：保留 `INCONCLUSIVE`；JS enabled/URL load 不是攻击者脚本执行，data URI 可另建候选。
-- **WT-006**：保留 `INCONCLUSIVE`；外部入口和本地转发成立，但 PrivateActivity 实际启动未验证。不同 UID 的正/负向验证是升级前建议补强的证据。
+- **WT-006**：最新建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`；直接负向拒绝与嵌套目标 UID 启动/Displayed 均已取得真实日志。正式 Ground Truth 未修改。
 
 完整支持证据、反向证据、公开对应和逐项修改建议见 `../webview-v1/ground-truth-audit.md`。
 
@@ -176,7 +184,7 @@
 - `pypdf`：论文 14 页全部可提取文本，标题/DOI/作者元数据可读。
 - 全 DEX 检索：bridge/evaluateJavascript/WebMessage API 零命中；详细限制见 JSON。
 - 历史运行扫描：`PrivateActivity`/`extra_intent` 命中列表为空。
-- `adb devices -l`：只有表头，无设备；因此没有新增 WT-006 动态证据。
+- 初次复核 `adb devices -l`：只有表头；后续设备恢复后的 WT-006 成功证据见第 9 节。
 
 本轮没有运行 `npm test` 或 Agent E2E，因为未修改 Agent 实现，且任务禁止 Codex 模拟 Pi 自然语言 E2E。执行的是知识库结构、固定 APK 和已有工件的确定性审计检查。
 
@@ -188,3 +196,12 @@
 - 本轮真实命令与输出：`evidence/verification-log-20261231.txt`。
 - 文件完整性：`evidence/evidence-sha256.txt`。
 - 原始 WT YAML 和 `benchmark.yaml` 仍与上一轮 commit 一致，未纳入本轮修改。
+
+
+## 9. WT-006 设备恢复后的新增证据
+
+- `evidence/wt006/execution-report.md`：完整构建、安装、触发、Logcat、释放和清理命令。
+- `evidence/wt006/logcat-wt006-20261231T015031Z.txt`：系统 ActivityTaskManager 与测试程序日志。
+- `evidence/wt006/runtime/`：acquire、trigger、release 和 uninstall 工件。
+- `evidence/wt006/external-probe/`：外部测试程序 Manifest、smali 和已签名 APK。
+- 外部测试 APK SHA256：`551a275177665c5d0a3ab75d571526ffc67f4716aa5f17cb31df5ebefcc37876`。

@@ -4,13 +4,13 @@
 
 ## 筛选原则
 
-仅选择固定 APK 中存在相关实现、攻击面较明确、能够设计可重复触发并观察安全边界的项目。优先级表示**下一轮验证价值**，不表示当前已满足正式 Ground Truth 或应修改现有 WT 状态。
+仅选择固定 APK 中存在相关实现、攻击面较明确、能够设计可重复触发并观察安全边界的项目。优先级表示**下一轮验证价值**，不表示当前已满足正式 Ground Truth 或应修改现有 WT 状态。KVI-005 已在后续设备测试中完成动态闭环，保留在首位供 Benchmark owner 优先评审。
 
 每个候选均要求：固定 APK、明确输入、可重复方法、可观察成功条件、反向/负向控制和证据缺口记录。不得依赖修改目标 APK；不得把第三方文章的 POC 当作当前运行结果。
 
 ## P1 — 优先验证
 
-### 1. KVI-005 / WT-006：外部 Intent 经 WebView2Activity 启动 PrivateActivity
+### 1. KVI-005 / WT-006：外部 Intent 经 WebView2Activity 启动 PrivateActivity（动态已完成）
 
 | 字段 | 内容 |
 |---|---|
@@ -19,8 +19,8 @@
 | 所需工具 | ASC；adb/项目授权 Session-Trigger 或最小外部测试程序；Logcat；可选的项目批准 Frida 模板 |
 | 可观察成功条件 | 负向直接启动被系统拒绝；正向经 WebView2 后出现真实 `PrivateActivity` 启动证据，且其 `loadUrl` 收到相同 canary；保存进程、返回值和完整触发工件 |
 | 预期难度 | **中**：需要不同 UID 的 Parcelable 外部调用和可靠的目标 Activity 证据，普通 adb string extra 不足以构造嵌套 Intent |
-| 当前证据缺口 | **最高优先级缺口**。2026-12-31 `adb devices -l` 无设备；没有正向、负向或 Logcat 新证据。当前仅外部入口运行到达，保护边界影响未证实 |
-| Ground Truth 建议 | 继续 `INCONCLUSIVE`；只有正向成功且负向被拒绝后才考虑升级。失败时记录真实系统错误，不改 exported、不改 APK |
+| 当前证据缺口 | **组件启动缺口已闭合**：不同 UID 直接负向拒绝、普通 WebView2 对照、嵌套 PrivateActivity START+Displayed 均已取得。仅余 `loadUrl(canary)` 未直接 Hook；它不是本次组件边界结论的必要条件 |
+| Ground Truth 建议 | **建议升级为 `VULNERABLE` / `CONFIRMED_EXTERNAL_PRIVATE_ACTIVITY_LAUNCH`**；正式 YAML 未修改。完整证据：`evidence/wt006/execution-report.md` |
 
 ### 2. KVI-003：Weak Host Validation Check
 

@@ -1,0 +1,527 @@
+--------- beginning of system
+12-30 16:14:57.818  1920  2054 W ActivityTaskManager: Activity pause timeout for ActivityRecord{918cac5 u0 com.insecureshop/.WebViewActivity} t2243}
+12-30 16:14:57.877  1920  2066 I ActivityManager: Start proc 32161:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i265 for  {com.insecureshop/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 16:14:58.343  1920  3640 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{918cac5 u0 com.insecureshop/.WebViewActivity} t2243} RESUMED
+12-30 16:15:00.428  1920  2066 I ActivityManager: Start proc 32256:com.google.android.webview:webview_service/u0a160 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-30 16:16:03.101  1920  2137 I ActivityManager: com.android.vending is exempt from freezer
+12-30 16:16:03.121  1920  2066 I ActivityManager: Start proc 32332:com.android.vending:quick_launch/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.QuickLaunchProcessEndpointService}
+12-30 16:16:41.007  1920  1920 I ActivityManager: Killing 30672:com.google.android.apps.photos/u0a190 (adj 925): empty for 1806s
+12-30 16:16:43.523  1920  2066 I ActivityManager: Start proc 32381:com.android.providers.calendar/u0a66 for content provider {com.android.providers.calendar/com.android.providers.calendar.CalendarProvider2}
+12-30 16:17:58.663  1920  3610 I ActivityManager: Killing 30715:com.google.android.dialer/u0a122 (adj 915): empty for 1804s
+12-30 16:17:58.665  1920  3610 I ActivityManager: Killing 30860:com.google.android.projection.gearhead:provider/u0a127 (adj 975): empty for 1804s
+12-30 16:22:22.979  1920  2066 I ActivityManager: Start proc 32466:com.google.android.apps.work.clouddpc/u0a169 for service {com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.base.services.HealthCheckJobService}
+12-30 16:23:15.484  1920  2066 I ActivityManager: Start proc 32549:com.google.android.apps.wellbeing/u0a144 for service {com.google.android.apps.wellbeing/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 16:24:57.098  1920  4735 I ActivityManager: Killing 31106:com.google.android.partnersetup/u0a116 (adj 965): empty for 1803s
+12-30 16:24:57.099  1920  4735 I ActivityManager: Killing 31145:com.android.chrome/u0a165 (adj 965): empty for 1803s
+12-30 16:24:57.100  1920  4735 I ActivityManager: Killing 30319:com.google.android.apps.turbo:aab/u0a112 (adj 975): empty for 1803s
+12-30 16:26:06.192  1920  2066 I ActivityManager: Start proc 32643:com.google.android.permissioncontroller/u0a230 for service {com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionEventCleanupJobService}
+12-30 16:26:06.214  1920  2066 I ActivityManager: Start proc 32651:com.google.android.contacts/u0a180 for service {com.google.android.contacts/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}
+12-30 16:26:06.233  1920  2066 I ActivityManager: Start proc 32662:com.google.android.calendar/u0a178 for service {com.google.android.calendar/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}
+12-30 16:26:06.234  1920  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-30 16:26:06.240  1920  2066 W ActivityManager: Slow operation: 54ms so far, now at startProcess: returned from zygote!
+12-30 16:26:06.240  1920  2066 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+12-30 16:26:06.240  1920  2066 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+12-30 16:26:06.240  1920  2066 I ActivityManager: Start proc 32672:com.google.android.apps.safetyhub/u0a110 for service {com.google.android.apps.safetyhub/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}
+12-30 16:26:06.240  1920  2066 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+12-30 16:26:06.241  1920  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-30 16:26:06.778  1920  2066 I ActivityManager: Start proc 32742:android.process.acore/u0a67 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-30 16:26:07.447  1920  2066 I ActivityManager: Start proc 533:com.google.android.gm/u0a177 for service {com.google.android.gm/com.google.android.libraries.notifications.entrypoints.scheduled.ScheduledTaskService}
+12-30 16:27:51.185  1920  2066 I ActivityManager: Start proc 910:com.lbe.parallel.intl/u0a241 for broadcast {com.lbe.parallel.intl/com.lbe.tracker.internal.AlarmActiveEventReceiver}
+12-30 16:27:51.208  1920  2066 I ActivityManager: Start proc 953:com.google.android.apps.turbo:aab/u0a112 for service {com.google.android.apps.turbo/com.google.android.libraries.smartbattery.common.phenotype.UpdatePhenotypeFlagsJob}
+12-30 16:27:51.216  1920  2066 I ActivityManager: Start proc 956:com.google.android.flipendo/u0a214 for service {com.google.android.flipendo/com.google.android.flipendo.suspend.AllowedAppListCleaningJobService}
+12-30 16:27:51.420  1920  2066 I ActivityManager: Start proc 1041:com.google.android.as.oss/u0a137 for service {com.google.android.as.oss/com.google.android.apps.miphone.astrea.grpc.AstreaGrpcService}
+12-30 16:27:52.293  1920  2066 I ActivityManager: Start proc 1356:com.google.android.apps.turbo:ssb/u0a112 for broadcast {com.google.android.apps.turbo/com.google.android.libraries.smartbattery.brightness.library.PhenotypeUpdatedReceiver}
+12-30 16:27:52.743  1920  2066 I ActivityManager: Start proc 1565:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i266 for  {com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 16:27:52.995  1920  2066 I ActivityManager: Start proc 1634:com.google.android.adservices.api/u0a223 for service {com.google.android.adservices.api/com.android.adservices.measurement.MeasurementService}
+12-30 16:28:05.092  1920  2066 I ActivityManager: Start proc 2028:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-30 16:28:06.558  1920  2520 I ActivityManager: Killing 31478:com.android.settings/1000 (adj 985): empty #33
+12-30 16:28:25.065  1920  2981 I ActivityManager: Killing 31453:com.google.android.settings.intelligence/u0a135 (adj 985): empty #33
+12-30 16:28:56.661  1920  5186 I ActivityManager: Killing 16872:com.google.android.videos/u0a171 (adj 935): empty #33
+12-30 16:31:29.338  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-30 16:31:29.638  1920  3618 I ActivityManager: Process com.google.android.webview:webview_service (pid 32256) has died: cch+85 CEM 
+12-30 16:31:32.940  1920  4789 W ActivityManager: UserLifecycleEvent 5 received without an active userJourneySession.
+12-30 16:31:34.403  1920  2981 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... flg=0x10000000 cmp=com.insecureshop/.WebViewActivity} from uid 2000
+12-30 16:31:34.417  1920  3618 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (778641648)
+12-30 16:31:34.552  1920  3618 I ActivityManager: Process com.google.android.turboadapter (pid 32065) has died: cch+95 CEM 
+12-30 16:31:40.405  1920  2904 I ActivityTaskManager: START u0 {act=com.insecureshop.action.WEBVIEW flg=0x10000000 cmp=com.insecureshop/.WebView2Activity (has extras)} from uid 2000
+12-30 16:31:40.417  1920  2981 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (779638752)
+12-30 16:31:46.358  1920  4735 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... flg=0x10000000 cmp=com.insecureshop/.WebViewActivity} from uid 2000
+12-30 16:31:46.387  1920  1951 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (779644752)
+12-30 16:31:52.258  1920  2981 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... flg=0x10000000 cmp=com.insecureshop/.WebViewActivity} from uid 2000
+12-30 16:31:52.283  1920  4795 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (779650722)
+12-30 16:38:26.362  1920  2066 I ActivityManager: Start proc 3736:com.google.android.setupwizard/u0a125 for service {com.google.android.setupwizard/com.google.android.setupwizard.notification.SetupNotificationService}
+12-30 16:38:33.596  1920  5186 I ActivityManager: Process com.google.process.gservices (pid 29848) early provider death
+12-30 16:38:33.597  1920  5186 I ActivityManager: Process com.google.process.gservices (pid 29848) has died: cch+45 CEM 
+12-30 16:38:33.606  1920  5186 W ActivityManager: ProcessRecord{49cebd3 0:com.google.process.gservices/u0a131} is attached to a previous process 29848
+12-30 16:38:33.660  1920  2066 W ActivityManager: Slow operation: 54ms so far, now at startProcess: returned from zygote!
+12-30 16:38:33.661  1920  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating battery stats
+12-30 16:38:33.661  1920  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-30 16:38:33.661  1920  2066 I ActivityManager: Start proc 3786:com.google.process.gservices/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.gservices.GservicesProvider}
+12-30 16:38:33.661  1920  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+12-30 16:38:33.661  1920  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-30 16:38:33.828  1920  5186 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-30 16:38:33.829  1920  5186 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@e7d7ff4
+12-30 16:40:39.148  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-30 16:40:43.038  1920  4789 W ActivityManager: UserLifecycleEvent 5 received without an active userJourneySession.
+12-30 16:41:58.657  1920  2981 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... flg=0x10000000 cmp=com.insecureshop/.WebViewActivity} from uid 2000
+12-30 16:41:58.666  1920  1950 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (779656618)
+12-30 16:42:04.666  1920  5186 I ActivityTaskManager: START u0 {act=com.insecureshop.action.WEBVIEW dat=https://example.com/... flg=0x10000000 cmp=com.insecureshop/.WebView2Activity} from uid 2000
+12-30 16:42:04.689  1920  4735 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (780263002)
+12-30 16:42:10.858  1920  1951 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... flg=0x10000000 cmp=com.insecureshop/.WebViewActivity} from uid 2000
+12-30 16:42:10.866  1920  5186 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (780269025)
+12-30 16:45:08.073  1920  2065 I ActivityManager: Killing 32116:android.process.media/u0a59 (adj 995): empty for 1806s
+12-30 16:45:08.074  1920  2065 I ActivityManager: Killing 31131:com.google.process.gapps/u0a131 (adj 995): empty for 1807s
+12-30 16:50:58.077  1920  2065 I ActivityManager: Killing 31390:com.android.vending:background/u0a115 (adj 985): empty for 1800s
+12-30 16:50:58.078  1920  2065 I ActivityManager: Killing 32332:com.android.vending:quick_launch/u0a115 (adj 995): empty for 1800s
+12-30 16:52:23.966  1920  2130 I ActivityManager: Killing 32466:com.google.android.apps.work.clouddpc/u0a169 (adj 935): empty for 1800s
+12-30 16:53:23.219  1920  2435 I ActivityManager: Killing 32549:com.google.android.apps.wellbeing/u0a144 (adj 975): empty for 1807s
+12-30 16:54:21.654  1920  2066 I ActivityManager: Start proc 4747:com.google.process.gapps/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+12-30 16:54:58.221  1920  2066 I ActivityManager: Start proc 4781:com.google.android.partnersetup/u0a116 for service {com.google.android.partnersetup/com.google.android.partnersetup.InstalledAppJobService}
+12-30 16:54:58.872  1920  2066 I ActivityManager: Start proc 4824:com.android.chrome/u0a165 for broadcast {com.android.chrome/com.google.android.apps.chrome.rlz.RevenueStatsConfigurationUpdateReceiver}
+12-30 16:56:13.429  1920  4798 I ActivityManager: Killing 533:com.google.android.gm/u0a177 (adj 925): empty for 1801s
+12-30 16:56:13.433  1920  4798 I ActivityManager: Killing 32672:com.google.android.apps.safetyhub/u0a110 (adj 935): empty for 1806s
+12-30 16:56:13.434  1920  4798 I ActivityManager: Killing 32662:com.google.android.calendar/u0a178 (adj 935): empty for 1806s
+12-30 16:56:13.435  1920  4798 I ActivityManager: Killing 32381:com.android.providers.calendar/u0a66 (adj 985): empty for 1806s
+12-30 16:56:13.435  1920  4798 I ActivityManager: Killing 32651:com.google.android.contacts/u0a180 (adj 935): empty for 1806s
+12-30 16:56:13.436  1920  4798 I ActivityManager: Killing 32643:com.google.android.permissioncontroller/u0a230 (adj 995): empty for 1806s
+12-30 16:57:56.003  1920  3607 I ActivityManager: Killing 1634:com.google.android.adservices.api/u0a223 (adj 965): empty for 1802s
+12-30 16:57:56.005  1920  3607 I ActivityManager: Killing 1356:com.google.android.apps.turbo:ssb/u0a112 (adj 965): empty for 1803s
+12-30 16:57:56.006  1920  3607 I ActivityManager: Killing 956:com.google.android.flipendo/u0a214 (adj 975): empty for 1804s
+12-30 16:58:11.079  1920  4789 I ActivityManager: Killing 2028:com.microsoft.emmx/u0a235 (adj 995): empty for 1805s
+12-30 16:58:11.119  1920  3610 W ActivityManager: Scheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-30 16:58:12.145  1920  2066 I ActivityManager: Start proc 5001:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-30 16:58:30.712  1920  4789 I ActivityManager: Killing 910:com.lbe.parallel.intl/u0a241 (adj 935): empty for 1800s
+12-30 16:58:30.715  1920  4789 I ActivityManager: Killing 1565:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a241i266 (adj 995): empty for 1800s
+12-30 16:58:30.755  1920  4789 W ActivityManager: Scheduling restart of crashed service com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-30 16:59:00.599  1920  4789 I ActivityManager: Killing 1041:com.google.android.as.oss/u0a137 (adj 975): empty for 1803s
+12-30 17:00:00.030  1920  2066 I ActivityManager: Start proc 5126:com.google.android.settings.intelligence/u0a135 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.battery.impl.usage.PeriodicJobReceiver}
+12-30 17:00:00.356  1920  2066 I ActivityManager: Start proc 5155:com.android.settings/1000 for broadcast {com.android.settings/com.google.android.settings.fuelgauge.BatteryBroadcastReceiver}
+12-30 17:04:46.577  1920  2066 I ActivityManager: Start proc 5228:com.google.android.apps.safetyhub/u0a110 for service {com.google.android.apps.safetyhub/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 17:06:22.557  1920  3607 I ActivityManager: com.android.vending is exempt from freezer
+12-30 17:06:22.563  1920  3607 I ActivityManager: com.android.vending is exempt from freezer
+12-30 17:06:22.575  1920  2066 I ActivityManager: Start proc 5344:com.android.vending:background/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.BackgroundProcessEndpointService}
+12-30 17:06:22.594  1920  2066 I ActivityManager: Start proc 5348:com.android.vending:quick_launch/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.QuickLaunchProcessEndpointService}
+12-30 17:11:53.862  1920  2980 I ActivityManager: Killing 3736:com.google.android.setupwizard/u0a125 (adj 975): empty for 1800s
+12-30 17:12:38.108  1920  2065 I ActivityManager: Killing 32742:android.process.acore/u0a67 (adj 995): empty for 1813s
+12-30 17:13:17.073  1920  2066 I ActivityManager: Start proc 5582:com.google.android.gms:snet/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.SnetIntentOperationService}
+12-30 17:14:00.600  1920  4733 I ActivityManager: Killing 31890:com.google.android.gms.unstable/u0a131 (adj 935): empty for 1802s
+12-30 17:18:46.934  1920  2066 I ActivityManager: Start proc 5686:com.android.providers.calendar/u0a66 for content provider {com.android.providers.calendar/com.android.providers.calendar.CalendarProvider2}
+12-30 17:22:16.803  1920  2066 I ActivityManager: Start proc 5737:com.google.android.apps.work.clouddpc/u0a169 for service {com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.base.services.HealthCheckJobService}
+12-30 17:25:00.595  1920  3886 I ActivityManager: Killing 4781:com.google.android.partnersetup/u0a116 (adj 965): empty for 1801s
+12-30 17:25:00.596  1920  3886 I ActivityManager: Killing 4824:com.android.chrome/u0a165 (adj 965): empty for 1801s
+12-30 17:25:00.596  1920  3886 I ActivityManager: Killing 953:com.google.android.apps.turbo:aab/u0a112 (adj 975): empty for 1801s
+12-30 17:25:34.157  1920  4793 I ActivityManager: Killing 31611:com.google.android.apps.youtube.music/u0a181 (adj 945): empty for 1800s
+12-30 17:26:22.361  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:22.363  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@969c59c
+12-30 17:26:23.343  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:23.344  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@2385546
+12-30 17:26:24.866  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:24.868  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@a0cd7a0
+12-30 17:26:27.119  1920  4710 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:27.121  1920  4710 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4ce24f5
+12-30 17:26:31.301  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:31.302  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@baea0fb
+12-30 17:26:32.139  1920  2066 I ActivityManager: Start proc 5991:com.google.android.gms.unstable/u0a131 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-30 17:26:37.521  1920  2131 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:37.522  1920  2131 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@99b3f4c
+12-30 17:26:40.538  1920  2066 I ActivityManager: Start proc 6068:com.heytap.market/u0a264 for broadcast {com.heytap.market/com.heytap.cdo.client.receiver.AlarmReceiver}
+12-30 17:26:40.585  1920  2066 I ActivityManager: Start proc 6084:com.google.android.apps.photos/u0a190 for service {com.google.android.apps.photos/com.google.android.apps.photos.backup.core.UriTriggeredBackupJob}
+12-30 17:26:40.617  1920  2066 I ActivityManager: Start proc 6088:com.google.android.apps.maps/u0a164 for service {com.google.android.apps.maps/com.google.android.apps.gmm.offline.update.OfflineAutoUpdateJobServiceV2}
+12-30 17:26:41.440  1920  2066 I ActivityManager: Start proc 6256:com.google.android.projection.gearhead:car/u0a127 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService}
+12-30 17:26:41.961  1920  2131 W ActivityManager: Receiver with filter android.content.IntentFilter@acc6f0f already registered for pid 6068, callerPackage is com.heytap.market
+12-30 17:26:42.162  1920  2066 I ActivityManager: Start proc 6386:com.google.android.videos/u0a171 for service {com.google.android.videos/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 17:26:42.840  1920  4710 W ActivityManager: Background start not allowed: service Intent { cmp=com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService (has extras) } to com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService from pid=6068 uid=10264 pkg=com.heytap.market startFg?=false
+12-30 17:26:42.859  1920  4793 W ActivityManager: startForegroundService() not allowed due to mAllowStartForeground false: service com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService
+12-30 17:26:43.374  1920  4010 W ActivityManager: Background start not allowed: service Intent { cmp=com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService (has extras) } to com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService from pid=6068 uid=10264 pkg=com.heytap.market startFg?=false
+12-30 17:26:43.376  1920  4710 W ActivityManager: Background started FGS: Disallowed [callingPackage: com.heytap.market; callingUid: 10264; uidState: CEM ; intent: Intent { cmp=com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService (has extras) }; code:DENIED; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+12-30 17:26:43.376  1920  4710 W ActivityManager: startForegroundService() not allowed due to mAllowStartForeground false: service com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService
+12-30 17:26:44.553  1920  2066 I ActivityManager: Start proc 6558:com.google.android.as.oss/u0a137 for service {com.google.android.as.oss/com.google.android.apps.miphone.astrea.networkusage.db.impl.NetworkUsageLogTtlService}
+12-30 17:26:44.628  1920  2066 I ActivityManager: Start proc 6573:com.google.android.contacts/u0a180 for service {com.google.android.contacts/com.google.android.apps.contacts.operation.ContactsService}
+12-30 17:26:44.658  1920  2066 I ActivityManager: Start proc 6586:com.google.android.GoogleCamera/u0a182 for content provider {com.google.android.GoogleCamera/com.google.android.apps.camera.contentprovider.CameraContentProvider}
+12-30 17:26:45.246  1920  2066 I ActivityManager: Start proc 6658:android.process.acore/u0a67 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-30 17:26:45.331  1920  2066 I ActivityManager: Start proc 6677:com.google.android.dialer/u0a122 for service {com.google.android.dialer/com.android.dialer.shortcuts.PeriodicJobService}
+12-30 17:26:45.980  1920  2066 I ActivityManager: Start proc 6728:com.google.android.projection.gearhead:provider/u0a127 for content provider {com.google.android.projection.gearhead/com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider}
+12-30 17:26:49.392  1920  2131 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:26:49.393  1920  2131 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@275fddf
+12-30 17:26:49.546  1920  2066 I ActivityManager: Start proc 6851:com.google.android.flipendo/u0a214 for content provider {com.google.android.flipendo/com.google.android.flipendo.api.FlipendoStateContentProvider}
+12-30 17:26:49.870  1920  2131 W ActivityManager: Unable to start service Intent { cmp=com.android.systemui/com.google.android.systemui.power.batteryhealth.HealthService } U=0: not found
+12-30 17:26:55.668  1920  2066 I ActivityManager: Start proc 7116:android.process.media/u0a59 for service {com.android.providers.downloads/com.android.providers.downloads.DownloadIdleService}
+12-30 17:27:08.582  1920  4710 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:08.583  1920  4710 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9c4c049
+12-30 17:27:25.897  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:25.898  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@654eb87
+12-30 17:27:26.932  1920  4010 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:26.934  1920  4010 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@3559ab4
+12-30 17:27:28.611  1920  2131 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:28.612  1920  4010 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ef0d252
+12-30 17:27:30.935  1920  4010 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:30.938  1920  4010 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@6a5c19e
+12-30 17:27:34.343  1920  4793 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:34.344  1920  4793 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@2859aa
+12-30 17:27:40.658  1920  4010 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:40.659  1920  4010 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@e24f747
+12-30 17:27:50.691  1920  4010 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:27:50.692  1920  4010 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@60e650c
+12-30 17:28:04.473  1920  4129 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:28:04.474  1920  4129 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@db563d4
+12-30 17:28:22.955  1920  2131 I ActivityManager: Killing 4747:com.google.process.gapps/u0a131 (adj 995): empty for 1800s
+12-30 17:28:27.373  1920  3640 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.nga.impl.KeyboardDictationService } U=0: not found
+12-30 17:28:27.374  1920  3640 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@d79596c
+12-30 17:28:42.607  1920  2137 I ActivityManager: Killing 5001:com.microsoft.emmx/u0a235 (adj 995): empty for 1811s
+12-30 17:28:42.609  1920  2137 I ActivityManager: Killing 30430:com.google.android.youtube/u0a188 (adj 935): empty for 1811s
+12-30 17:28:58.313  1920  2066 I ActivityManager: Start proc 7624:com.google.android.tts/u0a179 for service {com.google.android.tts/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 17:35:00.594  1920  4740 I ActivityManager: Killing 5228:com.google.android.apps.safetyhub/u0a110 (adj 935): empty for 1813s
+12-30 17:35:14.611  1920  2066 I ActivityManager: Start proc 7764:com.google.android.apps.wellbeing/u0a144 for service {com.google.android.apps.wellbeing/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 17:37:00.843  1920  2066 I ActivityManager: Start proc 7824:com.google.android.apps.security.securityhub/u0a124 for content provider {com.google.android.apps.security.securityhub/com.google.android.apps.security.securityhub.settingscontentprovider.SettingsContentProvider}
+12-30 17:37:02.897  1920  2066 I ActivityManager: Start proc 7861:com.android.traceur/u0a91 for content provider {com.android.traceur/com.android.traceur.SearchProvider}
+12-30 17:37:02.979  1920  2066 I ActivityManager: Start proc 7879:com.google.android.apps.safetyhub/u0a110 for content provider {com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.platformsettings.search.EmergencySearchIndexablesProvider}
+12-30 17:37:03.127  1920  2066 I ActivityManager: Start proc 7898:com.google.android.apps.tips/u0a102 for content provider {com.google.android.apps.tips/com.google.android.apps.tips.settings.search.SettingsSearchProvider}
+12-30 17:37:03.185  1920  2066 I ActivityManager: Start proc 7914:com.google.android.cellbroadcastreceiver/u0a227 for content provider {com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastSearchIndexableProvider}
+12-30 17:37:03.466  1920  2066 I ActivityManager: Start proc 7946:com.google.android.euicc/u0a106 for content provider {com.google.android.euicc/com.android.euicc.service.EuiccSearchIndexablesProvider}
+12-30 17:37:03.501  1920  2066 I ActivityManager: Start proc 7962:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+12-30 17:37:03.932  1920  2066 I ActivityManager: Start proc 8025:com.google.android.marvin.talkback/u0a175 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSettingsSearchIndexablesProvider}
+12-30 17:37:04.340  1920  2066 I ActivityManager: Start proc 8074:com.google.android.permissioncontroller/u0a230 for content provider {com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionSearchIndexablesProvider}
+12-30 17:37:04.577  1920  2066 I ActivityManager: Start proc 8104:com.google.android.projection.gearhead:projection/u0a127 for content provider {com.google.android.projection.gearhead/com.google.android.projection.gearhead.companion.settings.SettingsSearchProvider}
+12-30 17:37:04.804  1920  4789 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:04.806  1920  4789 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@1d94475
+12-30 17:37:05.114  1920  2066 I ActivityManager: Start proc 8167:com.google.android.projection.gearhead:shared/u0a127 for service {com.google.android.projection.gearhead/com.google.android.gearhead.service.SharedService}
+12-30 17:37:05.862  1920  4740 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:05.868  1920  4740 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@d735f1a
+12-30 17:37:07.534  1920  1951 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:07.536  1920  1951 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@980b021
+12-30 17:37:09.716  1920  1951 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:09.718  1920  1951 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@e172d5d
+12-30 17:37:13.094  1920  3618 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:13.095  1920  3618 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@f4a8385
+12-30 17:37:19.748  1920  1951 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:19.749  1920  1951 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4aab5da
+12-30 17:37:31.762  1920  4789 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:31.764  1920  4789 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@cb4d301
+12-30 17:37:47.509  1920  4789 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND cmp=com.google.android.apps.turbo/.featureeligibilityservice.FeatureEligibilityEndpointService } U=0: not found
+12-30 17:37:47.510  1920  4789 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9973be7
+12-30 17:37:52.730  1920  2065 I ActivityManager: Killing 5686:com.android.providers.calendar/u0a66 (adj 999): empty #33
+12-30 17:37:52.731  1920  2065 I ActivityManager: Killing 5582:com.google.android.gms:snet/u0a131 (adj 999): empty #34
+12-30 17:37:52.731  1920  2065 I ActivityManager: Killing 31267:com.android.vending/u0a115 (adj 999): empty #35
+12-30 17:37:52.732  1920  2065 I ActivityManager: Killing 5348:com.android.vending:quick_launch/u0a115 (adj 999): empty #36
+12-30 17:37:52.804  1920  4789 I ActivityManager: Killing 6256:com.google.android.projection.gearhead:car/u0a127 (adj 975): empty #33
+12-30 17:37:52.804  1920  4789 I ActivityManager: Killing 5737:com.google.android.apps.work.clouddpc/u0a169 (adj 985): empty #34
+12-30 17:37:52.867  1920  4795 W ActivityManager: Scheduling restart of crashed service com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService in 1000ms for connection
+12-30 17:37:53.901  1920  2066 I ActivityManager: Start proc 8263:com.google.android.projection.gearhead:car/u0a127 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService}
+12-30 17:37:54.075  1920  2899 I ActivityManager: Killing 6558:com.google.android.as.oss/u0a137 (adj 985): empty #33
+12-30 17:43:32.218  1920  2066 I ActivityManager: Start proc 8382:com.google.android.apps.turbo:aab/u0a112 for broadcast {com.google.android.apps.turbo/com.google.android.libraries.smartbattery.common.phenotype.PhenotypeBroadcastReceiver}
+12-30 17:43:32.419  1920  2066 I ActivityManager: Start proc 8398:com.google.android.apps.dreamliner/u0a133 for broadcast {com.google.android.apps.dreamliner/com.google.android.apps.dreamliner.experiment.PhenotypeBroadcastReceiver}
+12-30 17:43:32.808  1920  4795 I ActivityManager: Killing 6728:com.google.android.projection.gearhead:provider/u0a127 (adj 999): empty #33
+12-30 17:43:32.819  1920  2066 I ActivityManager: Start proc 8420:com.google.android.apps.youtube.music/u0a181 for broadcast {com.google.android.apps.youtube.music/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:33.745  1920  1951 I ActivityManager: Killing 6677:com.google.android.dialer/u0a122 (adj 945): empty #33
+12-30 17:43:33.752  1920  2066 I ActivityManager: Start proc 8508:com.google.android.setupwizard/u0a125 for broadcast {com.google.android.setupwizard/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:34.010  1920  1951 I ActivityManager: Killing 6573:com.google.android.contacts/u0a180 (adj 945): empty #33
+12-30 17:43:34.018  1920  2066 I ActivityManager: Start proc 8541:com.google.android.apps.carrier.log/u0a142 for broadcast {com.google.android.apps.carrier.log/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:34.163  1920  4789 I ActivityManager: Killing 6658:android.process.acore/u0a67 (adj 985): empty #33
+12-30 17:43:34.173  1920  2066 I ActivityManager: Start proc 8557:com.google.ar.core/u0a185 for broadcast {com.google.ar.core/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:34.626  1920  1951 I ActivityManager: Killing 6851:com.google.android.flipendo/u0a214 (adj 985): empty #33
+12-30 17:43:34.758  1920  2066 I ActivityManager: Start proc 8581:com.google.android.apps.restore/u0a139 for broadcast {com.google.android.apps.restore/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:35.133  1920  1950 I ActivityManager: Killing 7116:android.process.media/u0a59 (adj 985): empty #33
+12-30 17:43:35.143  1920  2066 I ActivityManager: Start proc 8606:com.google.android.partnersetup/u0a116 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.PhenotypeBroadcastReceiver}
+12-30 17:43:35.307  1920  1950 I ActivityManager: Killing 5344:com.android.vending:background/u0a115 (adj 985): empty #33
+12-30 17:43:35.354  1920  1950 I ActivityManager: com.android.vending is exempt from freezer
+12-30 17:43:35.383  1920  2066 I ActivityManager: Start proc 8620:com.android.vending:instant_app_installer/u0a115 for broadcast {com.android.vending/com.google.android.finsky.instantapps.PhenotypeUpdateReceiver}
+12-30 17:43:35.624  1920  2066 I ActivityManager: Start proc 8637:com.google.process.gapps/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+12-30 17:43:35.807  1920  1950 I ActivityManager: com.android.vending is exempt from freezer
+12-30 17:43:35.826  1920  2066 I ActivityManager: Start proc 8656:com.android.vending/u0a115 for broadcast {com.android.vending/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:36.245  1920  2066 I ActivityManager: Start proc 8700:com.google.android.deskclock/u0a189 for broadcast {com.google.android.deskclock/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:36.407  1920  1951 I ActivityManager: Killing 6084:com.google.android.apps.photos/u0a190 (adj 955): empty #33
+12-30 17:43:36.408  1920  1951 I ActivityManager: Killing 6068:com.heytap.market/u0a264 (adj 985): empty #34
+12-30 17:43:36.409  1920  1951 I ActivityManager: Killing 6088:com.google.android.apps.maps/u0a164 (adj 955): empty #35
+12-30 17:43:36.638  1920  4117 I ActivityManager: Killing 5155:com.android.settings/1000 (adj 985): empty #33
+12-30 17:43:36.648  1920  2066 I ActivityManager: Start proc 8719:com.google.android.apps.nbu.files/u0a126 for broadcast {com.google.android.apps.nbu.files/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:37.051  1920  4722 I ActivityManager: Killing 7861:com.android.traceur/u0a91 (adj 985): empty #33
+12-30 17:43:37.061  1920  2066 I ActivityManager: Start proc 8756:com.google.android.apps.photos/u0a190 for broadcast {com.google.android.apps.photos/com.google.android.apps.photos.experiments.phenotype.full.PhenotypeUpdateBroadcastReceiver}
+12-30 17:43:37.996  1920  2066 I ActivityManager: Start proc 8800:com.google.android.apps.docs/u0a162 for broadcast {com.google.android.apps.docs/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:38.804  1920  2066 I ActivityManager: Start proc 8862:com.google.android.youtube/u0a188 for broadcast {com.google.android.youtube/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:39.835  1920  4129 I ActivityManager: Killing 6586:com.google.android.GoogleCamera/u0a182 (adj 985): empty #33
+12-30 17:43:39.847  1920  2066 I ActivityManager: Start proc 8943:com.google.android.apps.maps/u0a164 for broadcast {com.google.android.apps.maps/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:42.490  1920  2066 I ActivityManager: Start proc 9080:com.google.android.contacts/u0a180 for broadcast {com.google.android.contacts/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:43.150  1920  2066 I ActivityManager: Start proc 9141:com.google.android.apps.gcs/u0a120 for broadcast {com.google.android.apps.gcs/com.google.android.apps.gcs.receiver.GcsPhenotypeConfigChangedReceiver}
+12-30 17:43:43.261  1920  2066 I ActivityManager: Start proc 9156:android.process.acore/u0a67 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-30 17:43:43.393  1920  4793 I ActivityManager: Killing 7824:com.google.android.apps.security.securityhub/u0a124 (adj 955): empty #33
+12-30 17:43:43.580  1920  4793 I ActivityManager: Killing 7898:com.google.android.apps.tips/u0a102 (adj 985): empty #33
+12-30 17:43:43.596  1920  2066 I ActivityManager: Start proc 9190:com.google.android.apps.wearables.maestro.companion/u0a109 for broadcast {com.google.android.apps.wearables.maestro.companion/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:44.189  1920  2066 I ActivityManager: Start proc 9226:com.google.android.dialer/u0a122 for broadcast {com.google.android.dialer/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:44.936  1920  2066 I ActivityManager: Start proc 9263:com.google.android.projection.gearhead:provider/u0a127 for content provider {com.google.android.projection.gearhead/com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider}
+12-30 17:43:44.947  1920  4740 I ActivityManager: Killing 7764:com.google.android.apps.wellbeing/u0a144 (adj 965): empty #33
+12-30 17:43:44.950  1920  2066 I ActivityManager: Start proc 9265:com.google.android.gm/u0a177 for broadcast {com.google.android.gm/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:44.983  1920  4740 I ActivityManager: Killing 7914:com.google.android.cellbroadcastreceiver/u0a227 (adj 975): empty #33
+12-30 17:43:45.884  1920  4010 I ActivityManager: Killing 8025:com.google.android.marvin.talkback/u0a175 (adj 965): empty #33
+12-30 17:43:45.892  1920  2066 I ActivityManager: Start proc 9339:com.google.android.calendar/u0a178 for broadcast {com.google.android.calendar/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 17:43:46.976  1920  2066 I ActivityManager: Start proc 9435:com.android.providers.calendar/u0a66 for content provider {com.android.providers.calendar/com.android.providers.calendar.CalendarProvider2}
+12-30 17:43:47.419  1920  4010 I ActivityManager: Killing 7962:com.google.android.gms.ui/u0a131 (adj 965): empty #33
+12-30 17:43:47.419  1920  4010 I ActivityManager: Killing 8104:com.google.android.projection.gearhead:projection/u0a127 (adj 985): empty #34
+12-30 17:43:47.435  1920  2066 I ActivityManager: Start proc 9501:com.android.chrome/u0a165 for broadcast {com.android.chrome/com.google.android.apps.chrome.rlz.RevenueStatsConfigurationUpdateReceiver}
+12-30 17:43:47.959  1920  4789 I ActivityManager: com.android.vending is exempt from freezer
+12-30 17:43:47.970  1920  2066 I ActivityManager: Start proc 9540:com.android.vending:background/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.BackgroundProcessEndpointService}
+12-30 17:43:48.105  1920  1950 I ActivityManager: Process com.qualcomm.telephony (pid 31832) has died: cch+85 SVC 
+12-30 17:43:48.105  1920  1950 W ActivityManager: Scheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 1000ms for start-requested
+12-30 17:43:48.122  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 9983ms for mem-pressure-event
+12-30 17:43:48.152  1920  4722 I ActivityManager: Process com.google.android.projection.gearhead:shared (pid 8167) has died: cch+85 CEM 
+12-30 17:43:49.200  1920  4722 I ActivityManager: Killing 18197:com.tencent.mm/u0a243 (adj 985): empty #33
+12-30 17:43:49.201  1920  4722 I ActivityManager: Killing 25922:com.tencent.mm:push/u0a243 (adj 985): empty #34
+12-30 17:43:49.342  1920  4129 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.ipcinvoker.wx_extension.service.MainProcessIPCService in 28763ms for connection
+12-30 17:43:49.343  1920  4129 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.service.ProcessService$MMProcessService in 48762ms for connection
+12-30 17:43:50.908  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 0ms for mem-pressure-event
+12-30 17:43:50.937  1920  2066 I ActivityManager: Start proc 9633:com.qualcomm.telephony/u0a211 for service {com.qualcomm.atfwd/com.qualcomm.atfwd.AtFwdService}
+12-30 17:44:42.536  1920  5145 I ActivityManager: Killing 8382:com.google.android.apps.turbo:aab/u0a112 (adj 975): empty #33
+12-30 17:44:42.573  1920  5145 I ActivityManager: Killing 8420:com.google.android.apps.youtube.music/u0a181 (adj 985): empty #33
+12-30 17:44:42.575  1920  5145 I ActivityManager: Killing 8398:com.google.android.apps.dreamliner/u0a133 (adj 985): empty #34
+12-30 17:45:30.456  1920  2435 I ActivityManager: Killing 8508:com.google.android.setupwizard/u0a125 (adj 985): empty #33
+12-30 17:47:05.642  1920  2066 I ActivityManager: Start proc 9758:com.google.android.as.oss/u0a137 for service {com.google.android.as.oss/com.google.android.apps.miphone.astrea.grpc.AstreaGrpcService}
+12-30 17:48:10.956  1920  5186 I ActivityManager: Killing 8541:com.google.android.apps.carrier.log/u0a142 (adj 985): empty #33
+12-30 17:49:13.460  1920  5186 I ActivityManager: Killing 8557:com.google.ar.core/u0a185 (adj 955): empty #33
+12-30 17:54:58.803  1920  2066 I ActivityManager: Start proc 10075:com.google.android.apps.turbo:aab/u0a112 for service {com.google.android.apps.turbo/com.google.android.libraries.smartbattery.appusage.library.InferAppBucketsJob}
+12-30 17:54:59.177  1920  2904 I ActivityManager: Killing 8581:com.google.android.apps.restore/u0a139 (adj 955): empty #33
+12-30 17:55:18.252  1920  2066 I ActivityManager: Start proc 10099:com.tencent.mm:push/u0a243 for broadcast {com.tencent.mm/com.tencent.mm.booter.MMReceivers$AlarmReceiver}
+12-30 17:55:20.400  1920  2520 W ActivityManager: Background start not allowed: service Intent { cmp=com.tencent.mm/com.tencent.matrix.lifecycle.supervisor.SupervisorService } to com.tencent.mm/com.tencent.matrix.lifecycle.supervisor.SupervisorService from pid=10099 uid=10243 pkg=com.tencent.mm startFg?=false
+12-30 17:55:20.599  1920  2904 I ActivityManager: Killing 8620:com.android.vending:instant_app_installer/u0a115 (adj 985): empty #33
+12-30 17:55:20.639  1920  2066 I ActivityManager: Start proc 10247:com.tencent.mm/u0a243 for service {com.tencent.mm/com.tencent.mm.ipcinvoker.wx_extension.service.MainProcessIPCService}
+12-30 17:55:20.712  1920  2520 W ActivityManager: Background start not allowed: service Intent { cmp=com.tencent.mm/.service.ProcessService$MMProcessService } to com.tencent.mm/.service.ProcessService$MMProcessService from pid=10099 uid=10243 pkg=com.tencent.mm startFg?=false
+12-30 17:55:20.859  1920  5186 W ActivityManager: Background start not allowed: service Intent { cmp=com.tencent.mm/.service.ProcessService$MMProcessService } to com.tencent.mm/.service.ProcessService$MMProcessService from pid=10099 uid=10243 pkg=com.tencent.mm startFg?=false
+12-30 17:55:21.651  1920  3640 W ActivityManager: Background start not allowed: service Intent { cmp=com.tencent.mm/.service.ProcessService$MMProcessService (has extras) } to com.tencent.mm/.service.ProcessService$MMProcessService from pid=10247 uid=10243 pkg=com.tencent.mm startFg?=false
+12-30 17:55:22.501  1920  5186 W ActivityManager: Background start not allowed: service Intent { cmp=com.tencent.mm/.service.ProcessService$MMProcessService } to com.tencent.mm/.service.ProcessService$MMProcessService from pid=10247 uid=10243 pkg=com.tencent.mm startFg?=false
+12-30 17:55:22.564  1920  3640 I ActivityManager: Killing 8700:com.google.android.deskclock/u0a189 (adj 975): empty #33
+12-30 17:57:03.267  1920  2066 I ActivityManager: Start proc 10465:com.heytap.market/u0a264 for service {com.heytap.market/com.heytap.cdo.client.util.BatteryJobService}
+12-30 17:57:03.941  1920  1951 W ActivityManager: Receiver with filter android.content.IntentFilter@c7d707d already registered for pid 10465, callerPackage is com.heytap.market
+12-30 17:57:04.026  1920  2137 W ActivityManager: Background start not allowed: service Intent { cmp=com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService (has extras) } to com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService from pid=10465 uid=10264 pkg=com.heytap.market startFg?=false
+12-30 17:57:04.056  1920  4010 W ActivityManager: Background started FGS: Disallowed [callingPackage: com.heytap.market; callingUid: 10264; uidState: TRNB; intent: Intent { cmp=com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService (has extras) }; code:DENIED; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+12-30 17:57:04.056  1920  4010 W ActivityManager: startForegroundService() not allowed due to mAllowStartForeground false: service com.heytap.market/com.heytap.cdo.client.domain.upgrade.check.CheckUpgradeService
+12-30 17:57:04.087  1920  5186 I ActivityManager: Killing 7879:com.google.android.apps.safetyhub/u0a110 (adj 945): empty #33
+12-30 18:00:00.074  1920  2066 I ActivityManager: Start proc 10646:com.android.settings/1000 for broadcast {com.android.settings/com.google.android.settings.fuelgauge.BatteryBroadcastReceiver}
+12-30 18:00:00.791  1920  2899 I ActivityManager: Killing 8800:com.google.android.apps.docs/u0a162 (adj 945): empty #33
+12-30 18:01:10.176  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-30 18:01:10.222  1920  2066 I ActivityManager: Start proc 10699:com.google.android.apps.youtube.music/u0a181 for service {com.google.android.apps.youtube.music/com.google.android.libraries.youtube.mdx.mediaroute.providerservice.MdxMediaRouteProviderService}
+12-30 18:01:10.310  1920  2066 I ActivityManager: Start proc 10718:com.google.android.turboadapter/u0a205 for service {com.google.android.turboadapter/com.google.android.turboadapter.GoogleBatteryService}
+12-30 18:01:10.532  1920  2899 I ActivityManager: Process com.google.android.projection.gearhead:car (pid 8263) has died: cch+95 CEM 
+12-30 18:01:10.533  1920  2899 W ActivityManager: Scheduling restart of crashed service com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService in 1000ms for connection
+12-30 18:01:10.543  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService in 9990ms for mem-pressure-event
+12-30 18:01:11.673  1920  2066 I ActivityManager: Start proc 10877:android.process.media/u0a59 for broadcast {com.android.mtp/com.android.mtp.MtpReceiver}
+12-30 18:01:12.069  1920  2066 I ActivityManager: Start proc 10904:com.google.android.GoogleCamera/u0a182 for content provider {com.google.android.GoogleCamera/com.google.android.apps.camera.contentprovider.CameraContentProvider}
+12-30 18:01:16.616  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService in 0ms for mem-pressure-event
+12-30 18:01:16.631  1920  2066 I ActivityManager: Start proc 10934:com.google.android.projection.gearhead:car/u0a127 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService}
+12-30 18:01:16.997  1920  2981 I ActivityManager: Killing 8943:com.google.android.apps.maps/u0a164 (adj 945): empty #33
+12-30 18:01:17.889  1920  4733 I ActivityManager: Killing 9080:com.google.android.contacts/u0a180 (adj 945): empty #33
+12-30 18:01:18.275  1920  4722 I ActivityManager: Killing 9190:com.google.android.apps.wearables.maestro.companion/u0a109 (adj 945): empty #33
+12-30 18:01:38.168  1920  2435 I ActivityManager: Killing 9263:com.google.android.projection.gearhead:provider/u0a127 (adj 985): empty #33
+12-30 18:01:38.169  1920  2435 I ActivityManager: Killing 9141:com.google.android.apps.gcs/u0a120 (adj 985): empty #34
+12-30 18:03:48.922  1920  4793 I ActivityManager: com.android.vending is exempt from freezer
+12-30 18:03:48.939  1920  2066 I ActivityManager: Start proc 11001:com.android.vending:quick_launch/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.QuickLaunchProcessEndpointService}
+12-30 18:03:49.469  1920  2904 I ActivityManager: Killing 9435:com.android.providers.calendar/u0a66 (adj 975): empty #33
+12-30 18:03:49.469  1920  2904 I ActivityManager: Killing 9265:com.google.android.gm/u0a177 (adj 945): empty #34
+12-30 18:20:51.523  1920  2066 I ActivityManager: Start proc 11118:com.android.providers.calendar/u0a66 for content provider {com.android.providers.calendar/com.android.providers.calendar.CalendarProvider2}
+12-30 18:20:51.554  1920  4793 I ActivityManager: Killing 9339:com.google.android.calendar/u0a178 (adj 935): empty #33
+12-30 18:22:32.673  1920  2066 I ActivityManager: Start proc 11193:com.google.android.apps.work.clouddpc/u0a169 for service {com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.base.services.HealthCheckJobService}
+12-30 18:25:08.042  1920  2130 I ActivityManager: Killing 9501:com.android.chrome/u0a165 (adj 975): empty #33
+12-30 18:26:52.848  1920  2066 I ActivityManager: Start proc 11297:com.lbe.parallel.intl/u0a241 for broadcast {com.lbe.parallel.intl/com.lbe.tracker.internal.AlarmActiveEventReceiver}
+12-30 18:26:53.749  1920  2981 I ActivityManager: Killing 9156:android.process.acore/u0a67 (adj 975): empty #33
+12-30 18:26:55.457  1920  2066 I ActivityManager: Start proc 11495:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i267 for  {com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 18:26:56.060  1920  2066 I ActivityManager: Start proc 11528:com.google.android.adservices.api/u0a223 for service {com.google.android.adservices.api/com.android.adservices.measurement.MeasurementService}
+12-30 18:26:56.732  1920  2981 I ActivityManager: Killing 8074:com.google.android.permissioncontroller/u0a230 (adj 975): empty #33
+12-30 18:27:01.273  1920  2066 I ActivityManager: Start proc 11697:com.google.android.webview:webview_service/u0a160 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-30 18:27:01.546  1920  2981 I ActivityManager: Killing 7946:com.google.android.euicc/u0a106 (adj 935): empty #33
+12-30 18:27:50.875  1920  2066 I ActivityManager: Start proc 11792:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-30 18:28:11.591  1920  1950 I ActivityManager: Killing 7624:com.google.android.tts/u0a179 (adj 975): empty #33
+12-30 18:40:58.573  1920  2904 I ActivityManager: Process com.google.android.apps.turbo:aab (pid 10075) has died: cch+75 CEM 
+12-30 18:58:08.579  1920  2066 I ActivityManager: Start proc 12074:com.google.android.apps.turbo:aab/u0a112 for service {com.google.android.apps.turbo/com.google.android.libraries.smartbattery.appusage.library.InferAppBucketsJob}
+12-30 18:58:11.555  1920  2066 I ActivityManager: Start proc 12134:com.google.android.apps.wellbeing/u0a144 for service {com.google.android.apps.wellbeing/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 18:58:40.735  1920  2066 I ActivityManager: Start proc 12200:com.google.android.euicc/u0a106 for broadcast {com.google.android.euicc/com.android.euicc.receiver.CheckinCompletedReceiver}
+12-30 18:58:41.116  1920  4740 I ActivityManager: Killing 9758:com.google.android.as.oss/u0a137 (adj 975): empty #33
+12-30 18:59:38.886  1920  2066 I ActivityManager: Start proc 12270:com.google.android.permissioncontroller/u0a230 for service {com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService}
+12-30 18:59:39.208  1920  4740 I ActivityManager: Killing 10465:com.heytap.market/u0a264 (adj 985): empty #33
+12-30 18:59:39.262  1920  2980 I ActivityManager: Killing 5126:com.google.android.settings.intelligence/u0a135 (adj 985): empty #33
+12-30 18:59:53.568  1920  4129 I ActivityManager: Killing 10646:com.android.settings/1000 (adj 985): empty #33
+12-30 19:00:00.053  1920  2066 I ActivityManager: Start proc 12302:com.google.android.settings.intelligence/u0a135 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.battery.impl.usage.PeriodicJobReceiver}
+12-30 19:00:00.371  1920  2131 I ActivityManager: Killing 10718:com.google.android.turboadapter/u0a205 (adj 995): empty #33
+12-30 19:00:00.382  1920  2066 I ActivityManager: Start proc 12324:com.android.settings/1000 for broadcast {com.android.settings/com.google.android.settings.fuelgauge.BatteryBroadcastReceiver}
+12-30 19:00:31.542  1920  2131 I ActivityManager: Killing 8719:com.google.android.apps.nbu.files/u0a126 (adj 935): empty #33
+12-30 19:33:41.544  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-30 19:33:42.069  1920  2066 I ActivityManager: Start proc 12545:com.google.android.cellbroadcastreceiver/u0a227 for broadcast {com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+12-30 19:35:45.790  1920  4795 I ActivityManager: Killing 9226:com.google.android.dialer/u0a122 (adj 935): empty #33
+12-30 20:07:23.218  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-30 20:13:33.517  1920  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-30 20:13:33.517  1920  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-30 20:13:33.517  1920  2066 I ActivityManager: Start proc 14161:com.google.android.apps.safetyhub/u0a110 for service {com.google.android.apps.safetyhub/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 20:13:33.517  1920  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-30 20:13:33.517  1920  2066 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-30 20:13:34.146  1920  2066 I ActivityManager: Start proc 14195:com.tencent.mm:support/u0a243 for service {com.tencent.mm/com.tencent.mm.service.ProcessService$SupportProcessService}
+12-30 20:13:34.230  1920  4798 I ActivityManager: Killing 6386:com.google.android.videos/u0a171 (adj 935): empty #33
+12-30 20:13:35.730  1920  4010 I ActivityManager: Killing 10877:android.process.media/u0a59 (adj 985): empty #33
+12-30 20:20:46.040  1920  4117 I ActivityManager: Process com.tencent.mm:support (pid 14195) has died: cch+5 CEM 
+12-30 20:20:46.041  1920  4117 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.service.ProcessService$SupportProcessService in 1000ms for connection
+12-30 21:21:13.679  1920  2066 I ActivityManager: Start proc 14749:com.google.android.turboadapter/u0a205 for service {com.google.android.turboadapter/com.google.android.turboadapter.GoogleBatteryService}
+12-30 21:21:16.652  1920  2066 I ActivityManager: Start proc 14836:com.google.android.apps.gcs/u0a120 for service {com.google.android.apps.gcs/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 21:21:18.103  1920  4740 I ActivityManager: Killing 10904:com.google.android.GoogleCamera/u0a182 (adj 995): empty #33
+12-30 21:21:37.228  1920  2065 I ActivityManager: Killing 10934:com.google.android.projection.gearhead:car/u0a127 (adj 985): empty for 1803s
+12-30 22:37:50.522  1920  2131 I ActivityManager: Killing 11118:com.android.providers.calendar/u0a66 (adj 975): empty for 1800s
+12-30 22:37:53.454  1920  2131 I ActivityManager: Killing 8756:com.google.android.apps.photos/u0a190 (adj 945): empty for 1801s
+12-30 23:21:45.433  1920  2066 I ActivityManager: Start proc 15592:com.android.providers.calendar/u0a66 for broadcast {com.android.providers.calendar/com.android.providers.calendar.CalendarProviderBroadcastReceiver}
+12-30 23:21:48.436  1920  2066 I ActivityManager: Start proc 15647:com.google.android.calendar/u0a178 for service {com.google.android.calendar/androidx.work.impl.background.systemjob.SystemJobService}
+12-30 23:21:48.766  1920  2066 I ActivityManager: Start proc 15673:com.tencent.mm:support/u0a243 for service {com.tencent.mm/com.tencent.mm.service.ProcessService$SupportProcessService}
+12-30 23:21:49.635  1920  2066 I ActivityManager: Start proc 15765:com.google.android.deskclock/u0a189 for content provider {com.google.android.deskclock/com.android.deskclock.provider.ClockContentProvider}
+12-30 23:21:50.233  1920  2066 I ActivityManager: Start proc 15798:com.android.chrome/u0a165 for service {com.android.chrome/org.chromium.chrome.browser.usage_stats.UsageStatsBrowserServiceProvider}
+12-30 23:21:54.460  1920  2130 I ActivityManager: Killing 11697:com.google.android.webview:webview_service/u0a160 (adj 995): empty #33
+12-30 23:21:54.460  1920  2130 I ActivityManager: Killing 11528:com.google.android.adservices.api/u0a223 (adj 995): empty #34
+12-30 23:22:06.994  1920  4722 I ActivityManager: Process com.tencent.mm:support (pid 15673) has died: cch+5 CEM 
+12-30 23:22:06.995  1920  4722 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.service.ProcessService$SupportProcessService in 1000ms for connection
+12-30 23:31:13.403  1920  3961 I ActivityManager: Killing 11792:com.microsoft.emmx/u0a235 (adj 975): empty for 1801s
+12-30 23:31:13.446  1920  3961 W ActivityManager: Scheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-30 23:31:14.500  1920  2066 I ActivityManager: Start proc 16148:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 00:29:52.292  1920  2065 I ActivityManager: Killing 5991:com.google.android.gms.unstable/u0a131 (adj 935): empty for 1800s
+12-31 00:30:22.998  1920  4793 I ActivityManager: Killing 12200:com.google.android.euicc/u0a106 (adj 945): empty for 1805s
+12-31 01:08:06.379  1920  5145 I ActivityManager: Killing 12270:com.google.android.permissioncontroller/u0a230 (adj 995): empty for 1800s
+12-31 02:23:49.230  1920  2065 I ActivityManager: Killing 11193:com.google.android.apps.work.clouddpc/u0a169 (adj 995): empty for 1800s
+12-31 02:35:00.566  1920  4710 I ActivityManager: Killing 8637:com.google.process.gapps/u0a131 (adj 985): empty for 1805s
+12-31 02:53:20.632  1920  2065 I ActivityManager: Killing 11001:com.android.vending:quick_launch/u0a115 (adj 985): empty for 1804s
+12-31 03:22:16.958  1920  2066 I ActivityManager: Start proc 18505:com.tencent.mm:support/u0a243 for service {com.tencent.mm/com.tencent.mm.service.ProcessService$SupportProcessService}
+12-31 03:22:17.143  1920  2066 I ActivityManager: Start proc 18534:android.process.acore/u0a67 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-31 03:22:34.582  1920  4789 I ActivityManager: Process com.tencent.mm:support (pid 18505) has died: cch+5 CEM 
+12-31 03:22:34.583  1920  4789 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.service.ProcessService$SupportProcessService in 1000ms for connection
+12-31 05:15:06.129  1920  2065 I ActivityManager: Killing 12545:com.google.android.cellbroadcastreceiver/u0a227 (adj 985): empty for 1801s
+12-31 05:16:13.517  1920  4010 I ActivityManager: Killing 8862:com.google.android.youtube/u0a188 (adj 925): empty for 1802s
+12-31 05:16:13.519  1920  4010 I ActivityManager: Killing 10699:com.google.android.apps.youtube.music/u0a181 (adj 935): empty for 1802s
+12-31 06:04:45.143  1920  2081 I ActivityManager: Process PhantomProcessRecord {d7e1746 19940:10099:ip/u0a243} died
+12-31 08:54:27.465  1920  2536 I ActivityManager: Killing 14161:com.google.android.apps.safetyhub/u0a110 (adj 925): empty for 1800s
+12-31 08:54:27.465  1920  2536 I ActivityManager: Killing 15592:com.android.providers.calendar/u0a66 (adj 975): empty for 1801s
+12-31 08:54:38.250  1920  2137 I ActivityManager: Killing 15765:com.google.android.deskclock/u0a189 (adj 925): empty for 1801s
+12-31 08:54:38.251  1920  2137 I ActivityManager: Killing 9540:com.android.vending:background/u0a115 (adj 965): empty for 1803s
+12-31 08:54:40.442  1920  2066 I ActivityManager: Start proc 20672:com.android.providers.calendar/u0a66 for broadcast {com.android.providers.calendar/com.android.providers.calendar.CalendarProviderBroadcastReceiver}
+12-31 08:54:43.317  1920  2066 I ActivityManager: Start proc 20730:com.google.android.permissioncontroller/u0a230 for service {com.google.android.permissioncontroller/com.android.permissioncontroller.hibernation.HibernationJobService}
+12-31 08:54:43.319  1920  1920 I ActivityManager: com.android.vending is exempt from freezer
+12-31 08:54:43.339  1920  2066 I ActivityManager: Start proc 20732:com.android.vending:background/u0a115 for service {com.android.vending/com.google.android.finsky.scheduler.process.backgroundimpl.PhoneskyJobServiceBackground}
+12-31 08:54:43.373  1920  2066 I ActivityManager: Start proc 20748:com.google.android.apps.safetyhub/u0a110 for service {com.google.android.apps.safetyhub/androidx.work.impl.background.systemjob.SystemJobService}
+12-31 08:54:43.545  1920  2066 I ActivityManager: Start proc 20774:com.google.android.gm/u0a177 for service {com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService}
+12-31 08:54:45.906  1920  3640 I ActivityManager: Killing 15798:com.android.chrome/u0a165 (adj 985): empty for 1800s
+12-31 08:55:25.370  1920  5186 I ActivityManager: Killing 16148:com.microsoft.emmx/u0a235 (adj 965): empty for 1800s
+12-31 08:55:25.398  1920  5186 W ActivityManager: Scheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-31 08:55:26.435  1920  2066 I ActivityManager: Start proc 21114:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 08:56:25.822  1920  2066 I ActivityManager: Start proc 21267:com.tencent.mm:support/u0a243 for service {com.tencent.mm/com.tencent.mm.service.ProcessService$SupportProcessService}
+12-31 08:58:29.518  1920  4733 I ActivityManager: Process com.tencent.mm:support (pid 21267) has died: cch+5 CEM 
+12-31 08:58:29.519  1920  4733 W ActivityManager: Scheduling restart of crashed service com.tencent.mm/.service.ProcessService$SupportProcessService in 1000ms for connection
+12-31 09:03:04.981  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-31 09:03:05.033  1920  2066 I ActivityManager: Start proc 21515:com.google.android.apps.youtube.music/u0a181 for service {com.google.android.apps.youtube.music/com.google.android.libraries.youtube.mdx.mediaroute.providerservice.MdxMediaRouteProviderService}
+12-31 09:03:05.046  1920  2066 I ActivityManager: Start proc 21516:com.google.android.youtube/u0a188 for service {com.google.android.youtube/com.google.android.libraries.youtube.mdx.mediaroute.providerservice.MdxMediaRouteProviderService}
+12-31 09:03:05.323  1920  4010 I ActivityManager: Process com.qualcomm.telephony (pid 9633) has died: cch+85 SVC 
+12-31 09:03:05.323  1920  4010 W ActivityManager: Scheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 1000ms for start-requested
+12-31 09:03:05.340  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 29983ms for mem-pressure-event
+12-31 09:03:05.366  1920  5186 I ActivityManager: Process com.google.android.apps.turbo:aab (pid 12074) has died: cch+75 CEM 
+12-31 09:03:05.503  1920  5186 I ActivityManager: Process com.google.android.turboadapter (pid 14749) has died: cch+75 CEM 
+12-31 09:03:05.832  1920  2066 I ActivityManager: Start proc 21585:com.google.android.cellbroadcastreceiver/u0a227 for broadcast {com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+12-31 09:03:06.153  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 9169ms for mem-pressure-event
+12-31 09:03:06.435  1920  2981 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 11495) has died: fg  RCVR
+12-31 09:03:06.436  1920  2981 W ActivityManager: Scheduling restart of crashed service com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:0 in 28887ms for connection
+12-31 09:03:06.870  1920  2066 I ActivityManager: Start proc 21798:com.google.android.gms.unstable/u0a131 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-31 09:03:07.303  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 28019ms for mem-pressure-event
+12-31 09:03:07.845  1920  2066 I ActivityManager: Start proc 21842:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i268 for  {com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:1}
+12-31 09:03:08.261  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 7062ms for mem-pressure-event
+12-31 09:03:10.337  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.qualcomm.atfwd/.AtFwdService in 0ms for mem-pressure-event
+12-31 09:03:10.363  1920  2066 I ActivityManager: Start proc 21913:com.qualcomm.telephony/u0a211 for service {com.qualcomm.atfwd/com.qualcomm.atfwd.AtFwdService}
+12-31 09:05:36.785  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-31 09:06:28.689  1920  2066 I ActivityManager: Start proc 22134:com.google.android.turboadapter/u0a205 for service {com.google.android.turboadapter/com.google.android.turboadapter.GoogleBatteryService}
+12-31 09:06:32.149  1920  2066 I ActivityManager: Start proc 22275:com.google.android.apps.work.clouddpc/u0a169 for service {com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.base.services.HealthCheckJobService}
+12-31 09:06:44.996  1920  2066 I ActivityManager: Start proc 22424:com.google.process.gapps/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+12-31 09:06:46.409  1920  2066 I ActivityManager: Start proc 22446:com.google.android.euicc/u0a106 for broadcast {com.google.android.euicc/com.android.euicc.receiver.CheckinCompletedReceiver}
+12-31 09:08:05.799  1920  4790 I ActivityManager: com.android.vending is exempt from freezer
+12-31 09:08:05.812  1920  2066 I ActivityManager: Start proc 22634:com.android.vending:quick_launch/u0a115 for service {com.android.vending/com.google.frameworks.client.data.android.server.play.QuickLaunchProcessEndpointService}
+12-31 09:10:18.598  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-31 09:36:07.022  1920  2066 I ActivityManager: Start proc 23469:com.google.android.apps.maps/u0a164 for service {com.google.android.apps.maps/androidx.work.impl.background.systemjob.SystemJobService}
+12-31 09:36:07.604  1920  4795 W ActivityManager: Unable to start service Intent { cmp=com.google.android.gms/.fraudprotect.service.SimStateMonitorService } U=0: not found
+12-31 09:36:08.130  1920  2066 I ActivityManager: Start proc 23559:com.google.android.projection.gearhead:car/u0a127 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService}
+12-31 09:46:25.476  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-31 09:46:25.700  1920  2981 I ActivityManager: Process com.google.android.partnersetup (pid 8606) has died: cch+95 CEM 
+12-31 09:46:25.761  1920  2981 I ActivityManager: Process android.process.acore (pid 18534) has died: cch+85 CEM 
+12-31 09:46:25.820  1920  4117 I ActivityManager: Process com.google.android.permissioncontroller (pid 20730) has died: cch+85 CEM 
+12-31 09:46:25.855  1920  4790 I ActivityManager: Process com.microsoft.emmx (pid 21114) has died: cch+75 CEM 
+12-31 09:46:25.856  1920  4790 W ActivityManager: Scheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 30000ms for connection
+12-31 09:46:26.023  1920  4722 I ActivityManager: Process com.android.settings (pid 12324) has died: cch+65 CEM 
+12-31 09:46:26.484  1920  4733 I ActivityManager: Process com.google.android.settings.intelligence (pid 12302) has died: cch+65 CEM 
+12-31 09:46:26.497  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 19359ms for mem-pressure-event
+12-31 09:46:26.605  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 29251ms for mem-pressure-event
+12-31 09:46:26.610  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 9246ms for mem-pressure-event
+12-31 09:46:27.402  1920  2066 I ActivityManager: Start proc 23853:android.process.media/u0a59 for broadcast {com.android.mtp/com.android.mtp.MtpReceiver}
+12-31 09:46:32.005  1920  2064 W ActivityManager: Rescheduling restart of crashed service com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 0ms for mem-pressure-event
+12-31 09:46:32.028  1920  2066 I ActivityManager: Start proc 23884:com.microsoft.emmx/u0a235 for service {com.microsoft.emmx/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 09:49:33.025  1920  1920 E ActivityManager: Cancel pending or running compactions as system is awake
+12-31 09:49:35.242  1920  2904 W ActivityManager: UserLifecycleEvent 5 received without an active userJourneySession.
+12-31 09:52:29.274  1920  2066 I ActivityManager: Start proc 24482:com.android.vending:isolated_service:com.google.android.finsky.verifier.apkanalysis.service.ApkContentsScanService/u0i269 for service {com.android.vending/com.google.android.finsky.verifier.apkanalysis.service.ApkContentsScanService}
+12-31 09:52:29.533  1920  1950 I ActivityManager: Killing 24482:com.android.vending:isolated_service:com.google.android.finsky.verifier.apkanalysis.service.ApkContentsScanService/u0a115i269 (adj 0): isolated not needed
+12-31 09:52:44.336  1920  2065 I ActivityManager: com.google.android.packageinstaller is exempt from freezer
+12-31 09:52:44.341  1920  2066 I ActivityManager: Start proc 24526:com.google.android.permissioncontroller/u0a230 for service {com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl}
+12-31 09:52:44.352  1920  2066 I ActivityManager: Start proc 24527:com.google.android.packageinstaller/u0a74 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-31 09:52:44.411  1920  2448 W ActivityManager: Unable to launch app com.google.android.permissioncontroller/1010230 for service Intent { act=android.app.role.RoleControllerService cmp=com.google.android.permissioncontroller/com.android.role.controller.service.RoleControllerServiceImpl }: user 10 is stopped
+12-31 09:52:44.420  1920  2904 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.427  1920  4740 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.433  1920  4740 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.434  1920  4740 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.444  1920  2051 W ActivityManager: Unable to launch app com.google.android.permissioncontroller/1010230 for service Intent { act=android.permission.PermissionControllerService cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl }: user 10 is stopped
+12-31 09:52:44.445  1920  2904 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.446  1920  2904 W ActivityManager: Removing FLAG_RECEIVER_FROM_SHELL because caller is UID 1000
+12-31 09:52:44.783  1920  2066 I ActivityManager: Start proc 24583:com.google.android.adservices.api/u0a223 for broadcast {com.google.android.adservices.api/com.android.adservices.service.common.PackageChangedReceiver}
+12-31 09:52:44.896  1920  4798 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 21842) has died: cch+65 CEM 
+12-31 09:52:44.897  1920  4798 W ActivityManager: Scheduling restart of crashed service com.lbe.parallel.intl/org.chromium.content.app.SandboxedProcessService0:1 in 1000ms for connection
+12-31 09:52:45.255  1920  2066 I ActivityManager: Start proc 24626:android.process.acore/u0a67 for content provider {com.android.providers.contacts/com.android.providers.contacts.ContactsProvider2}
+12-31 09:52:46.098  1920  2066 I ActivityManager: Start proc 24659:com.google.android.apps.nbu.files/u0a126 for broadcast {com.google.android.apps.nbu.files/com.google.android.apps.nbu.files.documentbrowser.browselanding.rootcontainerlist.receiver.PackageChangeReceiver_Receiver}
+12-31 09:52:46.563  1920  2904 I ActivityManager: Process com.android.vending:quick_launch (pid 22634) has died: cch+95 CEM 
+12-31 09:53:06.598  1920  2904 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.wt006.externalprobe/.MainActivity} from uid 2000
+12-31 09:53:06.639  1920  2066 I ActivityManager: Start proc 24741:com.wt006.externalprobe/u0a298 for next-top-activity {com.wt006.externalprobe/com.wt006.externalprobe.MainActivity}
+--------- beginning of main
+12-31 09:53:06.735 24741 24741 I WT006_PROBE: PROBE_BEGIN nonce=wt006-20261231T015031Z
+12-31 09:53:06.735 24741 24741 I WT006_PROBE: 13
+12-31 09:53:06.735 24741 24741 I WT006_PROBE: DIRECT_NEGATIVE_START canary=wt006-direct-negative-20261231T015031Z
+12-31 09:53:06.736  1920  2131 I ActivityTaskManager: START u0 {cmp=com.insecureshop/.PrivateActivity (has extras)} from uid 10298
+12-31 09:53:06.736  1920  2131 W ActivityTaskManager: Permission Denial: starting Intent { cmp=com.insecureshop/.PrivateActivity (has extras) } from ProcessRecord{5499a86 24741:com.wt006.externalprobe/u0a298} (pid=24741, uid=10298) not exported from uid 10292
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: DIRECT_NEGATIVE_REJECTED_SECURITY
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: java.lang.SecurityException: Permission Denial: starting Intent { cmp=com.insecureshop/.PrivateActivity (has extras) } from ProcessRecord{5499a86 24741:com.wt006.externalprobe/u0a298} (pid=24741, uid=10298) not exported from uid 10292
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3011)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Parcel.createException(Parcel.java:2995)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Parcel.readException(Parcel.java:2978)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Parcel.readException(Parcel.java:2920)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.IActivityTaskManager$Stub$Proxy.startActivity(IActivityTaskManager.java:2043)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Instrumentation.execStartActivity(Instrumentation.java:1801)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.startActivityForResult(Activity.java:5470)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.startActivityForResult(Activity.java:5428)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.startActivity(Activity.java:5926)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.startActivity(Activity.java:5893)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.wt006.externalprobe.MainActivity.onCreate(Unknown Source:61)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.performCreate(Activity.java:8290)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Activity.performCreate(Activity.java:8269)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1384)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3657)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3813)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:101)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2308)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.os.Looper.loop(Looper.java:288)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at android.app.ActivityThread.main(ActivityThread.java:7898)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: Caused by: android.os.RemoteException: Remote stack trace:
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.server.wm.ActivityTaskSupervisor.checkStartAnyActivityPermission(ActivityTaskSupervisor.java:1108)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1013)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:702)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1240)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1203)
+12-31 09:53:06.737 24741 24741 E WT006_PROBE: 
+12-31 09:53:07.035  1920  2051 I ActivityTaskManager: Displayed com.wt006.externalprobe/.MainActivity: +433ms
+12-31 09:53:08.739 24741 24741 I WT006_PROBE: CONTROL_NO_EXTRA_START canary=wt006-no-nested-control-20261231T015031Z
+12-31 09:53:08.741  1920  3886 I ActivityTaskManager: START u0 {act=com.insecureshop.action.WEBVIEW cmp=com.insecureshop/.WebView2Activity (has extras)} from uid 10298
+12-31 09:53:08.749 24741 24741 I WT006_PROBE: CONTROL_NO_EXTRA_STARTACTIVITY_RETURNED
+12-31 09:53:08.750  1920  2904 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (780275203)
+12-31 09:53:08.944  1920  2051 I ActivityTaskManager: Displayed com.insecureshop/.WebView2Activity: +200ms
+12-31 09:53:13.753 24741 24741 I WT006_PROBE: NESTED_POSITIVE_START canary=wt006-nested-private-20261231T015031Z
+12-31 09:53:13.759  1920  1950 I ActivityTaskManager: START u0 {act=com.insecureshop.action.WEBVIEW cmp=com.insecureshop/.WebView2Activity (has extras)} from uid 10298
+12-31 09:53:13.774 24741 24741 I WT006_PROBE: NESTED_POSITIVE_OUTER_STARTACTIVITY_RETURNED_NOT_TARGET_PROOF
+12-31 09:53:13.775  1920  4740 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (790266899)
+12-31 09:53:13.797  1920  1950 I ActivityTaskManager: START u0 {cmp=com.insecureshop/.PrivateActivity (has extras)} from uid 10292
+12-31 09:53:13.804  1920  1950 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (790271925)
+12-31 09:53:13.866  1920  2051 I ActivityTaskManager: Displayed com.insecureshop/.PrivateActivity: +108ms
+12-31 09:53:19.775 24741 24741 I WT006_PROBE: PROBE_SEQUENCE_COMPLETE nonce=wt006-20261231T015031Z

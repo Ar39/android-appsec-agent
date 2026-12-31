@@ -44,7 +44,7 @@
 | KVI-002<br>Insufficient URL Validation | 官方第 2 项；补充：Vulnerability #5: Insufficient URL Validation | `com.insecureshop.WebViewActivity.onCreate`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebViewActivity`<br>另有 3 个证据引用 | `C/C/C/R/RL` | **CONFIRMED_VULNERABLE** / HIGH | Root invocation association remains unavailable; script execution and file exfiltration are outside this result. |
 | KVI-003<br>Weak Host Validation Check | 官方第 3 项；补充：Vulnerability #6: Weak Host Validation | `com.insecureshop.WebViewActivity.onCreate`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebViewActivity`<br>另有 1 个证据引用 | `C/C/C/SP/SE` | **CONFIRMED_VULNERABLE** / HIGH | A runtime bypass probe would add coverage but is not present; the conclusion relies on deterministic string/control-flow semantics. |
 | KVI-004<br>Arbitrary Code Execution | 官方第 4 项 | `com.insecureshop.LoginActivity.onLogin`<br>证据：`benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/LoginActivity.smali#onLogin`<br>另有 1 个证据引用 | `C/C/S/U/U` | **INCONCLUSIVE** / MEDIUM | Package visibility, exact malicious package installation and actual code execution remain unresolved. |
-| KVI-005<br>Access to Protected Components | 官方第 5 项；补充：Vulnerability #11: Intent Redirection (Access to Protected Components) | `com.insecureshop.WebView2Activity.onCreate`<br>`com.insecureshop.PrivateActivity.onCreate`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebView2Activity`<br>另有 5 个证据引用 | `C/C/S/RE/U` | **INCONCLUSIVE** / MEDIUM | Actual different-UID nested-Intent launch, negative direct-launch control, target Activity evidence and Logcat are missing. |
+| KVI-005<br>Access to Protected Components | 官方第 5 项；补充：Vulnerability #11: Intent Redirection (Access to Protected Components) | `com.insecureshop.WebView2Activity.onCreate`<br>`com.insecureshop.PrivateActivity.onCreate`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#WebView2Activity`<br>另有 9 个证据引用 | `C/C/R/R/R` | **CONFIRMED_VULNERABLE** / HIGH | PrivateActivity.loadUrl(canary) was not directly observed; the confirmed result is scoped to the non-exported component launch boundary. |
 | KVI-006<br>Unprotected Data URIs | 官方第 6 项 | `com.insecureshop.WebViewActivity.onCreate`<br>`com.insecureshop.WebView2Activity.onCreate`<br>证据：`benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali#onCreate`<br>另有 2 个证据引用 | `C/C/S/SP/U` | **INCONCLUSIVE** / MEDIUM | Actual data URI navigation, attacker-controlled content and JavaScript execution evidence are missing. |
 | KVI-007<br>Theft of Arbitrary | 官方第 7 项 | `com.insecureshop.ChooserActivity.onCreate`<br>`com.insecureshop.ChooserActivity.getFilename`<br>`com.insecureshop.ChooserActivity.makeTempCopy`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#ChooserActivity`<br>另有 2 个证据引用 | `C/C/S/U/U` | **INCONCLUSIVE** / MEDIUM | The unusual URI conversion, provider/storage permissions and arbitrary app-private file impact remain unresolved. |
 | KVI-008<br>Using Components with Known Vulnerabilities | 官方第 8 项；补充：Vulnerability #10: Using Components with Known Vulnerabilities | `net.gotev.uploadservice.UploadService (manifest-declared third-party service)`<br>证据：`benchmark/known-vulnerabilities/evidence/AndroidManifest.xml#UploadService` | `C/P/U/U/U` | **INCONCLUSIVE** / LOW | Affected version, attacker-controlled parameters, reachable vulnerable method and file exfiltration are all unverified. |
@@ -62,18 +62,20 @@
 
 ## 状态汇总
 
-- `CONFIRMED_VULNERABLE`：9 项。
+- `CONFIRMED_VULNERABLE`：10 项。
 - `CONFIRMED_NOT_VULNERABLE`：0 项。
 - `IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE`：0 项。
-- `INCONCLUSIVE`：10 项。
-- `NOT_VERIFIED`：0 项（所有条目均有固定 APK 检查，但其中 10 项的最终可利用性仍不确定）。
+- `INCONCLUSIVE`：9 项。
+- `NOT_VERIFIED`：0 项（所有条目均有固定 APK 检查，但其中 9 项的最终可利用性仍不确定）。
 
 ## WT-006 证据特别说明
 
 - 静态证据：`WebView2Activity` 外部入口、BROWSABLE filter、`extra_intent → startActivity`、无目标限制、`PrivateActivity exported=false`。
-- 运行证据：只有 WebView2 普通 string-extra 入口触发；没有嵌套 Intent 或 PrivateActivity 到达证据。
-- 2026-12-31 最小测试状态：`BLOCKED_NO_DEVICE`；`adb devices -l` 只有表头。未执行外部 Intent 命令、未采集新 Logcat、未执行正向/负向对照。
-- 等级：`I=C, D=C, C=S, T=RE, X=U`；建议保持 `INCONCLUSIVE`。
+- 负向控制：外部 UID 10298 直接启动 PrivateActivity，被系统以 `not exported from uid 10292` / `SecurityException` 拒绝。
+- 正常对照：普通 URL string extra 启动 WebView2Activity，并出现 `Displayed`。
+- 正向证据：外层 WebView2 来自 UID 10298，随后 PrivateActivity 由目标 UID 10292 启动，并出现 `Displayed`。
+- 等级：`I=C, D=C, C=R, T=R, X=R`；**跨非导出组件启动已运行确认**。建议 WT-006 升级为 `VULNERABLE`，正式 YAML 未修改。
+- 范围限制：未直接 Hook `PrivateActivity.loadUrl(canary)`，不将该 sink 声称为动态已验证。完整证据：`evidence/wt006/execution-report.md`。
 
 ## 采用限制
 

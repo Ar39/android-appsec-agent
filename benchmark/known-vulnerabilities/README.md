@@ -4,7 +4,7 @@
 
 本知识库以官方 README 的 **19 个公开漏洞类别**为主线，将公开披露与固定 APK 核实结果分离。它不是对公开文章的摘要替代，也不是可直接执行的 Benchmark。
 
-2026-12-31 证据复核已补齐每项 `evidence_trace` 和五层证据等级；快速对照见 `evidence-matrix.md`，后续优先级见 `next-benchmark-candidates.md`，文件完整性见 `evidence/evidence-sha256.txt`。
+2026-12-31 证据复核已补齐每项 `evidence_trace` 和五层证据等级；快速对照见 `evidence-matrix.md`，后续优先级见 `next-benchmark-candidates.md`，文件完整性见 `evidence/evidence-sha256.txt`。设备恢复后，KVI-005 已通过不同 UID 正向/负向测试确认，见 `evidence/wt006/execution-report.md`。
 
 - Package：`com.insecureshop`
 - APK：`InsecureShop.apk`
@@ -128,7 +128,7 @@ PDF 的 Zenodo 文件端点曾返回 403，实际原始文件从出版方 WJARR 
 | KVI-002 | Insufficient URL Validation | `WebViewActivity /web → loadUrl`；有相同 canary 运行证据 | **CONFIRMED_VULNERABLE** |
 | KVI-003 | Weak Host Validation Check | `/webview` 对完整 URL 使用 `endsWith` | **CONFIRMED_VULNERABLE** |
 | KVI-004 | Arbitrary Code Execution | `LoginActivity` 第三方包 ClassLoader + 反射 | **INCONCLUSIVE** |
-| KVI-005 | Access to Protected Components | `WebView2Activity extra_intent → startActivity`；PrivateActivity 未实启 | **INCONCLUSIVE** |
+| KVI-005 | Access to Protected Components | 不同 UID 直接启动被拒绝；嵌套路径由目标 UID 启动并 Displayed PrivateActivity | **CONFIRMED_VULNERABLE** |
 | KVI-006 | Unprotected Data URIs | 外部 URL 可至 `loadUrl`，无 `data:` 拦截；未执行 data URI | **INCONCLUSIVE** |
 | KVI-007 | Theft of Arbitrary | `ChooserActivity EXTRA_STREAM → makeTempCopy` | **INCONCLUSIVE** |
 | KVI-008 | Using Components with Known Vulnerabilities | 导出 `UploadService`；版本适用性及 POC 未证实 | **INCONCLUSIVE** |
@@ -144,7 +144,7 @@ PDF 的 Zenodo 文件端点曾返回 403，实际原始文件从出版方 WJARR 
 | KVI-018 | Insecure Data Storage | 明文 SharedPreferences 写入凭据；`MODE_PRIVATE` 不等于加密 | **CONFIRMED_VULNERABLE** |
 | KVI-019 | Insecure Logging | `LoginActivity` 将 username/password 写入 Logcat | **CONFIRMED_VULNERABLE** |
 
-合计：**9 项 CONFIRMED_VULNERABLE，10 项 INCONCLUSIVE**；其余三种状态均为 0。每项的输入、调用链、前提、防护和证据位置见 `inventory.yaml`。
+合计：**10 项 CONFIRMED_VULNERABLE，9 项 INCONCLUSIVE**；其余三种状态均为 0。KVI-005 的升级仅基于本轮真实外部 Intent 证据。每项的输入、调用链、前提、防护和证据位置见 `inventory.yaml`。
 
 ## 公开清单与可执行 Benchmark 的区别
 
