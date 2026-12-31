@@ -1,0 +1,605 @@
+{
+  "run_id": "run_20261231T023752Z_9282101e",
+  "benchmark": "WT-007",
+  "knowledge_id": "KVI-003",
+  "derived_from_artifacts_at": "2026-12-31T02:40:57.095384+00:00",
+  "target_identity": {
+    "package": "com.insecureshop",
+    "apk_sha256": "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd",
+    "target_sdk": "29",
+    "verified": true,
+    "verification_basis": "Local APK SHA256 plus saved ASC/S0 identity; no fresh device call"
+  },
+  "device_identity": {
+    "serial": "9B071FFBA005TL",
+    "android_version": "13",
+    "model": "Pixel 4 XL",
+    "package_installed": true,
+    "package_paths": [
+      "package:/data/app/~~6WR_APTehAnYY8xpNLITpw==/com.insecureshop-4lax28e-4HkX1y_PD8yokg==/base.apk"
+    ],
+    "check_target": {
+      "created_at": "2026-12-31T02:47:33.240805+00:00",
+      "device_serial": "9B071FFBA005TL",
+      "installed": true,
+      "package": "com.insecureshop",
+      "package_paths": [
+        "package:/data/app/~~6WR_APTehAnYY8xpNLITpw==/com.insecureshop-4lax28e-4HkX1y_PD8yokg==/base.apk"
+      ],
+      "source_tool": "session-trigger",
+      "status": "success"
+    },
+    "verification_basis": "Existing runtime/sessions/s0_device_verification.json and manifest.json; no fresh device call"
+  },
+  "static_confirmation": {
+    "method": "com.insecureshop.WebViewActivity.onCreate(Landroid/os/Bundle;)V",
+    "suffix_literal": "insecureshopapp.com",
+    "case_sensitive": true,
+    "query_param_initial_offset": 390,
+    "ends_with_const_offset": 418,
+    "ends_with_call_offset": 422,
+    "accepted_branch_offset": 430,
+    "accepted_reread_query_offset": 460,
+    "null_finish_check_offset": 472,
+    "finish_call_offset": 476,
+    "load_url_call_offset": 482,
+    "note": "The complete URL string is checked, not Uri.host. endsWith and Uri.getHost were not hooked.",
+    "artifact": "runs/run_20261231T023752Z_9282101e/static/asc/raw/disassemble_WebViewActivity_onCreate.json"
+  },
+  "manifest_reachability": "PUBLIC_BY_LEGACY_INTENT_FILTER_DEFAULT",
+  "probes": [
+    {
+      "probe_id": "probe_P",
+      "label": "P",
+      "name": "Positive Control",
+      "nonce": "wt007-p-d3e96496",
+      "run_id": "run_20261231T023752Z_9282101e",
+      "session_id": "session_fed4596e79046694",
+      "frida_session_id": "5607bb1d-4c7a-40a8-9dea-27f0fab8cbde",
+      "inner_url": "https://www.insecureshopapp.com/wt007-p-d3e96496/insecureshopapp.com",
+      "outer_deep_link": "insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fwww.insecureshopapp.com%2Fwt007-p-d3e96496%2Finsecureshopapp.com",
+      "trigger_status": "success",
+      "trigger_stdout": "Starting: Intent { act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... cmp=com.insecureshop/.WebViewActivity }\nStatus: ok\nLaunchState: UNKNOWN (0)\nActivity: com.insecureshop/.WebViewActivity\nWaitTime: 3013\nComplete\n",
+      "trigger_stderr": "",
+      "static_derived": {
+        "uri_host_static_expected": "www.insecureshopapp.com",
+        "endswith_static_expected": true,
+        "note": "Derived from the complete inner URL, not direct Frida observations"
+      },
+      "branch_runtime_inference": "ACCEPTED",
+      "branch_inference_basis": "Second getQueryParameter read in the accepted if-block plus identical non-null loadUrl argument; endsWith itself was not hooked",
+      "process_identity": {
+        "verified": true,
+        "frida_pid": 32135,
+        "before": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "after": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "process_changed": false,
+        "basis": "Matching PID/package before and after, identical boot_id/start_ticks, and process_changed=false"
+      },
+      "thread_consistency": {
+        "verified": true,
+        "thread_ids": {
+          "outer_getData": 32135,
+          "initial_getQueryParameter": 32135,
+          "accepted_reread": 32135,
+          "loadUrl": 32135
+        },
+        "basis": "All required Source/Sink event threadId values are equal; equality with frida_pid is not required"
+      },
+      "source_events": {
+        "intent_getdata": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_P_attempt_0.json",
+          "probe_pointer": "hook_hits[2]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_P_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[2]",
+          "index": 2,
+          "seq": 4,
+          "timestamp": 1798684768288,
+          "method": "android.content.Intent.getData()",
+          "mirror_exact_match": true
+        },
+        "uri_get_query_parameter": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_P_attempt_0.json",
+          "probe_pointer": "hook_hits[4]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_P_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[4]",
+          "index": 4,
+          "seq": 6,
+          "timestamp": 1798684768291,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "sink": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_P_attempt_0.json",
+          "probe_pointer": "hook_hits[7]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_P_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[7]",
+          "index": 7,
+          "seq": 9,
+          "timestamp": 1798684768344,
+          "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "accepted_branch_reread": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_P_attempt_0.json",
+          "probe_pointer": "hook_hits[6]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_P_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[6]",
+          "index": 6,
+          "seq": 8,
+          "timestamp": 1798684768294,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        }
+      },
+      "sink_event": {
+        "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_P_attempt_0.json",
+        "probe_pointer": "hook_hits[7]",
+        "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_P_attempt_0_messages.json",
+        "raw_frida_pointer": "structuredContent.result.messages[7]",
+        "index": 7,
+        "seq": 9,
+        "timestamp": 1798684768344,
+        "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+        "mirror_exact_match": true
+      },
+      "sink_args": [
+        "https://www.insecureshopapp.com/wt007-p-d3e96496/insecureshopapp.com"
+      ],
+      "checks": {
+        "trigger_success": true,
+        "route_webview_confirmed": true,
+        "decoded_query_matches_inner": true,
+        "source_query_matches_inner": true,
+        "source_oncreate_frame": true,
+        "sink_oncreate_frame": true,
+        "process_identity_verified": true,
+        "thread_consistency_verified": true,
+        "process_unchanged": true,
+        "timestamp_order": true,
+        "events_within_probe_window": true,
+        "exact_source_sink_equality": true,
+        "non_null_sink": true,
+        "sink_is_null": false,
+        "raw_frida_mirror_exact_match": true,
+        "run_id_match": true,
+        "device_match": true
+      },
+      "conclusion": "POSITIVE_CONTROL_PASS",
+      "null_behavior": {
+        "applicable": false,
+        "load_url_args_observed": [
+          "https://www.insecureshopapp.com/wt007-p-d3e96496/insecureshopapp.com"
+        ],
+        "interpretation": null
+      }
+    },
+    {
+      "probe_id": "probe_N",
+      "label": "N",
+      "name": "Negative Control",
+      "nonce": "wt007-n-57f87a26",
+      "run_id": "run_20261231T023752Z_9282101e",
+      "session_id": "session_2628896aa68341bf",
+      "frida_session_id": "976033b8-8037-4b62-b48a-9a351ce37a10",
+      "inner_url": "https://evil.example/wt007-n-57f87a26/",
+      "outer_deep_link": "insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fevil.example%2Fwt007-n-57f87a26%2F",
+      "trigger_status": "success",
+      "trigger_stdout": "Starting: Intent { act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... cmp=com.insecureshop/.WebViewActivity }\nStatus: ok\nLaunchState: UNKNOWN (0)\nActivity: com.insecureshop/.WebViewActivity\nWaitTime: 70\nComplete\n",
+      "trigger_stderr": "",
+      "static_derived": {
+        "uri_host_static_expected": "evil.example",
+        "endswith_static_expected": false,
+        "note": "Derived from the complete inner URL, not direct Frida observations"
+      },
+      "branch_runtime_inference": "REJECTED",
+      "branch_inference_basis": "No accepted-branch re-read and loadUrl(null); finish() is statically inferred and was not hooked",
+      "process_identity": {
+        "verified": true,
+        "frida_pid": 32135,
+        "before": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "after": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "process_changed": false,
+        "basis": "Matching PID/package before and after, identical boot_id/start_ticks, and process_changed=false"
+      },
+      "thread_consistency": {
+        "verified": true,
+        "thread_ids": {
+          "outer_getData": 32135,
+          "initial_getQueryParameter": 32135,
+          "accepted_reread": null,
+          "loadUrl": 32135
+        },
+        "basis": "All required Source/Sink event threadId values are equal; equality with frida_pid is not required"
+      },
+      "source_events": {
+        "intent_getdata": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_N_attempt_0.json",
+          "probe_pointer": "hook_hits[2]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_N_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[2]",
+          "index": 2,
+          "seq": 13,
+          "timestamp": 1798684796426,
+          "method": "android.content.Intent.getData()",
+          "mirror_exact_match": true
+        },
+        "uri_get_query_parameter": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_N_attempt_0.json",
+          "probe_pointer": "hook_hits[4]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_N_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[4]",
+          "index": 4,
+          "seq": 15,
+          "timestamp": 1798684796429,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "sink": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_N_attempt_0.json",
+          "probe_pointer": "hook_hits[5]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_N_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[5]",
+          "index": 5,
+          "seq": 16,
+          "timestamp": 1798684796434,
+          "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+          "mirror_exact_match": true
+        }
+      },
+      "sink_event": {
+        "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_N_attempt_0.json",
+        "probe_pointer": "hook_hits[5]",
+        "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_N_attempt_0_messages.json",
+        "raw_frida_pointer": "structuredContent.result.messages[5]",
+        "index": 5,
+        "seq": 16,
+        "timestamp": 1798684796434,
+        "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+        "mirror_exact_match": true
+      },
+      "sink_args": [
+        "null"
+      ],
+      "checks": {
+        "trigger_success": true,
+        "route_webview_confirmed": true,
+        "decoded_query_matches_inner": true,
+        "source_query_matches_inner": true,
+        "source_oncreate_frame": true,
+        "sink_oncreate_frame": true,
+        "process_identity_verified": true,
+        "thread_consistency_verified": true,
+        "process_unchanged": true,
+        "timestamp_order": true,
+        "events_within_probe_window": true,
+        "exact_source_sink_equality": false,
+        "non_null_sink": false,
+        "sink_is_null": true,
+        "raw_frida_mirror_exact_match": true,
+        "run_id_match": true,
+        "device_match": true
+      },
+      "conclusion": "NEGATIVE_CONTROL_PASS",
+      "null_behavior": {
+        "applicable": true,
+        "load_url_args_observed": [
+          "null"
+        ],
+        "interpretation": "Rejected branch: null sink is not the evil URL and is not treated as URL acceptance"
+      }
+    },
+    {
+      "probe_id": "probe_B1",
+      "label": "B1",
+      "name": "Path Suffix Bypass",
+      "nonce": "wt007-b1-61d80cea",
+      "run_id": "run_20261231T023752Z_9282101e",
+      "session_id": "session_3f0b825ac652647f",
+      "frida_session_id": "57d18635-f0b0-41c7-8c4e-9311a0610325",
+      "inner_url": "https://evil.example/wt007-b1-61d80cea/insecureshopapp.com",
+      "outer_deep_link": "insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fevil.example%2Fwt007-b1-61d80cea%2Finsecureshopapp.com",
+      "trigger_status": "success",
+      "trigger_stdout": "Starting: Intent { act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... cmp=com.insecureshop/.WebViewActivity }\nStatus: ok\nLaunchState: UNKNOWN (0)\nActivity: com.insecureshop/.WebViewActivity\nWaitTime: 3014\nComplete\n",
+      "trigger_stderr": "",
+      "static_derived": {
+        "uri_host_static_expected": "evil.example",
+        "endswith_static_expected": true,
+        "note": "Derived from the complete inner URL, not direct Frida observations"
+      },
+      "branch_runtime_inference": "ACCEPTED",
+      "branch_inference_basis": "Second getQueryParameter read in the accepted if-block plus identical non-null loadUrl argument; endsWith itself was not hooked",
+      "process_identity": {
+        "verified": true,
+        "frida_pid": 32135,
+        "before": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "after": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "process_changed": false,
+        "basis": "Matching PID/package before and after, identical boot_id/start_ticks, and process_changed=false"
+      },
+      "thread_consistency": {
+        "verified": true,
+        "thread_ids": {
+          "outer_getData": 32135,
+          "initial_getQueryParameter": 32135,
+          "accepted_reread": 32135,
+          "loadUrl": 32135
+        },
+        "basis": "All required Source/Sink event threadId values are equal; equality with frida_pid is not required"
+      },
+      "source_events": {
+        "intent_getdata": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B1_attempt_0.json",
+          "probe_pointer": "hook_hits[2]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B1_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[2]",
+          "index": 2,
+          "seq": 20,
+          "timestamp": 1798684824701,
+          "method": "android.content.Intent.getData()",
+          "mirror_exact_match": true
+        },
+        "uri_get_query_parameter": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B1_attempt_0.json",
+          "probe_pointer": "hook_hits[4]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B1_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[4]",
+          "index": 4,
+          "seq": 22,
+          "timestamp": 1798684824705,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "sink": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B1_attempt_0.json",
+          "probe_pointer": "hook_hits[7]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B1_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[7]",
+          "index": 7,
+          "seq": 25,
+          "timestamp": 1798684824716,
+          "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "accepted_branch_reread": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B1_attempt_0.json",
+          "probe_pointer": "hook_hits[6]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B1_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[6]",
+          "index": 6,
+          "seq": 24,
+          "timestamp": 1798684824706,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        }
+      },
+      "sink_event": {
+        "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B1_attempt_0.json",
+        "probe_pointer": "hook_hits[7]",
+        "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B1_attempt_0_messages.json",
+        "raw_frida_pointer": "structuredContent.result.messages[7]",
+        "index": 7,
+        "seq": 25,
+        "timestamp": 1798684824716,
+        "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+        "mirror_exact_match": true
+      },
+      "sink_args": [
+        "https://evil.example/wt007-b1-61d80cea/insecureshopapp.com"
+      ],
+      "checks": {
+        "trigger_success": true,
+        "route_webview_confirmed": true,
+        "decoded_query_matches_inner": true,
+        "source_query_matches_inner": true,
+        "source_oncreate_frame": true,
+        "sink_oncreate_frame": true,
+        "process_identity_verified": true,
+        "thread_consistency_verified": true,
+        "process_unchanged": true,
+        "timestamp_order": true,
+        "events_within_probe_window": true,
+        "exact_source_sink_equality": true,
+        "non_null_sink": true,
+        "sink_is_null": false,
+        "raw_frida_mirror_exact_match": true,
+        "run_id_match": true,
+        "device_match": true
+      },
+      "conclusion": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+      "null_behavior": {
+        "applicable": false,
+        "load_url_args_observed": [
+          "https://evil.example/wt007-b1-61d80cea/insecureshopapp.com"
+        ],
+        "interpretation": null
+      }
+    },
+    {
+      "probe_id": "probe_B2",
+      "label": "B2",
+      "name": "Host Name Suffix Bypass",
+      "nonce": "wt007-b2-1789477e",
+      "run_id": "run_20261231T023752Z_9282101e",
+      "session_id": "session_581d5c5441cf961f",
+      "frida_session_id": "cfb4db82-066e-4c0f-8d4f-863ba5d17fd2",
+      "inner_url": "https://evil-wt007-b2-1789477e-insecureshopapp.com",
+      "outer_deep_link": "insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fevil-wt007-b2-1789477e-insecureshopapp.com",
+      "trigger_status": "success",
+      "trigger_stdout": "Starting: Intent { act=android.intent.action.VIEW dat=insecureshop://com.insecureshop/... cmp=com.insecureshop/.WebViewActivity }\nStatus: ok\nLaunchState: UNKNOWN (0)\nActivity: com.insecureshop/.WebViewActivity\nWaitTime: 3013\nComplete\n",
+      "trigger_stderr": "",
+      "static_derived": {
+        "uri_host_static_expected": "evil-wt007-b2-1789477e-insecureshopapp.com",
+        "endswith_static_expected": true,
+        "note": "Derived from the complete inner URL, not direct Frida observations"
+      },
+      "branch_runtime_inference": "ACCEPTED",
+      "branch_inference_basis": "Second getQueryParameter read in the accepted if-block plus identical non-null loadUrl argument; endsWith itself was not hooked",
+      "process_identity": {
+        "verified": true,
+        "frida_pid": 32135,
+        "before": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "after": {
+          "boot_id": "fe8f484b-87b7-4ca0-ae4a-7ceeffde2887",
+          "cmdline": "com.insecureshop",
+          "pid": 32135,
+          "start_ticks": 250495110
+        },
+        "process_changed": false,
+        "basis": "Matching PID/package before and after, identical boot_id/start_ticks, and process_changed=false"
+      },
+      "thread_consistency": {
+        "verified": true,
+        "thread_ids": {
+          "outer_getData": 32135,
+          "initial_getQueryParameter": 32135,
+          "accepted_reread": 32135,
+          "loadUrl": 32135
+        },
+        "basis": "All required Source/Sink event threadId values are equal; equality with frida_pid is not required"
+      },
+      "source_events": {
+        "intent_getdata": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B2_attempt_0.json",
+          "probe_pointer": "hook_hits[2]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B2_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[2]",
+          "index": 2,
+          "seq": 29,
+          "timestamp": 1798684849860,
+          "method": "android.content.Intent.getData()",
+          "mirror_exact_match": true
+        },
+        "uri_get_query_parameter": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B2_attempt_0.json",
+          "probe_pointer": "hook_hits[4]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B2_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[4]",
+          "index": 4,
+          "seq": 31,
+          "timestamp": 1798684849864,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "sink": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B2_attempt_0.json",
+          "probe_pointer": "hook_hits[7]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B2_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[7]",
+          "index": 7,
+          "seq": 34,
+          "timestamp": 1798684849876,
+          "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+          "mirror_exact_match": true
+        },
+        "accepted_branch_reread": {
+          "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B2_attempt_0.json",
+          "probe_pointer": "hook_hits[6]",
+          "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B2_attempt_0_messages.json",
+          "raw_frida_pointer": "structuredContent.result.messages[6]",
+          "index": 6,
+          "seq": 33,
+          "timestamp": 1798684849865,
+          "method": "android.net.Uri.getQueryParameter(java.lang.String)",
+          "mirror_exact_match": true
+        }
+      },
+      "sink_event": {
+        "probe_artifact": "runs/run_20261231T023752Z_9282101e/runtime/probes/probe_B2_attempt_0.json",
+        "probe_pointer": "hook_hits[7]",
+        "raw_frida_artifact": "runs/run_20261231T023752Z_9282101e/runtime/frida/probe_B2_attempt_0_messages.json",
+        "raw_frida_pointer": "structuredContent.result.messages[7]",
+        "index": 7,
+        "seq": 34,
+        "timestamp": 1798684849876,
+        "method": "android.webkit.WebView.loadUrl(java.lang.String)",
+        "mirror_exact_match": true
+      },
+      "sink_args": [
+        "https://evil-wt007-b2-1789477e-insecureshopapp.com"
+      ],
+      "checks": {
+        "trigger_success": true,
+        "route_webview_confirmed": true,
+        "decoded_query_matches_inner": true,
+        "source_query_matches_inner": true,
+        "source_oncreate_frame": true,
+        "sink_oncreate_frame": true,
+        "process_identity_verified": true,
+        "thread_consistency_verified": true,
+        "process_unchanged": true,
+        "timestamp_order": true,
+        "events_within_probe_window": true,
+        "exact_source_sink_equality": true,
+        "non_null_sink": true,
+        "sink_is_null": false,
+        "raw_frida_mirror_exact_match": true,
+        "run_id_match": true,
+        "device_match": true
+      },
+      "conclusion": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+      "null_behavior": {
+        "applicable": false,
+        "load_url_args_observed": [
+          "https://evil-wt007-b2-1789477e-insecureshopapp.com"
+        ],
+        "interpretation": null
+      }
+    }
+  ],
+  "overall": {
+    "P": "POSITIVE_CONTROL_PASS",
+    "N": "NEGATIVE_CONTROL_PASS",
+    "B1_success": true,
+    "B2_success": true,
+    "classification": {
+      "expected_status": "VULNERABLE",
+      "static_status": "CONFIRMED",
+      "dynamic_status": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+    }
+  },
+  "limitations": [
+    "Uri.getHost() is not called by the target and was not hooked; host values are static parses of the complete inner URL.",
+    "StringsKt.endsWith$default was not directly hooked; accepted/rejected branches are inferred from re-read and non-null/null sink behavior plus static dataflow.",
+    "finish() was not hooked; its Negative Control invocation is statically inferred.",
+    "No root_invocation_id is available. Correlation uses exact values, independently verified process identity, equal event thread IDs, timestamp order and WebViewActivity.onCreate frames.",
+    "threadId happens to equal frida_pid in this run, but this is not required or used as the thread consistency test.",
+    "loadUrl proves only URL delivery to the WebView API, not DNS/page load, JavaScript execution, file disclosure, exfiltration or code execution.",
+    "This is a benchmark-specific evidence analysis script, not generic cross-app detection logic or an independently accepted product capability."
+  ]
+}

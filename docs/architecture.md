@@ -1,5 +1,7 @@
 # LLM 驱动的 Android AppSec Agent 架构
 
+> 项目级约束：通用检测必须面向不同 Android 应用，而非依赖 InsecureShop 特定规则。见 [Cross-App Generalization Design Constraint](cross-app-generalization.md)。
+
 ```text
 User → Pi Agent（唯一 Agent / 唯一模型入口）
          │

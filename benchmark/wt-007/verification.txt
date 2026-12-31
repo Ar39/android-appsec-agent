@@ -1,0 +1,114 @@
+
+$ python3 -m py_compile benchmark/wt-007-analysis-script.py
+[exit_code=0]
+
+$ python3 benchmark/wt-007-analysis-script.py
+{
+  "status": "PASS",
+  "run_id": "run_20261231T023752Z_9282101e",
+  "output_dir": "/Users/leefz/Downloads/android-appsec-agent/benchmark/wt-007",
+  "conclusions": {
+    "P": "POSITIVE_CONTROL_PASS",
+    "N": "NEGATIVE_CONTROL_PASS",
+    "B1": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+    "B2": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+  },
+  "event_references_verified": 15,
+  "raw_mirror_arrays_exact": true,
+  "process_identity_and_thread_checks_separate": true,
+  "fresh_device_calls": 0,
+  "expected_status": "VULNERABLE",
+  "dynamic_status": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+}
+[exit_code=0]
+
+$ python3 /tmp/validate-wt007-derived.py
+EVENT_REFERENCE_TOTAL=15
+EVENT_REFERENCE_SUCCESS=15
+EVENT_REFERENCE_FAILED=0
+PROBE_RESULTS_AND_PROCESS_THREAD_CHECKS_PASS=4
+ORIGINAL_ARTIFACT_TOTAL=130
+ORIGINAL_ARTIFACT_SUCCESS=130
+ORIGINAL_ARTIFACT_FAILED=0
+DERIVED_RUN_COPIES_MATCH=6
+NO_DEVICE_OR_MCP_EXECUTION_IN_ANALYSIS_SCRIPT=PASS
+CROSS_APP_CONSTRAINT_CONTENT_PASS
+[exit_code=0]
+
+$ python3 benchmark/wt-007-analysis-script.py --output-dir /tmp/wt007-repro-a
+{
+  "status": "PASS",
+  "run_id": "run_20261231T023752Z_9282101e",
+  "output_dir": "/private/tmp/wt007-repro-a",
+  "conclusions": {
+    "P": "POSITIVE_CONTROL_PASS",
+    "N": "NEGATIVE_CONTROL_PASS",
+    "B1": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+    "B2": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+  },
+  "event_references_verified": 15,
+  "raw_mirror_arrays_exact": true,
+  "process_identity_and_thread_checks_separate": true,
+  "fresh_device_calls": 0,
+  "expected_status": "VULNERABLE",
+  "dynamic_status": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+}
+[exit_code=0]
+
+$ python3 benchmark/wt-007-analysis-script.py --output-dir /tmp/wt007-repro-b
+{
+  "status": "PASS",
+  "run_id": "run_20261231T023752Z_9282101e",
+  "output_dir": "/private/tmp/wt007-repro-b",
+  "conclusions": {
+    "P": "POSITIVE_CONTROL_PASS",
+    "N": "NEGATIVE_CONTROL_PASS",
+    "B1": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+    "B2": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+  },
+  "event_references_verified": 15,
+  "raw_mirror_arrays_exact": true,
+  "process_identity_and_thread_checks_separate": true,
+  "fresh_device_calls": 0,
+  "expected_status": "VULNERABLE",
+  "dynamic_status": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+}
+[exit_code=0]
+
+$ diff -rq /tmp/wt007-repro-a /tmp/wt007-repro-b
+[exit_code=0]
+
+BYTE_FOR_BYTE_REPRODUCTION=PASS
+
+$ python3 runs/run_20261231T023752Z_9282101e/benchmark/wt-007-analysis-script.py --output-dir /tmp/wt007-run-copy
+{
+  "status": "PASS",
+  "run_id": "run_20261231T023752Z_9282101e",
+  "output_dir": "/private/tmp/wt007-run-copy",
+  "conclusions": {
+    "P": "POSITIVE_CONTROL_PASS",
+    "N": "NEGATIVE_CONTROL_PASS",
+    "B1": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD",
+    "B2": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+  },
+  "event_references_verified": 15,
+  "raw_mirror_arrays_exact": true,
+  "process_identity_and_thread_checks_separate": true,
+  "fresh_device_calls": 0,
+  "expected_status": "VULNERABLE",
+  "dynamic_status": "CONFIRMED_SUFFIX_BYPASS_URL_LOAD"
+}
+[exit_code=0]
+
+$ diff -rq benchmark/wt-007 /tmp/wt007-run-copy --exclude verification.txt --exclude original-artifact-sha256.txt
+[exit_code=0]
+
+RUN_COPY_SCRIPT_REPRODUCTION=PASS
+
+$ git diff --check
+[exit_code=0]
+
+$ git diff --name-only -- extensions src skills benchmark/webview-v1/ground-truth benchmark/webview-v1/benchmark.yaml
+[exit_code=0]
+
+PROTECTED_IMPLEMENTATION_AND_GT_DIFF=EMPTY
