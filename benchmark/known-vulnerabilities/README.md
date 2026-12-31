@@ -4,6 +4,8 @@
 
 本知识库以官方 README 的 **19 个公开漏洞类别**为主线，将公开披露与固定 APK 核实结果分离。它不是对公开文章的摘要替代，也不是可直接执行的 Benchmark。
 
+2026-12-31 证据复核已补齐每项 `evidence_trace` 和五层证据等级；快速对照见 `evidence-matrix.md`，后续优先级见 `next-benchmark-candidates.md`，文件完整性见 `evidence/evidence-sha256.txt`。
+
 - Package：`com.insecureshop`
 - APK：`InsecureShop.apk`
 - 实测 SHA256：`a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd`（与指定值一致）

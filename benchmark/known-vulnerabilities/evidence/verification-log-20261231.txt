@@ -1,0 +1,61 @@
+
+$ shasum -a 256 InsecureShop.apk
+a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd  InsecureShop.apk
+[exit_code=0]
+
+$ apktool d -f InsecureShop.apk -o /tmp/insecureshop-kvi-review-20261231
+I: Using Apktool 3.0.3 on InsecureShop.apk with 8 threads
+I: Loading resource table...
+I: Baksmaling classes.dex...
+I: Decoding value resources...
+I: Loading resource table from file: /Users/leefz/Library/apktool/framework/1.apk
+I: Decoding file resources...
+I: Generating values XMLs...
+I: Decoding AndroidManifest.xml with resources...
+I: Copying original files...
+I: Copying unknown files...
+[exit_code=0]
+
+$ zsh -c set\ -e\;\ n=0\;\ for\ f\ in\ benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/\*\*/\*.smali\(N\)\;\ do\ rel=\$\{f\#benchmark/known-vulnerabilities/evidence/\}\;\ diff\ -q\ \"\$f\"\ \"/tmp/insecureshop-kvi-review-20261231/\$rel\"\ \>/dev/null\;\ n=\$\(\(n+1\)\)\;\ done\;\ for\ f\ in\ AndroidManifest.xml\ provider_paths.xml\ strings.xml\ apktool.yml\;\ do\ case\ \"\$f\"\ in\ AndroidManifest.xml\)\ src=\"/tmp/insecureshop-kvi-review-20261231/AndroidManifest.xml\"\;\;\ provider_paths.xml\)\ src=\"/tmp/insecureshop-kvi-review-20261231/res/xml/provider_paths.xml\"\;\;\ strings.xml\)\ src=\"/tmp/insecureshop-kvi-review-20261231/res/values/strings.xml\"\;\;\ apktool.yml\)\ src=\"/tmp/insecureshop-kvi-review-20261231/apktool.yml\"\;\;\ esac\;\ diff\ -q\ \"benchmark/known-vulnerabilities/evidence/\$f\"\ \"\$src\"\ \>/dev/null\;\ n=\$\(\(n+1\)\)\;\ done\;\ echo\ \"FIXED\ CODE\ EVIDENCE\ MATCH\ PASS:\ \$n\ curated\ files\ identical\ to\ fresh\ APKTool\ output\"\;\ grep\ \"targetSdkVersion\"\ /tmp/insecureshop-kvi-review-20261231/apktool.yml
+FIXED CODE EVIDENCE MATCH PASS: 22 curated files identical to fresh APKTool output
+  targetSdkVersion: 29
+[exit_code=0]
+
+$ ruby /tmp/verify-kvi-structure-20261231.rb
+OFFICIAL COVERAGE PASS: exactly 19 ordered names and unique IDs; no omissions/duplicates
+SOURCE SEPARATION PASS: official source on all items; supplementary modified-APK labels valid
+EVIDENCE TRACE PASS: 19 complete traces, five levels, consistent results, all evidence files present
+STATUS COUNTS: {"CONFIRMED_VULNERABLE" => 9, "INCONCLUSIVE" => 10}
+OUTPUT STRUCTURE PASS: matrix=19 rows; prioritized candidates=7
+[exit_code=0]
+
+$ env PYTHONPATH=/tmp/insecureshop-ref-tools python3 /tmp/verify-insecureshop-kvi.py
+REFERENCE PASS official-insecureshop-readme.md: UTF-8, 74 lines
+REFERENCE PASS introducing-insecureshop.md: UTF-8, 70 lines
+REFERENCE PASS android-exploitation-part1.md: UTF-8, 482 lines
+REFERENCE PASS android-exploitation-part2.md: UTF-8, 469 lines
+REFERENCE PASS android-webview-security-research.pdf: 14 pages readable, MD5 matches Zenodo
+PDF title: Developing a framework for enhancing security testing of android applications
+STATIC SEARCH PASS: 4848 smali files; bridge/script APIs zero hits
+WT006 RUNTIME SCAN: PrivateActivity/extra_intent artifact hits = []
+LIMITATION: Textual smali review does not exclude obfuscated, native, dynamically downloaded or server-supplied behavior.
+[exit_code=0]
+
+$ python3 /tmp/verify-kvi-hashes-20261231.py
+EVIDENCE HASH VERIFY PASS: 64 files match benchmark/known-vulnerabilities/evidence/evidence-sha256.txt
+[exit_code=0]
+
+$ git diff --exit-code 36bc7eece668138de9815f5d7cf3117b0e579b68 -- benchmark/webview-v1/ground-truth benchmark/webview-v1/benchmark.yaml
+[exit_code=0]
+
+ORIGINAL GROUND TRUTH DIFF: EMPTY (baseline 36bc7ee, exit_code=0)
+
+$ adb devices -l
+List of devices attached
+
+[exit_code=0]
+WT006_MINIMAL_TEST=BLOCKED_NO_DEVICE
+EXTERNAL_INTENT_TRIGGER=NOT_EXECUTED
+LOGCAT=NOT_COLLECTED_NO_DEVICE
+DIRECT_PRIVATE_ACTIVITY_CONTROL=NOT_EXECUTED
+NO_EXTRA_AND_NORMAL_BUSINESS_CONTROLS=NOT_EXECUTED

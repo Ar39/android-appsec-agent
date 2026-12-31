@@ -1,6 +1,49 @@
 # InsecureShop Known Vulnerability Inventory — Fixed APK Assessment
 
-日期：2026-12-30。
+## 2026-12-31 证据质量复核
+
+### 上一轮完整性检查
+
+上一轮要求的 `references/`、`inventory.yaml`、`README.md`、本报告和 `ground-truth-audit.md` 均存在且可读取。官方 README 的 19 项与 `KVI-001`–`KVI-019` 自动逐项比对，**数量、顺序、名称和唯一 ID 均匹配，无重复、遗漏或错误合并**。每项均保留官方 `source_reference`；第三方/学术补充位于独立 `supplementary_sources`，修改版上下文具有明确标记。
+
+上一轮尚需补强的交付是：统一证据追踪字段、快速证据矩阵和独立候选优先级文件。本轮已完成：
+
+- 每项新增 `evidence_trace`：`public_reference`、`apk_evidence`、`attack_precondition`、`security_condition`、`security_impact`、`verification_method`、`verification_result`、`confidence`、`remaining_gap`。
+- 新增五层 `evidence_levels`，分别表示实现、危险行为、攻击者输入、实际触发和安全影响，禁止以低层证据替代高层结论。
+- 新增 `evidence-matrix.md`，快速展示 19 项来源、APK 证据、状态、置信度和缺口。
+- 新增 `next-benchmark-candidates.md`，按 P1/P2 给出代码位置、方法、工具、成功条件、难度和缺口。
+- 新增 `evidence/evidence-sha256.txt`，绑定 APK、参考资料、固定代码证据、原始 Ground Truth 和关键运行工件的哈希。
+
+### 复核后的数量与状态
+
+| 结果 | 数量 | 说明 |
+|---|---:|---|
+| 官方公开类别覆盖 | **19/19** | 与官方 README 精确对应 |
+| `CONFIRMED_VULNERABLE` | **9** | 仅所述范围内的结论；动态覆盖在 evidence_trace 中独立记录 |
+| `CONFIRMED_NOT_VULNERABLE` | **0** | 没有把未找到 API 当作不存在证明 |
+| `IMPLEMENTATION_PRESENT_NOT_EXPLOITABLE` | **0** | 没有把“尚无 POC”当作不可利用证明 |
+| `INCONCLUSIVE` | **10** | 均列出具体剩余条件 |
+| `NOT_VERIFIED` | **0** | 19 项均有固定 APK 检查；不代表 19 项均已确认 |
+
+本轮复核没有改变上述漏洞状态，而是提高了证据关联和限制的可审查性。
+
+### WT-006 最新测试状态与证据等级
+
+2026-12-31 再次执行 `adb devices -l`，真实输出只有 `List of devices attached`，没有设备。最小外部 Intent 测试因此为 **`BLOCKED_NO_DEVICE`**：
+
+- 未执行外部嵌套 Intent 命令；
+- 未安装或修改测试/目标 APK；
+- 未采集新的 Logcat；
+- 未执行正向、负向和无 `extra_intent` 对照；
+- 没有 PrivateActivity 启动或 URL canary 新证据。
+
+证据等级为 **静态 Source→Sink 已确认 + 外部入口运行到达（entry only）+ 保护边界影响未验证**。建议保持 `INCONCLUSIVE`，不能仅由静态转发代码推断 Android 13 动态结果。完整记录见 `../webview-v1/ground-truth-audit.md` 和 `evidence/verification-log-20261231.txt`。
+
+本轮后续 Benchmark 的最终优先级以 `next-benchmark-candidates.md` 为准；下文初次审计的候选讨论保留用于追踪结论演变。
+
+---
+
+日期：2026-12-30（初次审计）。
 
 ## 1. 目标、方法与结论边界
 
@@ -136,3 +179,12 @@
 - `adb devices -l`：只有表头，无设备；因此没有新增 WT-006 动态证据。
 
 本轮没有运行 `npm test` 或 Agent E2E，因为未修改 Agent 实现，且任务禁止 Codex 模拟 Pi 自然语言 E2E。执行的是知识库结构、固定 APK 和已有工件的确定性审计检查。
+
+
+## 8. 2026-12-31 复核验证入口
+
+- 19 项快速证据矩阵：`evidence-matrix.md`。
+- 下一批候选及优先级：`next-benchmark-candidates.md`。
+- 本轮真实命令与输出：`evidence/verification-log-20261231.txt`。
+- 文件完整性：`evidence/evidence-sha256.txt`。
+- 原始 WT YAML 和 `benchmark.yaml` 仍与上一轮 commit 一致，未纳入本轮修改。

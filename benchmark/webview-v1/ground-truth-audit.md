@@ -1,6 +1,58 @@
 # WebView Benchmark V1 — Independent Ground Truth Audit
 
-审计日期：2026-12-30。
+## 2026-12-31 深度证据复核
+
+### 复核结论
+
+六份正式 Ground Truth 均保持不变。本轮没有发现需要修改正式状态的新证据，结论仍为：WT-001 窄范围 `NOT_VULNERABLE`；WT-002/003 `VULNERABLE`；WT-004/005/006 `INCONCLUSIVE`。
+
+| Case | 实现/危险行为 | 输入控制 | 实际触发 | 安全影响 | 审计建议 |
+|---|---|---|---|---|---|
+| WT-001 | 全 DEX 未见直接/注解/已知等效桥接 API；范围有限 | 未建立桥输入 | 动态未执行 | 未建立桥影响 | 仅限打包 DEX 直接注册范围保留 NOT_VULNERABLE |
+| WT-002 | `/web → loadUrl` 完整 | 外部 deep-link URL 已确认 | 既有 canary 到达 Source/Sink | 任意导航有运行佐证，关联有限 | 保留 VULNERABLE；不要求虚构 root invocation ID |
+| WT-003 | 非空 handler proceed、无 cancel | 无效证书输入为攻击面 | SSL 回调 NOT_REACHED | 静态 TLS 边界绕过链完整 | 保留 VULNERABLE，动态单独为 NOT_REACHED |
+| WT-004 | JS/universal file URL 配置存在 | 文件内容控制未证实 | 敏感读取/外传未到达 | 未验证 | 保留 INCONCLUSIVE |
+| WT-005 | JS enabled/loadUrl 存在 | data URI 等待验证 | 普通 URL load 有证据，脚本未到达 | 任意脚本影响未验证 | 保留 INCONCLUSIVE |
+| WT-006 | extra_intent 转发与无目标限制存在 | 外部 Parcelable 静态支持 | 仅外部入口曾到达；嵌套目标未执行 | PrivateActivity 启动未验证 | 保留 INCONCLUSIVE |
+
+### WT-006 最小外部 Intent 测试 — 完整本轮结果
+
+**测试状态：`BLOCKED_NO_DEVICE`。证据等级：静态 Source→Sink 已确认；运行仅外部入口到达；目标组件和安全影响未验证。**
+
+实际执行的设备前置检查：
+
+```text
+$ adb devices -l
+List of devices attached
+
+[exit_code=0]
+```
+
+| 要求步骤 | 本轮真实结果 |
+|---|---|
+| 外部程序/adb 构造 WebView2Activity 外层 Intent | **NOT_EXECUTED**：无在线设备，且普通 string extra 不足以构造嵌套 Parcelable |
+| `extra_intent` 指向 PrivateActivity | **NOT_EXECUTED**；未修改目标 APK、exported 或测试参数 |
+| 观察真正进入 PrivateActivity | **NOT_REACHED**；没有新 Activity/Hook/进程工件 |
+| 保存完整命令、返回值、Logcat | 设备命令和返回值如上；**Logcat=NOT_COLLECTED_NO_DEVICE**，没有伪造日志 |
+| 无 `extra_intent` 对照 | **NOT_EXECUTED**；只有历史普通 string-extra 入口证据，不冒充本轮对照 |
+| 正常业务调用对照 | **NOT_EXECUTED** |
+| 直接启动 PrivateActivity 负向控制 | **NOT_EXECUTED** |
+
+历史证据仍只支持：WebView2Activity 外部入口曾成功触发，以及固定 DEX 中 `extra_intent` 的非空判断后直接 `startActivity`。它们不能证明 Android 13 上外部显式嵌套 Intent 已实际启动 `exported=false` 的 PrivateActivity。
+
+**最终建议：保持 WT-006=`INCONCLUSIVE`、动态=`NOT_REACHED`；本轮阻塞原因是无设备。不得把 `BLOCKED_NO_DEVICE` 写成漏洞不存在，也不得写成漏洞已确认。** 后续测试必须同时保存不同 UID 正向启动、直接启动负向拒绝、无 extra/正常业务对照及目标 Activity/URL canary 证据。
+
+### 本轮新增审计材料
+
+- 19 项五层证据：`benchmark/known-vulnerabilities/inventory.yaml#evidence_trace`
+- 快速矩阵：`benchmark/known-vulnerabilities/evidence-matrix.md`
+- 候选优先级：`benchmark/known-vulnerabilities/next-benchmark-candidates.md`
+- 真实命令日志：`benchmark/known-vulnerabilities/evidence/verification-log-20261231.txt`
+- 工件哈希：`benchmark/known-vulnerabilities/evidence/evidence-sha256.txt`
+
+---
+
+初次审计日期：2026-12-30。
 
 ## 范围与证据基线
 
@@ -88,6 +140,7 @@
 ### 反向证据与限制
 
 - 当前 Frida 工件没有 `root_invocation_id`；不能声称完整 root-call 关联。
+- 本轮复核不要求补造不存在的 root invocation ID；既有完整值、PID/thread 和应用栈支持当前“有限关联”表述，不支持提升为更强调用证明。
 - 本项不证明 bridge、renderer compromise 或文件泄露。
 
 ### 公开资料对应
