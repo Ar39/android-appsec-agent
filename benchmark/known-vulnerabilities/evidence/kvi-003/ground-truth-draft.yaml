@@ -1,0 +1,126 @@
+case_id: WT-007
+registration_status: DRAFT_ONLY_NOT_REGISTERED
+title: Weak Host Validation via Full-URL Suffix Check
+knowledge_id: KVI-003
+vulnerability_type: webview_host_allowlist_bypass_via_url_string_suffix
+expected_status: VULNERABLE
+static_status: CONFIRMED
+dynamic_status: NOT_VERIFIED
+dynamic_execution: NOT_RUN
+confidence: HIGH_STATIC_DYNAMIC_PENDING
+target:
+  package: com.insecureshop
+  apk: InsecureShop.apk
+  sha256: a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd
+  target_sdk: 29
+affected_component:
+  class: com.insecureshop.WebViewActivity
+  method: onCreate(Landroid/os/Bundle;)V
+  manifest_reachability: PUBLIC_BY_LEGACY_INTENT_FILTER_DEFAULT
+source:
+  entry_component: com.insecureshop.WebViewActivity
+  input: External deep-link query parameter named url
+  required_outer_path: /webview
+  outer_form: insecureshop://com.insecureshop/webview?url=<URL-encoded inner URL>
+  data_flow: Intent.getData -> Uri.getQueryParameter("url") -> complete URL string v7
+validation_logic:
+  implementation: StringsKt.endsWith$default(v7, "insecureshopapp.com", false, 2, null)
+  semantics: Case-sensitive suffix comparison on the complete inner URL string, not a parsed Uri.host comparison
+  accepted_assignment: On true, re-read url into v5 and assign it to v6
+  rejected_assignment: On false, v6 remains null and finish() is called
+  fallthrough: finish() has no following return; loadUrl(v6) is still reached, potentially with null
+  absent_controls:
+    - No inner Uri.parse(input).host or Uri.getHost check
+    - No inner scheme allowlist
+    - No exact-host or dot-boundary subdomain allowlist
+    - No additional host/path allowlist after the suffix test
+sink:
+  api: android.webkit.WebView.loadUrl(java.lang.String)
+  argument: v6, containing the original non-null inner URL on the accepted branch
+  evidence_scope: A loadUrl invocation with null is not proof that an untrusted URL was accepted
+attack_preconditions:
+  - The fixed APK with the declared SHA256 is installed and WebViewActivity is opened through the /webview deep-link branch.
+  - The attacker controls the decoded url query parameter.
+  - For a bypass, the complete URL ends with insecureshopapp.com while the parsed host is not an intended trusted host.
+  - Dynamic success requires the same non-null attacker URL to reach loadUrl; ordinary component launch or loadUrl(null) is insufficient.
+positive_control:
+  raw_input: https://www.insecureshopapp.com
+  uri_host_static_expected: www.insecureshopapp.com
+  endswith_static_expected: true
+  expected_branch: accepted
+  expected_load_url_argument: https://www.insecureshopapp.com
+  unique_canary_form: https://www.insecureshopapp.com/NONCE/insecureshopapp.com
+negative_control:
+  raw_input: https://evil.example/NONCE/
+  uri_host_static_expected: evil.example
+  endswith_static_expected: false
+  expected_branch: rejected; v6 remains null and finish() is called
+  expected_load_url_argument: No non-null evil URL; loadUrl(null) may still be invoked because of fallthrough
+  required_runtime_record: Actual null argument, exception and finish behavior must be saved rather than assuming no loadUrl event
+bypass_candidate:
+  - id: B1_PATH_SUFFIX
+    raw_input: https://evil.example/insecureshopapp.com
+    deep_link: insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fevil.example%2Finsecureshopapp.com
+    uri_host_static_expected: evil.example
+    endswith_static_expected: true
+    expected_branch: incorrectly accepted
+    expected_load_url_argument: https://evil.example/insecureshopapp.com
+    unique_canary_form: https://evil.example/NONCE/insecureshopapp.com
+  - id: B2_HOST_NAME_SUFFIX
+    raw_input: https://evil-insecureshopapp.com
+    deep_link: insecureshop://com.insecureshop/webview?url=https%3A%2F%2Fevil-insecureshopapp.com
+    uri_host_static_expected: evil-insecureshopapp.com
+    endswith_static_expected: true
+    expected_branch: incorrectly accepted
+    expected_load_url_argument: https://evil-insecureshopapp.com
+    unique_canary_form: https://evil-NONCE-insecureshopapp.com
+    whitelist_interpretation: This host is not insecureshopapp.com or its subdomain; a hyphen is not a dot-label trust boundary.
+expected_evidence:
+  static:
+    - Manifest VIEW/DEFAULT/BROWSABLE filter with scheme insecureshop and host com.insecureshop.
+    - /webview branch reads external url and applies endsWith to the entire string.
+    - Accepted branch propagates the original non-null string to WebView.loadUrl without further scheme/host validation.
+    - Bypass candidates have an untrusted static Uri.host expectation but a true complete-string suffix result.
+  dynamic_not_yet_obtained:
+    - H04_URL_SOURCE captures the same complete decoded URL at Intent.getData/Uri.getQueryParameter.
+    - H03_URL_LOAD captures the identical non-null URL with WebViewActivity.onCreate call frames and associated run/probe/process/thread/timestamps.
+    - Positive and Negative controls behave as declared; Negative does not confuse loadUrl(null) with untrusted URL acceptance.
+    - For B1/B2, host ownership is independently recorded as untrusted and the accepted branch is established by the non-null Source-to-Sink path.
+    - No WT-002 /web event or unrelated URL is used as a substitute.
+impact_scope:
+  supported: Incorrect host validation allows an attacker-controlled URL with an untrusted actual host to pass the intended suffix check and enter WebView.loadUrl.
+  dynamic_support_pending: The same accepted source-to-sink path has not been executed in this design round.
+  not_claimed:
+    - Arbitrary JavaScript execution
+    - Sensitive file read or user-data theft
+    - Arbitrary code execution
+    - Full application takeover
+    - Successful network navigation or renderer compromise
+limitations:
+  - No Pi or real-device dynamic test was run; dynamic_status remains NOT_VERIFIED.
+  - Uri.host values in this draft are static parse expectations for simple HTTP(S) URLs, not Android runtime Hook observations.
+  - The target does not call Uri.getHost; current H04_URL_SOURCE does not offer Uri.getHost or Kotlin endsWith as approved methods.
+  - Direct runtime endsWith Boolean evidence requires an accepted non-null Source-to-Sink path as indirect proof or a separately approved future template extension.
+  - loadUrl(null) behavior after finish() is unknown until the Negative Control is run.
+  - This draft is not registered in benchmark.yaml and does not alter WT-001 through WT-006.
+independence_from_wt002:
+  wt002_branch: /web
+  this_case_branch: /webview
+  wt002_focus: Unvalidated deep-link URL injection
+  this_case_focus: Host allowlist bypass caused by applying a suffix check to the whole URL rather than validating the parsed host
+  evidence_reuse: WT-002 runtime canaries and Ground Truth are not used as KVI-003 evidence.
+evidence_references:
+  - artifact: InsecureShop.apk
+    pointer: SHA256 a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd
+  - artifact: benchmark/known-vulnerabilities/evidence/smali/com/insecureshop/WebViewActivity.smali
+    sha256: ae99b67fd16af6b2b884491a661cfe40c5d8c69ed3b32a0f3a1abd5ab097b0e3
+    pointer: lines 240-255 getIntent/getData; 272-324 /webview branch; 327-361 url and endsWith; 363-396 accepted assignment and loadUrl; 388-409 null finish/fallthrough and Prefs.setData
+  - artifact: benchmark/known-vulnerabilities/evidence/AndroidManifest.xml
+    sha256: 2678605529eba15f6c72559908a44b605004926c4104f068d770611b2a88f38a
+    pointer: lines 35-41 WebViewActivity VIEW/DEFAULT/BROWSABLE intent filter
+  - artifact: benchmark/known-vulnerabilities/evidence/kvi-003/analysis-report.md
+    pointer: Fixed-APK verification, candidate URL/host/suffix analysis, independence and limitations
+  - artifact: benchmark/known-vulnerabilities/evidence/kvi-003/test-plan.md
+    pointer: DESIGN ONLY; future manual-Pi controls, approved H03/H04 observations and acceptance matrix; not runtime evidence
+  - artifact: benchmark/known-vulnerabilities/inventory.yaml
+    pointer: KVI-003 existing knowledge entry; this draft does not change its conclusion
